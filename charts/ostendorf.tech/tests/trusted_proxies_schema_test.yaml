@@ -45,6 +45,30 @@ tests:
       - failedTemplate:
           errorPattern: "/config/trustedProxies'"
 
+  - it: fails schema validation when a no-break space follows an IPv4 range with the prefix length 0
+    set:
+      config:
+        trustedProxies: "0.0.0.0/0 "
+    asserts:
+      - failedTemplate:
+          errorPattern: "/config/trustedProxies'"
+
+  - it: fails schema validation when a vertical tab follows an IPv6 range with the prefix length 0
+    set:
+      config:
+        trustedProxies: "::/0\v"
+    asserts:
+      - failedTemplate:
+          errorPattern: "/config/trustedProxies'"
+
+  - it: fails schema validation when a no-break space separates an entry with the prefix length 0 from the next
+    set:
+      config:
+        trustedProxies: "0.0.0.0/0 10.42.1.10/32"
+    asserts:
+      - failedTemplate:
+          errorPattern: "/config/trustedProxies'"
+
   - it: fails schema validation behind an enabled route as well
     set:
       ingress:
@@ -67,6 +91,14 @@ tests:
           content:
             name: TRUSTED_PROXIES
             value: "10.0.0.0/8, 100.64.0.0/10, fd00::/80, ::1/128"
+
+  - it: accepts a mixed list with surrounding spaces and a host address
+    set:
+      config:
+        trustedProxies: "10.0.0.0/8, 100.64.0.0/10, fd00::/80, ::1/128, 10.42.1.10"
+    asserts:
+      - hasDocuments:
+          count: 1
 
   - it: accepts a single address without a prefix length
     set:

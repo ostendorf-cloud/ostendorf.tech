@@ -222,7 +222,7 @@
         "logLevel": { "type": "string", "enum": ["debug", "info", "warn", "error"] },
         "trustedProxies": {
           "type": "string",
-          "not": { "pattern": "/0+($|[,\\s])" },
+          "not": { "pattern": "/0+([^0-9]|$)" },
           "description": "Comma separated CIDRs or addresses of the proxies in front of the site (TRUSTED_PROXIES). A range with the prefix length 0 is refused: it names every address, not the proxies. Required while ingress.enabled or httpRoute.enabled is true; enforced by a template fail guard."
         },
         "allowPlainHttp": { "type": "boolean" },

@@ -79,7 +79,9 @@ The value lists the pods of the ingress controller or Gateway, as a comma separa
 addresses or CIDRs, for example `10.42.1.10/32` or a small range that only those pods use. It
 does not name the whole pod range or the whole Service range of the cluster: every client IP
 header from any other pod would then be believed. `values.schema.json` refuses a range with the
-prefix length 0, such as `0.0.0.0/0` or `::/0`, because it names every address. Where the
+prefix length 0, such as `0.0.0.0/0` or `::/0`, because it names every address. Any
+character other than a digit after the `/0` counts as the end of the entry, because the app
+trims more than ASCII whitespace around an entry. Where the
 controller pods get new addresses on a restart, use the narrowest range that covers them.
 
 While a route is on, `networkPolicy.enabled` and `frontend.networkPolicy.enabled` must be true
