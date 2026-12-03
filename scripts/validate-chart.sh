@@ -58,12 +58,13 @@ chart="charts/ostendorf.tech"
 # default values combination included.
 baseline="existingSecret.name=ostendorf-tech-secrets"
 
-# The two external routing combinations, each valid on its own: ingress enabled with its
-# own required trustedProxies guard satisfied, httpRoute enabled with both of its own
-# required parentRefs fields set.
-ingress_valid="config.trustedProxies=10.0.0.0/8,ingress.enabled=true,ingress.className=nginx"
+# The two external routing combinations, each valid on its own: ingress enabled or
+# httpRoute enabled with the required trustedProxies guard satisfied, httpRoute also with
+# both of its own required parentRefs fields set.
+proxies_valid="config.trustedProxies=10.0.0.0/8"
+ingress_valid="${proxies_valid},ingress.enabled=true,ingress.className=nginx"
 ingress_valid="${ingress_valid},ingress.hosts[0].host=ostendorf.tech"
-httproute_valid="httpRoute.enabled=true,httpRoute.hostnames[0]=ostendorf.tech"
+httproute_valid="${proxies_valid},httpRoute.enabled=true,httpRoute.hostnames[0]=ostendorf.tech"
 httproute_valid="${httproute_valid},httpRoute.parentRefs.name=shared-gateway,httpRoute.parentRefs.namespace=gateway-system"
 
 # feed.enabled defaults to false; feed.config.openBaoAddr and feed.config.openBaoRole have
@@ -182,6 +183,7 @@ if [ "$mode" = "lint" ]; then
     "both ingress.enabled and httpRoute.enabled true"
     "replicaCount above 1"
     "ingress.enabled true with config.trustedProxies left empty"
+    "httpRoute.enabled true with config.trustedProxies left empty"
     "httpRoute.enabled true with parentRefs.name left empty"
     "httpRoute.enabled true with parentRefs.namespace left empty"
     "existingSecret.name left empty"
@@ -219,8 +221,9 @@ if [ "$mode" = "lint" ]; then
     "${baseline},${ingress_valid},${httproute_valid}"
     "${baseline},replicaCount=2"
     "${baseline},ingress.enabled=true,ingress.className=nginx,ingress.hosts[0].host=ostendorf.tech,ingress.hosts[0].paths[0].path=/,ingress.hosts[0].paths[0].pathType=Prefix"
-    "${baseline},httpRoute.enabled=true,httpRoute.parentRefs.namespace=gateway-system"
-    "${baseline},httpRoute.enabled=true,httpRoute.parentRefs.name=shared-gateway"
+    "${baseline},httpRoute.enabled=true,httpRoute.parentRefs.name=shared-gateway,httpRoute.parentRefs.namespace=gateway-system"
+    "${baseline},${proxies_valid},httpRoute.enabled=true,httpRoute.parentRefs.namespace=gateway-system"
+    "${baseline},${proxies_valid},httpRoute.enabled=true,httpRoute.parentRefs.name=shared-gateway"
     "replicaCount=1"
     "${baseline},feed.enabled=true,feed.config.openBaoRole=ostendorf-tech-feed"
     "${baseline},feed.enabled=true,feed.config.openBaoAddr=https://openbao.openbao.svc.cluster.local:8200"
@@ -255,7 +258,8 @@ if [ "$mode" = "lint" ]; then
   fail_messages=(
     "ingress.enabled and httpRoute.enabled cannot both be true: pick one external route and turn the other off."
     "replicaCount must stay at 1: govue's contact form keeps its rate limits, its global mail ceiling and its proof of work replay set in the memory of one process. Every replica has its own, so two replicas double every budget, the mail ceiling included, and a solved challenge can be used once per replica. Raise replicaCount only after those move to a shared store; see AGENTS.md."
-    "config.trustedProxies must be set when ingress.enabled is true: clientip.NewResolver with no trusted prefixes attributes every request to its TCP peer, which behind this chart's own Ingress is the ingress controller's pod IP. Every rate limiter then keys on that one address, collapsing the whole site's traffic into one shared bucket (roughly 20 page loads per minute site-wide, and five contact submissions blocking the form for every visitor for ContactRateLimitPer). Set it to the ingress controller's pod or Service CIDR; see README.md."
+    "config.trustedProxies must be set when ingress.enabled or httpRoute.enabled is true: clientip.NewResolver with no trusted prefixes attributes every request to its TCP peer, which behind this chart's own Ingress or HTTPRoute is the pod IP of the ingress controller or Gateway. Every rate limiter then keys on that one address, collapsing the whole site's traffic into one shared bucket (roughly 20 page loads per minute site-wide, and five contact submissions blocking the form for every visitor for ContactRateLimitPer). Set it to the addresses of the ingress controller or Gateway pods; see README.md."
+    "config.trustedProxies must be set when ingress.enabled or httpRoute.enabled is true"
     "httpRoute.parentRefs.name is required when httpRoute.enabled is true"
     "httpRoute.parentRefs.namespace is required when httpRoute.enabled is true: the Gateway this HTTPRoute attaches to usually lives in a different namespace than this release"
     "existingSecret.name is required: set it to the name of an existing Secret carrying CHALLENGE_KEY and the SMTP credentials, without which the contact form answers 503."

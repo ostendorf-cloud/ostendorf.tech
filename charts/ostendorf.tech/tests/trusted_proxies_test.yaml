@@ -1,4 +1,4 @@
-suite: config.trustedProxies required behind ingress
+suite: config.trustedProxies required behind a route
 templates:
   - templates/deployment.yaml
 set:
@@ -12,14 +12,53 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: >-
-            config.trustedProxies must be set when ingress.enabled is true:
-            clientip.NewResolver with no trusted prefixes attributes every request to its
-            TCP peer, which behind this chart's own Ingress is the ingress controller's
-            pod IP. Every rate limiter then keys on that one address, collapsing the
-            whole site's traffic into one shared bucket (roughly 20 page loads per minute
-            site-wide, and five contact submissions blocking the form for every visitor
-            for ContactRateLimitPer). Set it to the ingress controller's pod or Service
-            CIDR; see README.md.
+            config.trustedProxies must be set when ingress.enabled or httpRoute.enabled is
+            true: clientip.NewResolver with no trusted prefixes attributes every request to
+            its TCP peer, which behind this chart's own Ingress or HTTPRoute is the pod IP
+            of the ingress controller or Gateway. Every rate limiter then keys on that one
+            address, collapsing the whole site's traffic into one shared bucket (roughly 20
+            page loads per minute site-wide, and five contact submissions blocking the form
+            for every visitor for ContactRateLimitPer). Set it to the addresses of the
+            ingress controller or Gateway pods; see README.md.
+
+  - it: fails the render when httpRoute is enabled and trustedProxies is left empty
+    set:
+      httpRoute:
+        enabled: true
+        parentRefs:
+          name: shared-gateway
+          namespace: gateway-system
+    asserts:
+      - failedTemplate:
+          errorPattern: "config.trustedProxies must be set when ingress.enabled or httpRoute.enabled is true"
+
+  - it: renders fine and wires TRUSTED_PROXIES when httpRoute is enabled and it is set
+    set:
+      httpRoute:
+        enabled: true
+        parentRefs:
+          name: shared-gateway
+          namespace: gateway-system
+      config:
+        trustedProxies: "10.0.0.0/8"
+    asserts:
+      - hasDocuments:
+          count: 1
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TRUSTED_PROXIES
+            value: "10.0.0.0/8"
+
+  - it: needs no trustedProxies while no route is enabled
+    asserts:
+      - hasDocuments:
+          count: 1
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          any: true
+          content:
+            name: TRUSTED_PROXIES
 
   - it: renders fine and wires TRUSTED_PROXIES when ingress is enabled and it is set
     set:

@@ -233,13 +233,13 @@ config:
   adminListenAddr: ":8081"
   siteUrl: "https://ostendorf.tech"
   logLevel: "info"
-  # Required once ingress.enabled is true: left empty behind this chart's
-  # own Ingress, clientip.NewResolver attributes every request to the
-  # ingress controller's pod IP, collapsing every rate limiter into one
-  # shared bucket for the whole site instead of one per visitor.
-  # templates/deployment.yaml rejects an install or template render that
-  # leaves this empty while ingress.enabled is true. Set it to the ingress
-  # controller's pod or Service CIDR; see README.md.
+  # Required once ingress.enabled or httpRoute.enabled is true: left empty
+  # behind this chart's own Ingress or HTTPRoute, clientip.NewResolver
+  # attributes every request to the ingress controller's or Gateway's pod IP,
+  # collapsing every rate limiter into one shared bucket for the whole site
+  # instead of one per visitor. templates/deployment.yaml rejects an install
+  # or template render that leaves this empty while either is true. Set it to
+  # the ingress controller's pod or Service CIDR; see README.md.
   trustedProxies: ""
   allowPlainHttp: false
   rateLimitBurst: 120

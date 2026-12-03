@@ -76,6 +76,7 @@ tests:
       frontend:
         replicaCount: 3
       config:
+        trustedProxies: 10.0.0.0/8
         listenAddr: ":9000"
         adminListenAddr: ":9001"
         siteUrl: http://localhost:9000
