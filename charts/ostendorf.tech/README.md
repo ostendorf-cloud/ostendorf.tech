@@ -68,11 +68,23 @@ HSTS off, which a site served over `https` must keep. `templates/deployment.yaml
 combination at render time. Set it only for a plain `http` development run, with a plain `http`
 `config.siteUrl`.
 
-`config.trustedProxies` must be set once `ingress.enabled` is true. Left empty behind this
-chart's own `Ingress`, every request is attributed to the ingress controller's pod IP, which
-collapses every rate limiter into one shared bucket for the whole site instead of one per
-visitor. `templates/deployment.yaml` rejects an install or template render that leaves this
-empty while `ingress.enabled` is true, with a message naming the consequence.
+`config.trustedProxies` must be set once `ingress.enabled` or `httpRoute.enabled` is true. Left
+empty behind this chart's own `Ingress` or `HTTPRoute`, every request is attributed to the pod
+IP of the ingress controller or Gateway, which collapses every rate limiter into one shared
+bucket for the whole site instead of one per visitor. `templates/deployment.yaml` rejects an
+install or template render that leaves this empty while either is true, with a message naming
+the consequence.
+
+The value lists the pods of the ingress controller or Gateway, as a comma separated list of
+addresses or CIDRs, for example `10.42.1.10/32` or a small range that only those pods use. It
+does not name the whole pod range or the whole Service range of the cluster: every client IP
+header from any other pod would then be believed. `values.schema.json` refuses a range with the
+prefix length 0, such as `0.0.0.0/0` or `::/0`, because it names every address. Where the
+controller pods get new addresses on a restart, use the narrowest range that covers them.
+
+While a route is on, `networkPolicy.enabled` and `frontend.networkPolicy.enabled` must be true
+too, so the http port of the API and the frontend admits the ingress controller or Gateway
+only. See "NetworkPolicy" below.
 
 This chart is also published as an OCI artifact, at
 `oci://ghcr.io/ostendorf-cloud/charts/ostendorf-tech`, versioned in lock-step with every release:
@@ -202,8 +214,8 @@ never routed, and the feed service is never reachable from outside.
 
 Set `ingress.enabled: true`. `ingress.hosts` names the hosts, each with the two routes above,
 and `ingress.tls` carries the certificate configuration directly on the `Ingress` object: this
-chart owns that configuration. `ingress.enabled: true` also requires `config.trustedProxies`;
-see "Installing" above for why.
+chart owns that configuration. `ingress.enabled: true` also requires `config.trustedProxies`
+and both NetworkPolicies; see "Installing" above and "NetworkPolicy" below for why.
 
 ### Gateway API HTTPRoute
 
@@ -212,6 +224,10 @@ to the `Gateway` this release attaches to. The namespace is required, not option
 `ingress.className` is: a `Gateway` is almost always platform owned and lives in a different
 namespace than this release, and the Gateway API's own default for an unset
 `parentRefs.namespace` is the `HTTPRoute`'s own namespace, normally wrong here.
+
+`httpRoute.enabled: true` also requires `config.trustedProxies` and both NetworkPolicies, the
+same as an `Ingress`. Their `ingressController.namespaceSelector` then names the namespace of
+the `Gateway`.
 
 This chart never creates the `Gateway` and never ships the Gateway API CRDs (`Gateway`,
 `HTTPRoute` and the rest): both are cluster-level prerequisites, installed and operated once
@@ -376,7 +392,9 @@ Each part has its own `NetworkPolicy`, guarded by its own `enabled` value:
 The frontend and the API default to `false`, the feed to `true`, for one reason: the two public
 parts need `ingressController.namespaceSelector`, the namespace of your ingress controller or
 Gateway, and no default could name it for every cluster. A default of `true` would fail every
-default render. Enable them together with that selector:
+default render. While `ingress.enabled` or `httpRoute.enabled` is true, both policies are
+required: `templates/deployment.yaml` rejects the render otherwise. The http port is then open
+to the ingress controller or Gateway only. Enable them together with that selector:
 
 ```yaml
 networkPolicy:
@@ -394,6 +412,8 @@ frontend:
 
 Render time guards, each with a message naming the value:
 
+- `networkPolicy.enabled` and `frontend.networkPolicy.enabled` are required while
+  `ingress.enabled` or `httpRoute.enabled` is true.
 - `ingressController.namespaceSelector` is required when the part's policy is enabled. The
   optional `podSelector` narrows it to the controller's pods; left empty, every pod of that
   namespace is admitted.
@@ -525,7 +545,7 @@ See `values.yaml` for the full, commented list. The ones most deployments touch:
 | `replicaCount` | The API's pod replicas: 0 (stopped) or 1, never above (see "Replicas" above) | `1` |
 | `service.port` | The API's Service and container port, routed for `/api` | `8080` |
 | `service.adminPort` | The API's admin listener: health, readiness and metrics, in-cluster only | `8081` |
-| `networkPolicy.enabled` | Create the API's `NetworkPolicy`; see "NetworkPolicy" above | `false` |
+| `networkPolicy.enabled` | Create the API's `NetworkPolicy`; required while `ingress.enabled` or `httpRoute.enabled` is true; see "NetworkPolicy" above | `false` |
 | `networkPolicy.ingressController.namespaceSelector` / `.podSelector` | Who may reach the API's http port. Namespace required when enabled | `{}` |
 | `networkPolicy.metrics.namespaceSelector` / `.podSelector` | Optional: who may reach the API's admin port | `{}` |
 | `networkPolicy.dns.namespaceSelector` / `.podSelector` | Destination scope for the DNS egress rule | `kube-system` / `k8s-app: kube-dns` |
@@ -537,17 +557,17 @@ See `values.yaml` for the full, commented list. The ones most deployments touch:
 | `frontend.service.adminPort` | The frontend's admin listener, in-cluster only | `8081` |
 | `frontend.resources` | The frontend's resource requests and limits | see `values.yaml` |
 | `frontend.goMemLimit` | `GOMEMLIMIT` of the frontend, below `frontend.resources.limits.memory`; empty renders none | `86MiB` |
-| `frontend.networkPolicy.enabled` | Create the frontend's `NetworkPolicy`; see "NetworkPolicy" above | `false` |
+| `frontend.networkPolicy.enabled` | Create the frontend's `NetworkPolicy`; required while `ingress.enabled` or `httpRoute.enabled` is true; see "NetworkPolicy" above | `false` |
 | `frontend.networkPolicy.ingressController.namespaceSelector` / `.podSelector` | Who may reach the frontend's http port. Namespace required when enabled | `{}` |
 | `frontend.networkPolicy.metrics.namespaceSelector` / `.podSelector` | Optional: who may reach the frontend's admin port | `{}` |
 | `frontend.networkPolicy.dns.namespaceSelector` / `.podSelector` | Destination scope for the DNS egress rule | `kube-system` / `k8s-app: kube-dns` |
 | `frontend.networkPolicy.umami.cidr` / `.namespaceSelector` / `.podSelector` | Egress to Umami. One is required when enabled and `config.umamiUrl` is set | `""` / `{}` / `{}` |
 | `frontend.networkPolicy.umami.port` | Port of Umami egress | `443` |
 | `ingress.hosts` | Hosts of the `Ingress`, each with the fixed `/api` and `/` routes (breaking: `paths` is gone) | `[{host: ostendorf.tech}]` |
-| `ingress.enabled` | Create an `Ingress`. Requires `config.trustedProxies` to be set; see that row. Mutually exclusive with `httpRoute.enabled`; see "External routing" above. | `false` |
+| `ingress.enabled` | Create an `Ingress`. Requires `config.trustedProxies` and both NetworkPolicies; see those rows. Mutually exclusive with `httpRoute.enabled`; see "External routing" above. | `false` |
 | `ingress.annotations` | Annotations for the `Ingress` | `{}` |
 | `ingress.tls` | TLS configuration for the `Ingress` | `[]` |
-| `httpRoute.enabled` | Create a Gateway API `HTTPRoute`. Mutually exclusive with `ingress.enabled`; see "External routing" above. | `false` |
+| `httpRoute.enabled` | Create a Gateway API `HTTPRoute`. Requires `config.trustedProxies` and both NetworkPolicies; see those rows. Mutually exclusive with `ingress.enabled`; see "External routing" above. | `false` |
 | `httpRoute.hostnames` | Hostnames the `HTTPRoute` matches | `[]` |
 | `httpRoute.annotations` | Annotations for the `HTTPRoute` | `{}` |
 | `httpRoute.parentRefs.name` | Name of the `Gateway` to attach to. Required when `httpRoute.enabled` is true | `""` |
@@ -568,7 +588,7 @@ See `values.yaml` for the full, commented list. The ones most deployments touch:
 | `config.smtpHost` | SMTP submission server, a bare host name (`SMTP_HOST`). Empty leaves the contact form unconfigured (503) | `""` |
 | `config.smtpPort` | Its port (`SMTP_PORT`): 587 requires STARTTLS, 465 means TLS from the first byte | `587` |
 | `config.adminListenAddr` | govue's admin listener address (`ADMIN_ADDR`); must match `service.adminPort` | `:8081` |
-| `config.trustedProxies` | Trusted proxy CIDRs for client IP resolution, required when `ingress.enabled` is true (see the note under "Installing" above) | `""` |
+| `config.trustedProxies` | Addresses or CIDRs of the ingress controller or Gateway pods, not the whole pod range, for client IP resolution. Required when `ingress.enabled` or `httpRoute.enabled` is true. A range with the prefix length 0 is refused (see the note under "Installing" above) | `""` |
 | `config.feedRefreshInterval` | How often the website asks the feed service for the current post list | `5m` |
 | `config.umamiUrl` | `UMAMI_URL` of the frontend: base URL of the Umami that page views are reported to, empty counts nothing. Not a secret. Plain `http` only for localhost or a name inside the cluster. Needs `config.trustedProxies` behind an Ingress or Gateway, or nothing is counted | `""` |
 | `config.umamiWebsiteId` | `UMAMI_WEBSITE_ID`: UUID of the website in Umami, set together with `config.umamiUrl`, one alone stops the start. Not a secret | `""` |

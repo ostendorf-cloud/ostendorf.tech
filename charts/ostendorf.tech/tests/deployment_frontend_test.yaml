@@ -160,7 +160,7 @@ tests:
       config:
         siteUrl: https://example.test
         logLevel: debug
-        trustedProxies: 10.0.0.0/8
+        trustedProxies: 10.42.1.10/32
         rateLimitBurst: 7
     asserts:
       - contains:
@@ -177,7 +177,7 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: TRUSTED_PROXIES
-            value: "10.0.0.0/8"
+            value: "10.42.1.10/32"
       - contains:
           path: spec.template.spec.containers[0].env
           content:
@@ -304,7 +304,7 @@ tests:
     template: templates/deployment-frontend.yaml
     set:
       config:
-        trustedProxies: 10.0.0.0/8
+        trustedProxies: 10.42.1.10/32
         umamiUrl: http://umami.umami.svc.cluster.local
         umamiWebsiteId: 0f1e2d3c-4b5a-4968-8776-655443322110
         umamiTimeout: 2s

@@ -242,7 +242,9 @@ config:
   # collapsing every rate limiter into one shared bucket for the whole site
   # instead of one per visitor. templates/deployment.yaml rejects an install
   # or template render that leaves this empty while either is true. Set it to
-  # the ingress controller's pod or Service CIDR; see README.md.
+  # the addresses or CIDRs of the ingress controller or Gateway pods, not the
+  # whole pod range. A range with the prefix length 0 is refused by
+  # values.schema.json. See README.md.
   trustedProxies: ""
   allowPlainHttp: false
   rateLimitBurst: 120

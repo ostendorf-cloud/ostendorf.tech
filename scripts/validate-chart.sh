@@ -68,7 +68,7 @@ route_np_valid="${route_np_valid},frontend.networkPolicy.ingressController.names
 # The two external routing combinations, each valid on its own: ingress enabled or
 # httpRoute enabled with the required trustedProxies guard and both NetworkPolicies
 # satisfied, httpRoute also with both of its own required parentRefs fields set.
-proxies_valid="config.trustedProxies=10.0.0.0/8"
+proxies_valid="config.trustedProxies=10.42.1.10/32"
 ingress_valid="${proxies_valid},${route_np_valid},ingress.enabled=true,ingress.className=nginx"
 ingress_valid="${ingress_valid},ingress.hosts[0].host=ostendorf.tech"
 httproute_valid="${proxies_valid},${route_np_valid},httpRoute.enabled=true,httpRoute.hostnames[0]=ostendorf.tech"
