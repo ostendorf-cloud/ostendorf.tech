@@ -4,6 +4,19 @@ templates:
 set:
   existingSecret:
     name: ostendorf-tech-secrets
+  # The NetworkPolicies are mandatory behind a route; see
+  # networkpolicy_required_test.yaml. Set here so these cases reach their own guard.
+  networkPolicy:
+    enabled: true
+    ingressController:
+      namespaceSelector:
+        kubernetes.io/metadata.name: ingress-nginx
+  frontend:
+    networkPolicy:
+      enabled: true
+      ingressController:
+        namespaceSelector:
+          kubernetes.io/metadata.name: ingress-nginx
 tests:
   - it: fails the render when ingress is enabled and trustedProxies is left empty
     set:
