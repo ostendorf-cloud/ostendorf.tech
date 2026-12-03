@@ -1,0 +1,85 @@
+suite: config.trustedProxies refuses a range with the prefix length 0
+templates:
+  - templates/deployment.yaml
+set:
+  existingSecret:
+    name: ostendorf-tech-secrets
+tests:
+  - it: fails schema validation for an IPv4 range with the prefix length 0
+    set:
+      config:
+        trustedProxies: "0.0.0.0/0"
+    asserts:
+      - failedTemplate:
+          errorPattern: "/config/trustedProxies'"
+
+  - it: fails schema validation for an IPv6 range with the prefix length 0
+    set:
+      config:
+        trustedProxies: "::/0"
+    asserts:
+      - failedTemplate:
+          errorPattern: "/config/trustedProxies'"
+
+  - it: fails schema validation for a prefix length written with leading zeros
+    set:
+      config:
+        trustedProxies: "::/00"
+    asserts:
+      - failedTemplate:
+          errorPattern: "/config/trustedProxies'"
+
+  - it: fails schema validation when one entry of a list has the prefix length 0
+    set:
+      config:
+        trustedProxies: "10.42.1.10/32, 0.0.0.0/0"
+    asserts:
+      - failedTemplate:
+          errorPattern: "/config/trustedProxies'"
+
+  - it: fails schema validation when the entry with the prefix length 0 comes first
+    set:
+      config:
+        trustedProxies: "0.0.0.0/0,10.42.1.10/32"
+    asserts:
+      - failedTemplate:
+          errorPattern: "/config/trustedProxies'"
+
+  - it: fails schema validation behind an enabled route as well
+    set:
+      ingress:
+        enabled: true
+      config:
+        trustedProxies: "0.0.0.0/0"
+    asserts:
+      - failedTemplate:
+          errorPattern: "/config/trustedProxies'"
+
+  - it: accepts ranges with a longer prefix, such as /8, /10, /80 and /128
+    set:
+      config:
+        trustedProxies: "10.0.0.0/8, 100.64.0.0/10, fd00::/80, ::1/128"
+    asserts:
+      - hasDocuments:
+          count: 1
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TRUSTED_PROXIES
+            value: "10.0.0.0/8, 100.64.0.0/10, fd00::/80, ::1/128"
+
+  - it: accepts a single address without a prefix length
+    set:
+      config:
+        trustedProxies: "10.42.1.10"
+    asserts:
+      - hasDocuments:
+          count: 1
+
+  - it: accepts an empty value while no route is enabled
+    set:
+      config:
+        trustedProxies: ""
+    asserts:
+      - hasDocuments:
+          count: 1

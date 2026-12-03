@@ -5,7 +5,8 @@
 # templates/deployment-feed.yaml, templates/httproute.yaml and the three NetworkPolicy
 # templates' fail/required guard actually rejects the values it is meant to reject, plus the
 # values.schema.json refusals of the feed's OpenBao auth values (a plain token value
-# above all), of its postCount and postsPerRequest ranges and of the goMemLimit form,
+# above all), of its postCount and postsPerRequest ranges, of the goMemLimit form and of a
+# trustedProxies range with the prefix length 0,
 # and the guard that keeps each goMemLimit below its memory limit. Shared by
 # task lint:helm and task validate:kubeconform so CI and a local run check the exact same
 # succeed combinations. Every combination, succeed and fail alike, also carries the
@@ -184,6 +185,8 @@ if [ "$mode" = "lint" ]; then
     "replicaCount above 1"
     "ingress.enabled true with config.trustedProxies left empty"
     "httpRoute.enabled true with config.trustedProxies left empty"
+    "config.trustedProxies an IPv4 range with the prefix length 0"
+    "config.trustedProxies an IPv6 range with the prefix length 0"
     "httpRoute.enabled true with parentRefs.name left empty"
     "httpRoute.enabled true with parentRefs.namespace left empty"
     "existingSecret.name left empty"
@@ -222,6 +225,8 @@ if [ "$mode" = "lint" ]; then
     "${baseline},replicaCount=2"
     "${baseline},ingress.enabled=true,ingress.className=nginx,ingress.hosts[0].host=ostendorf.tech,ingress.hosts[0].paths[0].path=/,ingress.hosts[0].paths[0].pathType=Prefix"
     "${baseline},httpRoute.enabled=true,httpRoute.parentRefs.name=shared-gateway,httpRoute.parentRefs.namespace=gateway-system"
+    "${baseline},${ingress_valid},config.trustedProxies=0.0.0.0/0"
+    "${baseline},${ingress_valid},config.trustedProxies=::/0"
     "${baseline},${proxies_valid},httpRoute.enabled=true,httpRoute.parentRefs.namespace=gateway-system"
     "${baseline},${proxies_valid},httpRoute.enabled=true,httpRoute.parentRefs.name=shared-gateway"
     "replicaCount=1"
@@ -260,6 +265,8 @@ if [ "$mode" = "lint" ]; then
     "replicaCount must stay at 1: govue's contact form keeps its rate limits, its global mail ceiling and its proof of work replay set in the memory of one process. Every replica has its own, so two replicas double every budget, the mail ceiling included, and a solved challenge can be used once per replica. Raise replicaCount only after those move to a shared store; see AGENTS.md."
     "config.trustedProxies must be set when ingress.enabled or httpRoute.enabled is true: clientip.NewResolver with no trusted prefixes attributes every request to its TCP peer, which behind this chart's own Ingress or HTTPRoute is the pod IP of the ingress controller or Gateway. Every rate limiter then keys on that one address, collapsing the whole site's traffic into one shared bucket (roughly 20 page loads per minute site-wide, and five contact submissions blocking the form for every visitor for ContactRateLimitPer). Set it to the addresses of the ingress controller or Gateway pods; see README.md."
     "config.trustedProxies must be set when ingress.enabled or httpRoute.enabled is true"
+    "at '/config/trustedProxies': 'not' failed"
+    "at '/config/trustedProxies': 'not' failed"
     "httpRoute.parentRefs.name is required when httpRoute.enabled is true"
     "httpRoute.parentRefs.namespace is required when httpRoute.enabled is true: the Gateway this HTTPRoute attaches to usually lives in a different namespace than this release"
     "existingSecret.name is required: set it to the name of an existing Secret carrying CHALLENGE_KEY and the SMTP credentials, without which the contact form answers 503."

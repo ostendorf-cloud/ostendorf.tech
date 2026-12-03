@@ -220,7 +220,11 @@
         "adminListenAddr": { "type": "string", "minLength": 1 },
         "siteUrl": { "type": "string", "minLength": 1 },
         "logLevel": { "type": "string", "enum": ["debug", "info", "warn", "error"] },
-        "trustedProxies": { "type": "string" },
+        "trustedProxies": {
+          "type": "string",
+          "not": { "pattern": "/0+($|[,\\s])" },
+          "description": "Comma separated CIDRs or addresses of the proxies in front of the site (TRUSTED_PROXIES). A range with the prefix length 0 is refused: it names every address, not the proxies. Required while ingress.enabled or httpRoute.enabled is true; enforced by a template fail guard."
+        },
         "allowPlainHttp": { "type": "boolean" },
         "rateLimitBurst": { "type": "integer", "minimum": 1 },
         "rateLimitPer": { "type": "string" },
