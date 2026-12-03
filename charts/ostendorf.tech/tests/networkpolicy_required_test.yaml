@@ -1,0 +1,199 @@
+suite: NetworkPolicies are required behind a route
+# The API's and the frontend's NetworkPolicy are opt in, because their required
+# ingressController.namespaceSelector has no default. While an Ingress or an HTTPRoute is
+# on, both must be enabled, and the namespaceSelector is then required by the policy
+# templates. The suite renders the Deployment, which holds the guard, and both policies.
+templates:
+  - templates/deployment.yaml
+  - templates/networkpolicy-api.yaml
+  - templates/networkpolicy-frontend.yaml
+set:
+  existingSecret:
+    name: ostendorf-tech-secrets
+  config:
+    trustedProxies: 10.42.1.10/32
+tests:
+  - it: renders no NetworkPolicy and no guard failure while no route is on
+    asserts:
+      - hasDocuments:
+          count: 0
+        template: templates/networkpolicy-api.yaml
+      - hasDocuments:
+          count: 0
+        template: templates/networkpolicy-frontend.yaml
+      - hasDocuments:
+          count: 1
+        template: templates/deployment.yaml
+
+  - it: fails the render when ingress is on and the API's NetworkPolicy is off
+    set:
+      ingress:
+        enabled: true
+      frontend:
+        networkPolicy:
+          enabled: true
+          ingressController:
+            namespaceSelector:
+              kubernetes.io/metadata.name: ingress-nginx
+    asserts:
+      - failedTemplate:
+          errorPattern: "networkPolicy.enabled must be true when ingress.enabled or httpRoute.enabled is true"
+        template: templates/deployment.yaml
+
+  - it: fails the render when ingress is on and the frontend's NetworkPolicy is off
+    set:
+      ingress:
+        enabled: true
+      networkPolicy:
+        enabled: true
+        ingressController:
+          namespaceSelector:
+            kubernetes.io/metadata.name: ingress-nginx
+    asserts:
+      - failedTemplate:
+          errorPattern: "frontend.networkPolicy.enabled must be true when ingress.enabled or httpRoute.enabled is true"
+        template: templates/deployment.yaml
+
+  - it: fails the render when an HTTPRoute is on and the API's NetworkPolicy is off
+    set:
+      httpRoute:
+        enabled: true
+        parentRefs:
+          name: shared-gateway
+          namespace: gateway-system
+      frontend:
+        networkPolicy:
+          enabled: true
+          ingressController:
+            namespaceSelector:
+              kubernetes.io/metadata.name: gateway-system
+    asserts:
+      - failedTemplate:
+          errorPattern: "networkPolicy.enabled must be true when ingress.enabled or httpRoute.enabled is true"
+        template: templates/deployment.yaml
+
+  - it: fails the render when an HTTPRoute is on and the frontend's NetworkPolicy is off
+    set:
+      httpRoute:
+        enabled: true
+        parentRefs:
+          name: shared-gateway
+          namespace: gateway-system
+      networkPolicy:
+        enabled: true
+        ingressController:
+          namespaceSelector:
+            kubernetes.io/metadata.name: gateway-system
+    asserts:
+      - failedTemplate:
+          errorPattern: "frontend.networkPolicy.enabled must be true when ingress.enabled or httpRoute.enabled is true"
+        template: templates/deployment.yaml
+
+  - it: fails the render when a route is on, the policies are on and the API has no controller namespace
+    set:
+      ingress:
+        enabled: true
+      networkPolicy:
+        enabled: true
+      frontend:
+        networkPolicy:
+          enabled: true
+          ingressController:
+            namespaceSelector:
+              kubernetes.io/metadata.name: ingress-nginx
+    asserts:
+      - failedTemplate:
+          errorPattern: "networkPolicy.ingressController.namespaceSelector is required when networkPolicy.enabled is true"
+        template: templates/networkpolicy-api.yaml
+
+  - it: fails the render when a route is on, the policies are on and the frontend has no controller namespace
+    set:
+      httpRoute:
+        enabled: true
+        parentRefs:
+          name: shared-gateway
+          namespace: gateway-system
+      networkPolicy:
+        enabled: true
+        ingressController:
+          namespaceSelector:
+            kubernetes.io/metadata.name: gateway-system
+      frontend:
+        networkPolicy:
+          enabled: true
+    asserts:
+      - failedTemplate:
+          errorPattern: "frontend.networkPolicy.ingressController.namespaceSelector is required when frontend.networkPolicy.enabled is true"
+        template: templates/networkpolicy-frontend.yaml
+
+  - it: renders both policies behind an Ingress, each admitting its http port from the controller only
+    set:
+      ingress:
+        enabled: true
+      networkPolicy:
+        enabled: true
+        ingressController:
+          namespaceSelector:
+            kubernetes.io/metadata.name: ingress-nginx
+      frontend:
+        networkPolicy:
+          enabled: true
+          ingressController:
+            namespaceSelector:
+              kubernetes.io/metadata.name: ingress-nginx
+    asserts:
+      - equal:
+          path: spec.ingress[0]
+          value:
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: ingress-nginx
+            ports:
+              - protocol: TCP
+                port: 8080
+        template: templates/networkpolicy-api.yaml
+      - equal:
+          path: spec.ingress[0]
+          value:
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: ingress-nginx
+            ports:
+              - protocol: TCP
+                port: 8080
+        template: templates/networkpolicy-frontend.yaml
+      - hasDocuments:
+          count: 1
+        template: templates/deployment.yaml
+
+  - it: renders both policies behind an HTTPRoute, naming the Gateway's namespace
+    set:
+      httpRoute:
+        enabled: true
+        parentRefs:
+          name: shared-gateway
+          namespace: gateway-system
+      networkPolicy:
+        enabled: true
+        ingressController:
+          namespaceSelector:
+            kubernetes.io/metadata.name: gateway-system
+      frontend:
+        networkPolicy:
+          enabled: true
+          ingressController:
+            namespaceSelector:
+              kubernetes.io/metadata.name: gateway-system
+    asserts:
+      - equal:
+          path: spec.ingress[0].from[0].namespaceSelector.matchLabels
+          value:
+            kubernetes.io/metadata.name: gateway-system
+        template: templates/networkpolicy-api.yaml
+      - equal:
+          path: spec.ingress[0].from[0].namespaceSelector.matchLabels
+          value:
+            kubernetes.io/metadata.name: gateway-system
+        template: templates/networkpolicy-frontend.yaml

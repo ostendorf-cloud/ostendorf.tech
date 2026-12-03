@@ -189,9 +189,12 @@ affinity: {}
 # networkPolicy.ingressController, the namespace of your ingress controller
 # or Gateway, which no default could name for every cluster, so enabling it
 # by default would fail every default render. Set it to true together with
-# that selector. The same goes for frontend.networkPolicy.enabled. This
-# object does nothing at all on a cluster whose CNI does not enforce
-# NetworkPolicy, with no error or warning either way. See README.md.
+# that selector. The same goes for frontend.networkPolicy.enabled. Both are
+# required while ingress.enabled or httpRoute.enabled is true
+# (templates/deployment.yaml rejects the render otherwise), so the http port
+# is open to the ingress controller or Gateway only. This object does nothing
+# at all on a cluster whose CNI does not enforce NetworkPolicy, with no error
+# or warning either way. See README.md.
 networkPolicy:
   enabled: false
   # Who may reach the http port. namespaceSelector is required when enabled
@@ -233,13 +236,15 @@ config:
   adminListenAddr: ":8081"
   siteUrl: "https://ostendorf.tech"
   logLevel: "info"
-  # Required once ingress.enabled is true: left empty behind this chart's
-  # own Ingress, clientip.NewResolver attributes every request to the
-  # ingress controller's pod IP, collapsing every rate limiter into one
-  # shared bucket for the whole site instead of one per visitor.
-  # templates/deployment.yaml rejects an install or template render that
-  # leaves this empty while ingress.enabled is true. Set it to the ingress
-  # controller's pod or Service CIDR; see README.md.
+  # Required once ingress.enabled or httpRoute.enabled is true: left empty
+  # behind this chart's own Ingress or HTTPRoute, clientip.NewResolver
+  # attributes every request to the ingress controller's or Gateway's pod IP,
+  # collapsing every rate limiter into one shared bucket for the whole site
+  # instead of one per visitor. templates/deployment.yaml rejects an install
+  # or template render that leaves this empty while either is true. Set it to
+  # the addresses or CIDRs of the ingress controller or Gateway pods, not the
+  # whole pod range. A range with the prefix length 0 is refused by
+  # values.schema.json. See README.md.
   trustedProxies: ""
   allowPlainHttp: false
   rateLimitBurst: 120
@@ -379,10 +384,11 @@ frontend:
     adminPort: 8081
 
   # The frontend's NetworkPolicy; see templates/networkpolicy-frontend.yaml.
-  # Defaults to false for the reason given at the API's networkPolicy above.
-  # Egress is DNS only, plus Umami while config.umamiUrl is set. That Umami
-  # rule deviates from "the frontend needs nothing beyond DNS": page view
-  # counting moved into the frontend.
+  # Defaults to false for the reason given at the API's networkPolicy above,
+  # and required while a route is on for the same reason. Egress is DNS only,
+  # plus Umami while config.umamiUrl is set. That Umami rule deviates from
+  # "the frontend needs nothing beyond DNS": page view counting moved into the
+  # frontend.
   networkPolicy:
     enabled: false
     # Same shape and meaning as networkPolicy.ingressController above.

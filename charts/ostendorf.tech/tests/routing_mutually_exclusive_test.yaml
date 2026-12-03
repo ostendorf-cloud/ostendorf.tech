@@ -5,7 +5,7 @@ set:
   existingSecret:
     name: ostendorf-tech-secrets
   config:
-    trustedProxies: "10.0.0.0/8"
+    trustedProxies: "10.42.1.10/32"
   ingress:
     enabled: true
   httpRoute:

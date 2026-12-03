@@ -29,7 +29,7 @@ tests:
   - it: is absent with the feed enabled, an Ingress, Umami and every NetworkPolicy
     set:
       config:
-        trustedProxies: 10.0.0.0/8
+        trustedProxies: 10.42.1.10/32
         umamiUrl: http://umami.umami.svc.cluster.local
         umamiWebsiteId: 0f1e2d3c-4b5a-4968-8776-655443322110
         umamiTimeout: 2s
@@ -41,6 +41,22 @@ tests:
         smtpPasswordKey: SMTP_PASSWORD
       ingress:
         enabled: true
+      frontend:
+        networkPolicy:
+          enabled: true
+          ingressController:
+            namespaceSelector:
+              kubernetes.io/metadata.name: ingress-nginx
+          umami:
+            namespaceSelector:
+              kubernetes.io/metadata.name: umami
+      networkPolicy:
+        enabled: true
+        ingressController:
+          namespaceSelector:
+            kubernetes.io/metadata.name: ingress-nginx
+        smtp:
+          cidr: 192.0.2.10/32
       feed:
         enabled: true
         config:
@@ -73,9 +89,20 @@ tests:
         parentRefs:
           name: shared-gateway
           namespace: gateway-system
+      networkPolicy:
+        enabled: true
+        ingressController:
+          namespaceSelector:
+            kubernetes.io/metadata.name: gateway-system
       frontend:
         replicaCount: 3
+        networkPolicy:
+          enabled: true
+          ingressController:
+            namespaceSelector:
+              kubernetes.io/metadata.name: gateway-system
       config:
+        trustedProxies: 10.42.1.10/32
         listenAddr: ":9000"
         adminListenAddr: ":9001"
         siteUrl: http://localhost:9000

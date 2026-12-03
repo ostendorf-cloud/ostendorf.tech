@@ -5,7 +5,9 @@
 # templates/deployment-feed.yaml, templates/httproute.yaml and the three NetworkPolicy
 # templates' fail/required guard actually rejects the values it is meant to reject, plus the
 # values.schema.json refusals of the feed's OpenBao auth values (a plain token value
-# above all), of its postCount and postsPerRequest ranges and of the goMemLimit form,
+# above all), of its postCount and postsPerRequest ranges, of the goMemLimit form and of a
+# trustedProxies range with the prefix length 0, also when a no-break space or a vertical
+# tab follows it (the app trims those too),
 # and the guard that keeps each goMemLimit below its memory limit. Shared by
 # task lint:helm and task validate:kubeconform so CI and a local run check the exact same
 # succeed combinations. Every combination, succeed and fail alike, also carries the
@@ -58,12 +60,19 @@ chart="charts/ostendorf.tech"
 # default values combination included.
 baseline="existingSecret.name=ostendorf-tech-secrets"
 
-# The two external routing combinations, each valid on its own: ingress enabled with its
-# own required trustedProxies guard satisfied, httpRoute enabled with both of its own
-# required parentRefs fields set.
-ingress_valid="config.trustedProxies=10.0.0.0/8,ingress.enabled=true,ingress.className=nginx"
+# Behind a route, the API's and the frontend's NetworkPolicy are mandatory, each with the
+# namespace of the ingress controller or Gateway.
+route_np_valid="networkPolicy.enabled=true,networkPolicy.ingressController.namespaceSelector.kubernetes\.io/metadata\.name=ingress-nginx"
+route_np_valid="${route_np_valid},frontend.networkPolicy.enabled=true"
+route_np_valid="${route_np_valid},frontend.networkPolicy.ingressController.namespaceSelector.kubernetes\.io/metadata\.name=ingress-nginx"
+
+# The two external routing combinations, each valid on its own: ingress enabled or
+# httpRoute enabled with the required trustedProxies guard and both NetworkPolicies
+# satisfied, httpRoute also with both of its own required parentRefs fields set.
+proxies_valid="config.trustedProxies=10.42.1.10/32"
+ingress_valid="${proxies_valid},${route_np_valid},ingress.enabled=true,ingress.className=nginx"
 ingress_valid="${ingress_valid},ingress.hosts[0].host=ostendorf.tech"
-httproute_valid="httpRoute.enabled=true,httpRoute.hostnames[0]=ostendorf.tech"
+httproute_valid="${proxies_valid},${route_np_valid},httpRoute.enabled=true,httpRoute.hostnames[0]=ostendorf.tech"
 httproute_valid="${httproute_valid},httpRoute.parentRefs.name=shared-gateway,httpRoute.parentRefs.namespace=gateway-system"
 
 # feed.enabled defaults to false; feed.config.openBaoAddr and feed.config.openBaoRole have
@@ -182,6 +191,16 @@ if [ "$mode" = "lint" ]; then
     "both ingress.enabled and httpRoute.enabled true"
     "replicaCount above 1"
     "ingress.enabled true with config.trustedProxies left empty"
+    "httpRoute.enabled true with config.trustedProxies left empty"
+    "config.trustedProxies an IPv4 range with the prefix length 0"
+    "config.trustedProxies an IPv6 range with the prefix length 0"
+    "config.trustedProxies an IPv4 range with the prefix length 0 and a no-break space after it"
+    "config.trustedProxies an IPv6 range with the prefix length 0 and a vertical tab after it"
+    "ingress.enabled true without the API's NetworkPolicy"
+    "ingress.enabled true without the frontend's NetworkPolicy"
+    "httpRoute.enabled true without the API's NetworkPolicy"
+    "httpRoute.enabled true without the frontend's NetworkPolicy"
+    "ingress.enabled true with the API's NetworkPolicy lacking its controller namespace"
     "httpRoute.enabled true with parentRefs.name left empty"
     "httpRoute.enabled true with parentRefs.namespace left empty"
     "existingSecret.name left empty"
@@ -219,8 +238,18 @@ if [ "$mode" = "lint" ]; then
     "${baseline},${ingress_valid},${httproute_valid}"
     "${baseline},replicaCount=2"
     "${baseline},ingress.enabled=true,ingress.className=nginx,ingress.hosts[0].host=ostendorf.tech,ingress.hosts[0].paths[0].path=/,ingress.hosts[0].paths[0].pathType=Prefix"
-    "${baseline},httpRoute.enabled=true,httpRoute.parentRefs.namespace=gateway-system"
-    "${baseline},httpRoute.enabled=true,httpRoute.parentRefs.name=shared-gateway"
+    "${baseline},httpRoute.enabled=true,httpRoute.parentRefs.name=shared-gateway,httpRoute.parentRefs.namespace=gateway-system"
+    "${baseline},${ingress_valid},config.trustedProxies=0.0.0.0/0"
+    "${baseline},${ingress_valid},config.trustedProxies=::/0"
+    "${baseline},${ingress_valid},config.trustedProxies=0.0.0.0/0"$'\xc2\xa0'
+    "${baseline},${ingress_valid},config.trustedProxies=::/0"$'\v'
+    "${baseline},${ingress_valid},networkPolicy.enabled=false"
+    "${baseline},${ingress_valid},frontend.networkPolicy.enabled=false"
+    "${baseline},${httproute_valid},networkPolicy.enabled=false"
+    "${baseline},${httproute_valid},frontend.networkPolicy.enabled=false"
+    "${baseline},${ingress_valid},networkPolicy.ingressController.namespaceSelector=null"
+    "${baseline},${proxies_valid},${route_np_valid},httpRoute.enabled=true,httpRoute.parentRefs.namespace=gateway-system"
+    "${baseline},${proxies_valid},${route_np_valid},httpRoute.enabled=true,httpRoute.parentRefs.name=shared-gateway"
     "replicaCount=1"
     "${baseline},feed.enabled=true,feed.config.openBaoRole=ostendorf-tech-feed"
     "${baseline},feed.enabled=true,feed.config.openBaoAddr=https://openbao.openbao.svc.cluster.local:8200"
@@ -255,7 +284,17 @@ if [ "$mode" = "lint" ]; then
   fail_messages=(
     "ingress.enabled and httpRoute.enabled cannot both be true: pick one external route and turn the other off."
     "replicaCount must stay at 1: govue's contact form keeps its rate limits, its global mail ceiling and its proof of work replay set in the memory of one process. Every replica has its own, so two replicas double every budget, the mail ceiling included, and a solved challenge can be used once per replica. Raise replicaCount only after those move to a shared store; see AGENTS.md."
-    "config.trustedProxies must be set when ingress.enabled is true: clientip.NewResolver with no trusted prefixes attributes every request to its TCP peer, which behind this chart's own Ingress is the ingress controller's pod IP. Every rate limiter then keys on that one address, collapsing the whole site's traffic into one shared bucket (roughly 20 page loads per minute site-wide, and five contact submissions blocking the form for every visitor for ContactRateLimitPer). Set it to the ingress controller's pod or Service CIDR; see README.md."
+    "config.trustedProxies must be set when ingress.enabled or httpRoute.enabled is true: clientip.NewResolver with no trusted prefixes attributes every request to its TCP peer, which behind this chart's own Ingress or HTTPRoute is the pod IP of the ingress controller or Gateway. Every rate limiter then keys on that one address, collapsing the whole site's traffic into one shared bucket (roughly 20 page loads per minute site-wide, and five contact submissions blocking the form for every visitor for ContactRateLimitPer). Set it to the addresses of the ingress controller or Gateway pods; see README.md."
+    "config.trustedProxies must be set when ingress.enabled or httpRoute.enabled is true"
+    "at '/config/trustedProxies': 'not' failed"
+    "at '/config/trustedProxies': 'not' failed"
+    "at '/config/trustedProxies': 'not' failed"
+    "at '/config/trustedProxies': 'not' failed"
+    "networkPolicy.enabled must be true when ingress.enabled or httpRoute.enabled is true: the API's NetworkPolicy admits the http port from the ingress controller or Gateway only. Set networkPolicy.ingressController.namespaceSelector to the namespace of the controller or Gateway; see README.md."
+    "frontend.networkPolicy.enabled must be true when ingress.enabled or httpRoute.enabled is true: the frontend's NetworkPolicy admits the http port from the ingress controller or Gateway only. Set frontend.networkPolicy.ingressController.namespaceSelector to the namespace of the controller or Gateway; see README.md."
+    "networkPolicy.enabled must be true when ingress.enabled or httpRoute.enabled is true: the API's NetworkPolicy admits the http port from the ingress controller or Gateway only. Set networkPolicy.ingressController.namespaceSelector to the namespace of the controller or Gateway; see README.md."
+    "frontend.networkPolicy.enabled must be true when ingress.enabled or httpRoute.enabled is true: the frontend's NetworkPolicy admits the http port from the ingress controller or Gateway only. Set frontend.networkPolicy.ingressController.namespaceSelector to the namespace of the controller or Gateway; see README.md."
+    "networkPolicy.ingressController.namespaceSelector is required when networkPolicy.enabled is true"
     "httpRoute.parentRefs.name is required when httpRoute.enabled is true"
     "httpRoute.parentRefs.namespace is required when httpRoute.enabled is true: the Gateway this HTTPRoute attaches to usually lives in a different namespace than this release"
     "existingSecret.name is required: set it to the name of an existing Secret carrying CHALLENGE_KEY and the SMTP credentials, without which the contact form answers 503."

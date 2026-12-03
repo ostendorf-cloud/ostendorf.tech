@@ -10,6 +10,11 @@
   non-default combination. It also runs a must-fail set proving every render-time `fail`
   and `required` guard rejects the values it is meant to reject. `task lint:helm` and
   `task validate:kubeconform` share it.
+- While `ingress.enabled` or `httpRoute.enabled` is true, `templates/deployment.yaml`
+  requires `config.trustedProxies` and both the API's and the frontend's NetworkPolicy.
+  The value lists the controller or Gateway pods, not the whole pod range, and
+  `values.schema.json` refuses a prefix length 0. Chart tests use `10.42.1.10/32` as the
+  example, never a whole cluster range.
 - The chart enforces a single API replica at render time and runs the API with
   `strategy.type: Recreate`. See `cmd/api/AGENTS.md`.
 - Image and compose details are in `docs/images-and-compose.md`.
