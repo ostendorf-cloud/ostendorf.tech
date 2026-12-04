@@ -50,6 +50,12 @@ volume, and `tests/deployment_frontend_test.yaml` asserts it.
   ships neither.
 - Only if `feed.enabled` is set: a reachable OpenBao installation and a Meta access token
   already written into it. See "Feed service" below; a default install needs neither.
+- Only if `metrics.serviceMonitor.enabled` is set: the `ServiceMonitor` CRD of the Prometheus
+  Operator. See "Health, readiness and metrics" below. This chart ships no CRD.
+- The chart depends on the library chart `ostendorf-netpol`
+  (`oci://ghcr.io/ostendorf-cloud/charts`) for the `scraperRule` helper only. It renders no
+  object of its own. A checkout fetches it with `helm dependency build charts/ostendorf.tech`
+  (`task helm:deps`). The published chart carries it.
 
 ## Installing
 
@@ -175,11 +181,35 @@ so it raises no second-pod risk either.
 (`service.adminPort`/`config.adminListenAddr`, default `8081`), never on the public
 `service.port`: `templates/deployment.yaml`'s `startupProbe`, `livenessProbe` and
 `readinessProbe` all point at the `admin` container port, and `templates/ingress.yaml`
-only ever routes to the http ports. A `ServiceMonitor` or `PodMonitor` (not part of this
-chart) can scrape `service.adminPort` directly, in-cluster. The frontend has the same
+only ever routes to the http ports. The frontend has the same
 contract on `frontend.service.adminPort`: `templates/deployment-frontend.yaml` probes
 `/healthz` (liveness, and startup when enabled) and `/readyz` (readiness) on its `admin`
 port.
+
+The Service of the API and the Service of the frontend each name that port `admin`.
+`metrics.serviceMonitor.enabled` renders one `ServiceMonitor` for each of them
+(`templates/servicemonitor.yaml`). Each has one endpoint: the Service port `admin`, the path
+`/metrics`. It selects the Service by the selector labels of its part.
+
+- `metrics.serviceMonitor.enabled` defaults to `false`. The `ServiceMonitor` CRD of the
+  Prometheus Operator is needed only while it is `true`.
+- `metrics.serviceMonitor.interval` is a Prometheus duration such as `30s`. Empty leaves the
+  field out, so the scrape interval of the Prometheus applies.
+- `metrics.serviceMonitor.labels` is a map of extra labels on both objects, for example the
+  label your Prometheus selects monitors by. A key that the chart also sets takes the value
+  from `labels`.
+- The feed gets no `ServiceMonitor`: its binary serves no admin listener yet.
+- The `NetworkPolicy` of each part must admit the scraper. See `networkPolicy.scraper.from`
+  under "NetworkPolicy" below.
+
+```yaml
+metrics:
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    labels:
+      release: prometheus
+```
 
 The feed service has a different, deliberate probe contract, served on its one port
 (`feed.service.port`): `/healthz` always passes while the process is up, and `/readyz` fails
@@ -387,8 +417,8 @@ Each part has its own `NetworkPolicy`, guarded by its own `enabled` value:
 
 | Part | `enabled` value | Default | Ingress from | Egress to |
 | --- | --- | --- | --- | --- |
-| frontend | `frontend.networkPolicy.enabled` | `false` | http port: the ingress controller (`frontend.networkPolicy.ingressController`); admin port: the optional `frontend.networkPolicy.metrics` selector | DNS (UDP and TCP 53); Umami (`frontend.networkPolicy.umami`, `port`) only while `config.umamiUrl` is set |
-| api | `networkPolicy.enabled` | `false` | http port: the ingress controller (`networkPolicy.ingressController`); admin port: the optional `networkPolicy.metrics` selector | DNS (UDP and TCP 53); SMTP (`networkPolicy.smtp.cidr`, port `config.smtpPort`) only while `config.smtpHost` is set; the feed pods on `feed.service.port` only while `feed.enabled` is set |
+| frontend | `frontend.networkPolicy.enabled` | `false` | http port: the ingress controller (`frontend.networkPolicy.ingressController`); admin port: the scraper (`frontend.networkPolicy.scraper.from`) | DNS (UDP and TCP 53); Umami (`frontend.networkPolicy.umami`, `port`) only while `config.umamiUrl` is set |
+| api | `networkPolicy.enabled` | `false` | http port: the ingress controller (`networkPolicy.ingressController`); admin port: the scraper (`networkPolicy.scraper.from`) | DNS (UDP and TCP 53); SMTP (`networkPolicy.smtp.cidr`, port `config.smtpPort`) only while `config.smtpHost` is set; the feed pods on `feed.service.port` only while `feed.enabled` is set |
 | feed | `feed.networkPolicy.enabled` | `true`, takes effect once `feed.enabled` is true | the API's pods only, on `feed.service.port` | DNS; OpenBao; Meta on 443 (see below) |
 
 The frontend and the API default to `false`, the feed to `true`, for one reason: the two public
@@ -429,8 +459,28 @@ The frontend's Umami egress deviates from "the frontend needs nothing beyond DNS
 counting moved into the frontend, which reports every counted page to Umami from the server, so
 without that one rule the counts would be dropped.
 
-`metrics` is optional. Left empty, no rule admits the admin port, and only the node's own
-kubelet probes reach it. The admin ports are never routed from outside either way.
+`networkPolicy.scraper.from` and `frontend.networkPolicy.scraper.from` name who may reach the
+admin port. Each is a raw `NetworkPolicy` peer list, turned into one ingress rule on the admin
+port by the `ostendorf-netpol.scraperRule` helper. The default is every pod of the namespace
+`monitoring`, selected by the label `kubernetes.io/metadata.name`. That namespace is not
+verified against the collector of your cluster, so override the list where it differs. A list
+replaces the default whole. An empty list fails the render, because a rule with no peer would
+admit the admin port from every source. Both replace the former `networkPolicy.metrics` and
+`frontend.networkPolicy.metrics` selectors, which rendered no rule while empty. The schema
+rejects the old keys, so an upgrade that still sets one fails instead of falling back to the
+default scraper. The admin ports are never routed from outside.
+
+```yaml
+networkPolicy:
+  scraper:
+    from:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: observability
+        podSelector:
+          matchLabels:
+            app.kubernetes.io/name: alloy
+```
 
 This is a correctness warning, not a hedge: a `NetworkPolicy` object does nothing at all on a
 cluster whose CNI does not enforce `NetworkPolicy`. Such a cluster accepts and stores the object
@@ -547,9 +597,12 @@ See `values.yaml` for the full, commented list. The ones most deployments touch:
 | `replicaCount` | The API's pod replicas: 0 (stopped) or 1, never above (see "Replicas" above) | `1` |
 | `service.port` | The API's Service and container port, routed for `/api` | `8080` |
 | `service.adminPort` | The API's admin listener: health, readiness and metrics, in-cluster only | `8081` |
+| `metrics.serviceMonitor.enabled` | Create a `ServiceMonitor` for the API and one for the frontend; needs the Prometheus Operator CRD; see "Health, readiness and metrics" above | `false` |
+| `metrics.serviceMonitor.interval` | Scrape interval of both endpoints, for example `30s`. Empty leaves it to the Prometheus | `""` |
+| `metrics.serviceMonitor.labels` | Extra labels on both `ServiceMonitor` objects | `{}` |
 | `networkPolicy.enabled` | Create the API's `NetworkPolicy`; required while `ingress.enabled` or `httpRoute.enabled` is true; see "NetworkPolicy" above | `false` |
 | `networkPolicy.ingressController.namespaceSelector` / `.podSelector` | Who may reach the API's http port. Namespace required when enabled | `{}` |
-| `networkPolicy.metrics.namespaceSelector` / `.podSelector` | Optional: who may reach the API's admin port | `{}` |
+| `networkPolicy.scraper.from` | Who may reach the API's admin port: a raw peer list, never empty | every pod of the namespace `monitoring` |
 | `networkPolicy.dns.namespaceSelector` / `.podSelector` | Destination scope for the DNS egress rule | `kube-system` / `k8s-app: kube-dns` |
 | `networkPolicy.smtp.cidr` | CIDR of the SMTP server. Required when enabled and `config.smtpHost` is set | `""` |
 | `frontend.replicaCount` | The frontend's pod replicas, stateless, more than 1 allowed | `1` |
@@ -561,7 +614,7 @@ See `values.yaml` for the full, commented list. The ones most deployments touch:
 | `frontend.goMemLimit` | `GOMEMLIMIT` of the frontend, below `frontend.resources.limits.memory`; empty renders none | `86MiB` |
 | `frontend.networkPolicy.enabled` | Create the frontend's `NetworkPolicy`; required while `ingress.enabled` or `httpRoute.enabled` is true; see "NetworkPolicy" above | `false` |
 | `frontend.networkPolicy.ingressController.namespaceSelector` / `.podSelector` | Who may reach the frontend's http port. Namespace required when enabled | `{}` |
-| `frontend.networkPolicy.metrics.namespaceSelector` / `.podSelector` | Optional: who may reach the frontend's admin port | `{}` |
+| `frontend.networkPolicy.scraper.from` | Who may reach the frontend's admin port: a raw peer list, never empty | every pod of the namespace `monitoring` |
 | `frontend.networkPolicy.dns.namespaceSelector` / `.podSelector` | Destination scope for the DNS egress rule | `kube-system` / `k8s-app: kube-dns` |
 | `frontend.networkPolicy.umami.cidr` / `.namespaceSelector` / `.podSelector` | Egress to Umami. One is required when enabled and `config.umamiUrl` is set | `""` / `{}` / `{}` |
 | `frontend.networkPolicy.umami.port` | Port of Umami egress | `443` |
@@ -631,7 +684,8 @@ helm uninstall ostendorf-tech
 ```
 
 Removes the frontend's and the API's `Deployment`, `Service` and `ServiceAccount`, their
-`NetworkPolicy` objects if enabled, and the `Ingress` or `HTTPRoute`, whichever was enabled;
+`NetworkPolicy` objects if enabled, their `ServiceMonitor` objects if enabled, and the
+`Ingress` or `HTTPRoute`, whichever was enabled;
 the feed service's own `Deployment`, `Service`,
 `ServiceAccount` and `NetworkPolicy`, if `feed.enabled` was set, are removed the same way.
 Neither OpenBao nor anything stored in it is touched: this chart never created it, so it is never
@@ -672,6 +726,8 @@ This chart is verified with:
 place, shared by `task lint:helm` (`helm lint` over the must-succeed set, then `helm template`
 over the must-fail set) and `task validate:kubeconform` (`helm template` piped into `kubeconform`
 over the must-succeed set), so CI and a local run check the exact same combinations.
-`task test:helm` runs `helm-unittest` separately. Each has its own job in CI. A live end-to-end
+`task test:helm` runs `helm-unittest` separately. Each has its own job in CI. All three first
+run `task helm:deps`, which fetches the `ostendorf-netpol` dependency and needs network access
+to ghcr. A live end-to-end
 install into a real cluster is a separate, tracked follow-up, not part of this chart's static
 verification.

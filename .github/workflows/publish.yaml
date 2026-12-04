@@ -188,7 +188,7 @@ jobs:
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
 
       - name: Package the chart
-        run: helm package charts/ostendorf.tech
+        run: helm package --dependency-update charts/ostendorf.tech
 
       - name: Verify the packaged chart version matches the release
         env:

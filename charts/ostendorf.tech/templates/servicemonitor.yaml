@@ -1,0 +1,39 @@
+{{- /*
+One ServiceMonitor for the API and one for the frontend, each with one endpoint: the Service port
+named admin, path /metrics. Copied from the reference template of the ostendorf-netpol library
+chart (test-charts/ostendorf-netpol/templates/servicemonitor.yaml in ostendorf-cloud/charts),
+with the helpers renamed and one object per part, because the two Services have different
+selector labels. A single object with two endpoints would scrape every selected Service twice.
+
+The feed gets none: its binary serves no admin listener. Add it with the metrics issue of this
+repository (issue 199), once /metrics is there.
+
+It renders nothing while metrics.serviceMonitor.enabled is false. The ServiceMonitor CRD of the
+Prometheus Operator is needed only while the switch is on. The NetworkPolicy of each part admits
+the scraper through networkPolicy.scraper.from.
+*/}}
+{{- if .Values.metrics.serviceMonitor.enabled }}
+{{- $sm := .Values.metrics.serviceMonitor }}
+{{- $root := . }}
+{{- range $part := list "api" "frontend" }}
+---
+{{- /* The extra labels win over a label of the chart with the same key, so no key renders twice. */}}
+{{- $labels := mergeOverwrite (include (printf "ostendorf-tech.%s.labels" $part) $root | fromYaml) ($sm.labels | default dict) }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include (printf "ostendorf-tech.%s.fullname" $part) $root }}
+  labels:
+    {{- toYaml $labels | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      {{- include (printf "ostendorf-tech.%s.selectorLabels" $part) $root | nindent 6 }}
+  endpoints:
+    - port: admin
+      path: /metrics
+      {{- with $sm.interval }}
+      interval: {{ . | quote }}
+      {{- end }}
+{{- end }}
+{{- end }}

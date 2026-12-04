@@ -82,13 +82,27 @@ tasks:
   # which a single-line Taskfile cmd cannot assert.
   lint:helm:
     desc: Helm chart lint, including a must-fail set proving every render-time guard rejects what it must
+    deps: [helm:deps]
     cmds:
       - scripts/validate-chart.sh lint
 
   validate:kubeconform:
     desc: Schema validation of the rendered Helm chart
+    deps: [helm:deps]
     cmds:
       - scripts/validate-chart.sh kubeconform
+
+  # The chart depends on the ostendorf-netpol library chart for its scraperRule helper, which
+  # helm lint, template, unittest and package read from charts/ostendorf.tech/charts/. The
+  # package comes from ghcr, so this needs network access. The version in Chart.yaml is exact,
+  # and without a Chart.lock a build behaves like helm dependency update. run: once, because
+  # three targets reach it and two builds at once write the same directory.
+  helm:deps:
+    desc: Fetch the chart's dependency, the ostendorf-netpol library chart
+    internal: true
+    run: once
+    cmds:
+      - helm dependency build charts/ostendorf.tech
 
   # helm-unittest is a Helm plugin, and helm only finds a plugin inside HELM_PLUGINS.
   # The mise entry's postinstall copies it into helm's own plugin directory, but that
@@ -109,7 +123,7 @@ tasks:
 
   test:helm:
     desc: Helm chart unit tests
-    deps: [helm:plugins]
+    deps: [helm:plugins, helm:deps]
     env:
       HELM_PLUGINS: .task/helm-plugins
     cmds:

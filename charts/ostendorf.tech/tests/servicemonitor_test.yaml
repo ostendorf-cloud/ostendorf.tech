@@ -1,0 +1,178 @@
+suite: ServiceMonitors
+templates:
+  - templates/servicemonitor.yaml
+set:
+  existingSecret:
+    name: ostendorf-tech-secrets
+tests:
+  - it: renders nothing by default
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders nothing while the switch is off, whatever the other values say
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: false
+          interval: 15s
+          labels:
+            release: prometheus
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders one ServiceMonitor for the API and one for the frontend once it is on
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: true
+    asserts:
+      - hasDocuments:
+          count: 2
+      - isKind:
+          of: ServiceMonitor
+      - isAPIVersion:
+          of: monitoring.coreos.com/v1
+      - notExists:
+          path: metadata.namespace
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-ostendorf-tech-api
+        documentIndex: 0
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-ostendorf-tech-frontend
+        documentIndex: 1
+
+  - it: selects the Service of each part by its own selector labels
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: true
+    asserts:
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: ostendorf-tech-api
+            app.kubernetes.io/instance: RELEASE-NAME
+        documentIndex: 0
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: ostendorf-tech-frontend
+            app.kubernetes.io/instance: RELEASE-NAME
+        documentIndex: 1
+
+  - it: scrapes the port admin on the path /metrics, one endpoint each, and none for the feed
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: true
+      feed:
+        enabled: true
+        config:
+          openBaoAddr: https://openbao.openbao.svc.cluster.local:8200
+          openBaoRole: ostendorf-tech-feed
+    asserts:
+      - hasDocuments:
+          count: 2
+      - equal:
+          path: spec.endpoints
+          value:
+            - port: admin
+              path: /metrics
+        documentIndex: 0
+      - equal:
+          path: spec.endpoints
+          value:
+            - port: admin
+              path: /metrics
+        documentIndex: 1
+
+  - it: leaves the interval out while it is empty
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: true
+    asserts:
+      - notExists:
+          path: spec.endpoints[0].interval
+        documentIndex: 0
+      - notExists:
+          path: spec.endpoints[0].interval
+        documentIndex: 1
+
+  - it: sets the interval of both endpoints
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: true
+          interval: 30s
+    asserts:
+      - equal:
+          path: spec.endpoints
+          value:
+            - port: admin
+              path: /metrics
+              interval: 30s
+        documentIndex: 0
+      - equal:
+          path: spec.endpoints
+          value:
+            - port: admin
+              path: /metrics
+              interval: 30s
+        documentIndex: 1
+
+  - it: adds extra labels to the labels of each part
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: true
+          labels:
+            release: prometheus
+    asserts:
+      - equal:
+          path: metadata.labels.release
+          value: prometheus
+        documentIndex: 0
+      - equal:
+          path: metadata.labels.release
+          value: prometheus
+        documentIndex: 1
+      - equal:
+          path: metadata.labels["app.kubernetes.io/name"]
+          value: ostendorf-tech-api
+        documentIndex: 0
+      - equal:
+          path: metadata.labels["app.kubernetes.io/name"]
+          value: ostendorf-tech-frontend
+        documentIndex: 1
+
+  - it: lets an extra label replace a label of the chart without rendering the key twice
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: true
+          labels:
+            app.kubernetes.io/managed-by: custom
+    asserts:
+      - equal:
+          path: metadata.labels["app.kubernetes.io/managed-by"]
+          value: custom
+        documentIndex: 0
+      - equal:
+          path: metadata.labels["app.kubernetes.io/managed-by"]
+          value: custom
+        documentIndex: 1
+
+  - it: refuses an interval that is no Prometheus duration
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: true
+          interval: soon
+    asserts:
+      - failedTemplate:
+          errorPattern: "at '/metrics/serviceMonitor/interval'"

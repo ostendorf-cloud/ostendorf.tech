@@ -5,7 +5,14 @@
 
 - A Deployment, Service and ServiceAccount each for the frontend, the API and the feed.
 - The Ingress or HTTPRoute: `/api` to the API, `/` to the frontend.
-- One NetworkPolicy per part.
+- One NetworkPolicy per part. The API and the frontend admit their admin port from
+  `networkPolicy.scraper.from` and `frontend.networkPolicy.scraper.from`, through the
+  `scraperRule` helper of the `ostendorf-netpol` library chart. The rule is always on while
+  the policy is on, and an empty list fails the render. The feed has no admin listener.
+- `metrics.serviceMonitor.enabled` renders a ServiceMonitor for the API and the frontend,
+  port `admin`, path `/metrics`. It is off by default.
+- The library comes from ghcr. `task helm:deps` builds it into `charts/ostendorf.tech/charts/`,
+  which is gitignored, and no `Chart.lock` is committed.
 - `scripts/validate-chart.sh` renders it for its default values and every documented
   non-default combination. It also runs a must-fail set proving every render-time `fail`
   and `required` guard rejects the values it is meant to reject. `task lint:helm` and

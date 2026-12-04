@@ -33,9 +33,18 @@
           "$ref": "#/definitions/selectorPair",
           "description": "Who may reach the http port. namespaceSelector is required when enabled; enforced by a template fail guard, not minProperties, matching this chart's existing pattern for a value with no usable default."
         },
-        "metrics": {
-          "$ref": "#/definitions/selectorPair",
-          "description": "Optional: who may reach the admin port. Both empty renders no rule."
+        "metrics": false,
+        "scraper": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Who may reach the admin port, for the metrics scraper.",
+          "properties": {
+            "from": {
+              "type": "array",
+              "description": "A raw NetworkPolicy peer list, read by ostendorf-netpol.scraperRule. An empty list fails the render, because the admin port would open to every source.",
+              "items": { "type": "object" }
+            }
+          }
         },
         "dns": { "$ref": "#/definitions/dns" }
       }
@@ -123,6 +132,29 @@
     "nodeSelector": { "type": "object" },
     "tolerations": { "type": "array" },
     "affinity": { "type": "object" },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "serviceMonitor": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "A ServiceMonitor of the Prometheus Operator for the admin port of the API and the frontend. Off by default, because the CRD must exist.",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "interval": {
+              "type": "string",
+              "description": "A Prometheus duration such as 30s. Empty leaves the field out.",
+              "pattern": "^$|^([0-9]+(ms|s|m|h|d|w|y))+$"
+            },
+            "labels": {
+              "$ref": "#/definitions/labelMap",
+              "description": "Extra labels on both ServiceMonitors."
+            }
+          }
+        }
+      }
+    },
     "networkPolicy": {
       "description": "The API's NetworkPolicy.",
       "allOf": [

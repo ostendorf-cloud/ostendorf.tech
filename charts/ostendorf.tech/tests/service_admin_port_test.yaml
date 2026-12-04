@@ -1,0 +1,43 @@
+suite: Service admin port of the API and the frontend
+templates:
+  - templates/service.yaml
+  - templates/service-frontend.yaml
+set:
+  existingSecret:
+    name: ostendorf-tech-secrets
+tests:
+  - it: names the admin port of the API's Service admin, which the ServiceMonitor scrapes
+    template: templates/service.yaml
+    asserts:
+      - contains:
+          path: spec.ports
+          content:
+            port: 8081
+            targetPort: admin
+            protocol: TCP
+            name: admin
+
+  - it: names the admin port of the frontend's Service admin, which the ServiceMonitor scrapes
+    template: templates/service-frontend.yaml
+    asserts:
+      - contains:
+          path: spec.ports
+          content:
+            port: 8081
+            targetPort: admin
+            protocol: TCP
+            name: admin
+
+  - it: keeps the name admin on a non-default admin port
+    template: templates/service.yaml
+    set:
+      service:
+        adminPort: 9000
+    asserts:
+      - contains:
+          path: spec.ports
+          content:
+            port: 9000
+            targetPort: admin
+            protocol: TCP
+            name: admin

@@ -99,19 +99,23 @@ contact_valid="${contact_valid},existingSecret.smtpUsernameKey=SMTP_USERNAME,exi
 
 # The NetworkPolicies of the API and the frontend: both default to disabled because each
 # needs the ingress controller's namespace, which has no usable default. This combination
-# enables both with that selector, an optional metrics selector, an SMTP CIDR for the
+# enables both with that selector, a scraper peer list each, an SMTP CIDR for the
 # API, Umami with its egress target for the frontend, and the feed so that the API's egress
 # to the feed pods renders too.
 np_valid="networkPolicy.enabled=true,networkPolicy.ingressController.namespaceSelector.kubernetes\.io/metadata\.name=ingress-nginx"
 np_valid="${np_valid},networkPolicy.ingressController.podSelector.app\.kubernetes\.io/name=ingress-nginx"
-np_valid="${np_valid},networkPolicy.metrics.namespaceSelector.kubernetes\.io/metadata\.name=monitoring"
+np_valid="${np_valid},networkPolicy.scraper.from[0].namespaceSelector.matchLabels.kubernetes\.io/metadata\.name=monitoring"
 np_valid="${np_valid},networkPolicy.smtp.cidr=192.0.2.10/32,config.smtpHost=mail.ostendorf.cloud"
 np_valid="${np_valid},frontend.networkPolicy.enabled=true"
 np_valid="${np_valid},frontend.networkPolicy.ingressController.namespaceSelector.kubernetes\.io/metadata\.name=ingress-nginx"
-np_valid="${np_valid},frontend.networkPolicy.metrics.podSelector.app\.kubernetes\.io/name=prometheus"
+np_valid="${np_valid},frontend.networkPolicy.scraper.from[0].podSelector.matchLabels.app\.kubernetes\.io/name=prometheus"
 np_valid="${np_valid},config.umamiUrl=http://umami.umami.svc.cluster.local:3000,config.umamiWebsiteId=0f1e2d3c-4b5a-4968-8776-655443322110"
 np_valid="${np_valid},frontend.networkPolicy.umami.namespaceSelector.kubernetes\.io/metadata\.name=umami,frontend.networkPolicy.umami.port=3000"
 np_valid="${np_valid},${feed_valid}"
+
+# The ServiceMonitors of the API and the frontend, with an interval and an extra label. They
+# need the ServiceMonitor CRD of the Prometheus Operator only while the switch is on.
+metrics_valid="metrics.serviceMonitor.enabled=true,metrics.serviceMonitor.interval=30s,metrics.serviceMonitor.labels.release=prometheus"
 
 # The frontend with every optional value set: more than one replica, Umami with its
 # optional timeout and queue size, a custom image tag.
@@ -131,6 +135,7 @@ names=(
   "API and frontend NetworkPolicies enabled"
   "API and frontend NetworkPolicies enabled behind an ingress"
   "API and frontend NetworkPolicies enabled behind an httpRoute"
+  "ServiceMonitors enabled"
 )
 
 # Each entry is one combination's --set arguments, matching the corresponding
@@ -148,6 +153,7 @@ sets=(
   "${baseline},${np_valid}"
   "${baseline},${np_valid},${ingress_valid}"
   "${baseline},${np_valid},${httproute_valid}"
+  "${baseline},${np_valid},${metrics_valid}"
 )
 
 # kubeconform's default schema location carries no Gateway API schemas. This second
@@ -232,6 +238,11 @@ if [ "$mode" = "lint" ]; then
     "networkPolicy.enabled true with config.smtpHost set and no networkPolicy.smtp.cidr"
     "frontend.networkPolicy.enabled true with config.umamiUrl set and no Umami egress target"
     "existingSecret.challengeKeyPreviousKey set without challengeKeyKey"
+    "networkPolicy.enabled true with networkPolicy.scraper.from removed"
+    "frontend.networkPolicy.enabled true with frontend.networkPolicy.scraper.from removed"
+    "metrics.serviceMonitor.interval that is no Prometheus duration"
+    "removed networkPolicy.metrics value"
+    "removed frontend.networkPolicy.metrics value"
   )
 
   fail_sets=(
@@ -279,6 +290,11 @@ if [ "$mode" = "lint" ]; then
     "${baseline},${np_valid},networkPolicy.smtp.cidr="
     "${baseline},${np_valid},frontend.networkPolicy.umami.namespaceSelector=null"
     "${baseline},existingSecret.challengeKeyPreviousKey=CHALLENGE_KEY_PREVIOUS"
+    "${baseline},${np_valid},networkPolicy.scraper.from=null"
+    "${baseline},${np_valid},frontend.networkPolicy.scraper.from=null"
+    "${baseline},metrics.serviceMonitor.enabled=true,metrics.serviceMonitor.interval=soon"
+    "${baseline},networkPolicy.metrics.podSelector.app\.kubernetes\.io/name=prometheus"
+    "${baseline},frontend.networkPolicy.metrics.podSelector.app\.kubernetes\.io/name=prometheus"
   )
 
   fail_messages=(
@@ -326,6 +342,11 @@ if [ "$mode" = "lint" ]; then
     "networkPolicy.smtp.cidr is required when networkPolicy.enabled and config.smtpHost are set"
     "frontend.networkPolicy.umami needs a cidr, a namespaceSelector or a podSelector when frontend.networkPolicy.enabled and config.umamiUrl are set"
     "existingSecret.challengeKeyPreviousKey needs existingSecret.challengeKeyKey"
+    "networkPolicy.scraper.from must name the scraper: a rule with no peer would admit the admin port from every source."
+    "networkPolicy.scraper.from must name the scraper: a rule with no peer would admit the admin port from every source."
+    "at '/metrics/serviceMonitor/interval'"
+    "at '/networkPolicy/metrics': false schema"
+    "at '/frontend/networkPolicy/metrics': false schema"
   )
 
   for i in "${!fail_names[@]}"; do
