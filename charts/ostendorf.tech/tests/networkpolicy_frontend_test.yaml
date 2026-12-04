@@ -59,7 +59,7 @@ tests:
     asserts:
       - lengthEqual:
           path: spec.ingress
-          count: 1
+          count: 2
       - equal:
           path: spec.ingress[0]
           value:
@@ -84,19 +84,7 @@ tests:
           path: spec.ingress[0].ports[0].port
           value: 9100
 
-  - it: admits no rule for the admin port without a metrics selector
-    asserts:
-      - lengthEqual:
-          path: spec.ingress
-          count: 1
-
-  - it: admits the admin port from the metrics selector when one is set
-    set:
-      frontend:
-        networkPolicy:
-          metrics:
-            namespaceSelector:
-              kubernetes.io/metadata.name: monitoring
+  - it: admits the admin port from the monitoring namespace by default
     asserts:
       - lengthEqual:
           path: spec.ingress
@@ -111,6 +99,68 @@ tests:
             ports:
               - protocol: TCP
                 port: 8081
+
+  - it: replaces the default scraper peers instead of adding to them
+    set:
+      frontend:
+        networkPolicy:
+          scraper:
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: observability
+                podSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: alloy
+    asserts:
+      - equal:
+          path: spec.ingress[1].from
+          value:
+            - namespaceSelector:
+                matchLabels:
+                  kubernetes.io/metadata.name: observability
+              podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: alloy
+      - notContains:
+          path: spec.ingress[1].from
+          content:
+            namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: monitoring
+
+  - it: follows a non-default frontend.service.adminPort for the scraper rule
+    set:
+      frontend:
+        service:
+          adminPort: 9000
+    asserts:
+      - equal:
+          path: spec.ingress[1].ports
+          value:
+            - protocol: TCP
+              port: 9000
+
+  - it: fails the render when the scraper peer list is empty
+    set:
+      frontend:
+        networkPolicy:
+          scraper:
+            from: []
+    asserts:
+      - failedTemplate:
+          errorPattern: "networkPolicy.scraper.from must name the scraper"
+
+  - it: renders no scraper rule while the policy is off, even with an empty peer list
+    set:
+      frontend:
+        networkPolicy:
+          enabled: false
+          scraper:
+            from: []
+    asserts:
+      - hasDocuments:
+          count: 0
 
   - it: allows only DNS egress without Umami, UDP and TCP 53 to kube-dns by default
     asserts:

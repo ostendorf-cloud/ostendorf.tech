@@ -33,16 +33,10 @@ spec:
       ports:
         - protocol: TCP
           port: {{ .Values.frontend.service.port }}
-    {{- if or ($np.metrics).namespaceSelector ($np.metrics).podSelector }}
     # The admin port (health, readiness, metrics) from the metrics scraper
-    # only, named by frontend.networkPolicy.metrics. Left empty, no rule
-    # exists and nothing but the node's own probes reaches the admin port.
-    - from:
-        - {{- include "ostendorf-tech.networkPolicy.peer" (dict "namespaceSelector" $np.metrics.namespaceSelector "podSelector" $np.metrics.podSelector) | nindent 10 }}
-      ports:
-        - protocol: TCP
-          port: {{ .Values.frontend.service.adminPort }}
-    {{- end }}
+    # only, named by frontend.networkPolicy.scraper.from. The helper fails the
+    # render on an empty list: a rule with no peer would admit every source.
+    - {{- include "ostendorf-netpol.scraperRule" (dict "from" ($np.scraper).from "port" .Values.frontend.service.adminPort) | nindent 6 }}
   egress:
     # DNS, scoped like the feed's own DNS rule; see
     # frontend.networkPolicy.dns in values.yaml.

@@ -79,7 +79,7 @@ service:
   # this chart's own Ingress or HTTPRoute (templates/ingress.yaml and
   # templates/httproute.yaml only ever reference service.port above).
   # Reached only from inside the cluster, by a kubelet's probe or a
-  # Prometheus ServiceMonitor/PodMonitor (not part of this chart). Must
+  # Prometheus, see metrics.serviceMonitor below. Must
   # match the port encoded in config.adminListenAddr (default ":8081" for
   # both).
   adminPort: 8081
@@ -137,6 +137,23 @@ httpRoute:
     # exposes more than one, for example separate HTTP and HTTPS
     # listeners.
     sectionName: ""
+
+# A ServiceMonitor of the Prometheus Operator for the admin port of the API and
+# the frontend, one object each (templates/servicemonitor.yaml). Off by
+# default, because the CRD must exist on the cluster. The endpoint is fixed:
+# the Service port named admin, path /metrics. The feed has none until its
+# binary serves an admin listener. The NetworkPolicy of each part admits the
+# scraper through networkPolicy.scraper.from.
+metrics:
+  serviceMonitor:
+    enabled: false
+    # How often Prometheus scrapes, for example 30s. Empty leaves the field
+    # out, so the scrape interval of the Prometheus applies.
+    interval: ""
+    # Extra labels on both ServiceMonitors, for example the label the
+    # Prometheus selects monitors by. They come on top of the labels of the
+    # chart, and a key that both set takes the value given here.
+    labels: {}
 
 resources:
   requests:
@@ -205,12 +222,17 @@ networkPolicy:
   ingressController:
     namespaceSelector: {}
     podSelector: {}
-  # Optional: who may reach the admin port (health, readiness, metrics), for
-  # example a Prometheus. Both empty renders no rule: only the node's own
-  # kubelet probes reach the admin port then.
-  metrics:
-    namespaceSelector: {}
-    podSelector: {}
+  # Who may scrape the admin port (health, readiness, metrics): a raw
+  # NetworkPolicy peer list, read by the ostendorf-netpol.scraperRule helper.
+  # The default is every pod of the namespace monitoring, which is not
+  # verified against the cluster's collector. A list replaces the default
+  # whole. An empty list fails the render: the admin port would open to every
+  # source.
+  scraper:
+    from:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: monitoring
   # DNS egress destination, kube-dns by default; the same defaults, the same
   # per key merge behaviour and the same fallback (null both selectors, not
   # {}) as feed.networkPolicy.dns below.
@@ -395,10 +417,12 @@ frontend:
     ingressController:
       namespaceSelector: {}
       podSelector: {}
-    # Same as networkPolicy.metrics above.
-    metrics:
-      namespaceSelector: {}
-      podSelector: {}
+    # Same as networkPolicy.scraper above.
+    scraper:
+      from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
     dns:
       namespaceSelector:
         kubernetes.io/metadata.name: kube-system
