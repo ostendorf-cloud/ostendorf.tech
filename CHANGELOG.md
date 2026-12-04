@@ -1,5 +1,19 @@
 # Changelog
 
+## [v0.2.0](https://github.com/ostendorf-cloud/ostendorf.tech/compare/v0.1.0...v0.2.0) (2026-12-04)
+
+### Features
+
+- **chart:** add ServiceMonitor and scraper rule for the admin port ([#202](https://github.com/ostendorf-cloud/ostendorf.tech/pull/202))
+- **chart:** validate trusted proxies and require policies ([#191](https://github.com/ostendorf-cloud/ostendorf.tech/pull/191))
+
+### Bug Fixes
+
+- **deps:** update govue to v0.14.0 (#187)
+- **ci:** use the client id for the release app token ([#182](https://github.com/ostendorf-cloud/ostendorf.tech/pull/182))
+- **deps:** update govue to v0.12.0 ([#173](https://github.com/ostendorf-cloud/ostendorf.tech/pull/173))
+- **deps:** update govue to v0.11.0 ([#168](https://github.com/ostendorf-cloud/ostendorf.tech/pull/168))
+
 ## v0.1.0 (2026-11-25)
 
 ### Features
