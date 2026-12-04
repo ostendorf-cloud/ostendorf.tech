@@ -278,6 +278,17 @@ tests:
               - ipBlock:
                   cidr: 198.51.100.0/24
 
+  - it: fails schema validation for the removed frontend.networkPolicy.metrics value
+    set:
+      frontend:
+        networkPolicy:
+          metrics:
+            podSelector:
+              app.kubernetes.io/name: prometheus
+    asserts:
+      - failedTemplate:
+          errorPattern: "at '/frontend/networkPolicy/metrics': false schema"
+
   - it: needs no Umami target and renders no Umami rule while config.umamiUrl is empty
     set:
       frontend:

@@ -309,6 +309,16 @@ tests:
           path: spec.egress[2].ports[0].port
           value: 8081
 
+  - it: fails schema validation for the removed networkPolicy.metrics value
+    set:
+      networkPolicy:
+        metrics:
+          podSelector:
+            app.kubernetes.io/name: prometheus
+    asserts:
+      - failedTemplate:
+          errorPattern: "at '/networkPolicy/metrics': false schema"
+
   - it: never reaches Umami, the API counts no page views
     set:
       config:

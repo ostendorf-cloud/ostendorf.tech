@@ -241,6 +241,8 @@ if [ "$mode" = "lint" ]; then
     "networkPolicy.enabled true with networkPolicy.scraper.from removed"
     "frontend.networkPolicy.enabled true with frontend.networkPolicy.scraper.from removed"
     "metrics.serviceMonitor.interval that is no Prometheus duration"
+    "removed networkPolicy.metrics value"
+    "removed frontend.networkPolicy.metrics value"
   )
 
   fail_sets=(
@@ -291,6 +293,8 @@ if [ "$mode" = "lint" ]; then
     "${baseline},${np_valid},networkPolicy.scraper.from=null"
     "${baseline},${np_valid},frontend.networkPolicy.scraper.from=null"
     "${baseline},metrics.serviceMonitor.enabled=true,metrics.serviceMonitor.interval=soon"
+    "${baseline},networkPolicy.metrics.podSelector.app\.kubernetes\.io/name=prometheus"
+    "${baseline},frontend.networkPolicy.metrics.podSelector.app\.kubernetes\.io/name=prometheus"
   )
 
   fail_messages=(
@@ -341,6 +345,8 @@ if [ "$mode" = "lint" ]; then
     "networkPolicy.scraper.from must name the scraper: a rule with no peer would admit the admin port from every source."
     "networkPolicy.scraper.from must name the scraper: a rule with no peer would admit the admin port from every source."
     "at '/metrics/serviceMonitor/interval'"
+    "at '/networkPolicy/metrics': false schema"
+    "at '/frontend/networkPolicy/metrics': false schema"
   )
 
   for i in "${!fail_names[@]}"; do

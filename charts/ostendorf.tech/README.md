@@ -466,8 +466,9 @@ port by the `ostendorf-netpol.scraperRule` helper. The default is every pod of t
 verified against the collector of your cluster, so override the list where it differs. A list
 replaces the default whole. An empty list fails the render, because a rule with no peer would
 admit the admin port from every source. Both replace the former `networkPolicy.metrics` and
-`frontend.networkPolicy.metrics` selectors, which rendered no rule while empty. The admin ports
-are never routed from outside.
+`frontend.networkPolicy.metrics` selectors, which rendered no rule while empty. The schema
+rejects the old keys, so an upgrade that still sets one fails instead of falling back to the
+default scraper. The admin ports are never routed from outside.
 
 ```yaml
 networkPolicy:

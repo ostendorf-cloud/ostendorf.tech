@@ -33,6 +33,7 @@
           "$ref": "#/definitions/selectorPair",
           "description": "Who may reach the http port. namespaceSelector is required when enabled; enforced by a template fail guard, not minProperties, matching this chart's existing pattern for a value with no usable default."
         },
+        "metrics": false,
         "scraper": {
           "type": "object",
           "additionalProperties": false,
