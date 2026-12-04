@@ -1,4 +1,8 @@
 suite: deployment with default values
+# Fixed chart and app versions: a release bump of Chart.yaml must not touch these tests.
+chart:
+  version: 1.2.3
+  appVersion: 4.5.6
 templates:
   - templates/deployment.yaml
   - templates/service.yaml
@@ -272,10 +276,10 @@ tests:
           value: api
       - equal:
           path: metadata.labels["app.kubernetes.io/version"]
-          value: "0.1.0"
+          value: "4.5.6"
       - equal:
           path: metadata.labels["helm.sh/chart"]
-          value: ostendorf-tech-0.1.0
+          value: ostendorf-tech-1.2.3
       - equal:
           path: metadata.labels["app.kubernetes.io/managed-by"]
           value: Helm
@@ -291,7 +295,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: ghcr.io/ostendorf-cloud/ostendorf-tech-api:0.1.0
+          value: ghcr.io/ostendorf-cloud/ostendorf-tech-api:4.5.6
 
   - it: names its container api, as the frontend's and the feed's are named after their part
     template: templates/deployment.yaml

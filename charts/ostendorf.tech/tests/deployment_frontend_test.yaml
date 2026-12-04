@@ -1,4 +1,8 @@
 suite: frontend Deployment, Service and ServiceAccount
+# Fixed chart and app versions: a release bump of Chart.yaml must not touch these tests.
+chart:
+  version: 1.2.3
+  appVersion: 4.5.6
 templates:
   - templates/deployment-frontend.yaml
   - templates/service-frontend.yaml
@@ -35,7 +39,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: ghcr.io/ostendorf-cloud/ostendorf-tech-frontend:0.1.0
+          value: ghcr.io/ostendorf-cloud/ostendorf-tech-frontend:4.5.6
 
   - it: follows frontend.image.tag when set
     template: templates/deployment-frontend.yaml
