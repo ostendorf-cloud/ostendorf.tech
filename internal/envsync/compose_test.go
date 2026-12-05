@@ -4,6 +4,7 @@ package envsync
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"regexp"
 	"strings"
@@ -13,6 +14,7 @@ import (
 
 	"github.com/ostendorf-cloud/ostendorf.tech/internal/config"
 	"github.com/ostendorf-cloud/ostendorf.tech/internal/frontendconfig"
+	"github.com/ostendorf-cloud/ostendorf.tech/internal/operatortest"
 )
 
 const composePath = "../../docker-compose.yaml"
@@ -103,11 +105,16 @@ func TestComposePublishedPortFollowsListenAddr(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			addr, err := expand(listen, tc.env)
+			// The shell supplies the five required operator values, the way .env
+			// does for a real run. Compose's own defaults for them are empty.
+			env := operatortest.RequiredEnv()
+			maps.Copy(env, tc.env)
+
+			addr, err := expand(listen, env)
 			if err != nil {
 				t.Fatal(err)
 			}
-			published, err := expand(website.Ports[0], tc.env)
+			published, err := expand(website.Ports[0], env)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -120,7 +127,7 @@ func TestComposePublishedPortFollowsListenAddr(t *testing.T) {
 			}
 
 			cfg, err := frontendconfig.Load(func(key string) string {
-				v, err := expand(website.Environment[key], tc.env)
+				v, err := expand(website.Environment[key], env)
 				if err != nil {
 					t.Fatal(err)
 				}

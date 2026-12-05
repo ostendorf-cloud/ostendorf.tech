@@ -17,6 +17,7 @@ import (
 	"github.com/ostendorf-cloud/govue/clientip"
 	"github.com/ostendorf-cloud/govue/envconf"
 	"github.com/ostendorf-cloud/govue/logging"
+	"github.com/ostendorf-cloud/govue/operator"
 )
 
 // Defaults applied to a field left unset in the environment, the same as
@@ -70,6 +71,13 @@ type Config struct {
 	// DevAPIProxy is FRONTEND_DEV_API_PROXY, empty in production. Only a
 	// development stack sets it; see EnvDevAPIProxy.
 	DevAPIProxy string
+
+	// Operator is the person or company the imprint and the privacy page
+	// name, read by govue's operator.Load from the OPERATOR_* variables.
+	// Five are required, so the frontend refuses to start without them or
+	// with a placeholder. The values are public imprint data, not secrets,
+	// and Operator prints as a fixed text, so a stray log call shows none.
+	Operator operator.Operator
 }
 
 // Development reports whether the development switch is set. It is true
@@ -120,6 +128,12 @@ func Load(getenv func(string) string) (Config, error) {
 	umami, err := analytics.LoadConfig(getenv)
 	fail(err)
 	cfg.Umami = umami
+
+	// Like Umami, govue's messages name the variable at fault and never
+	// quote a value.
+	op, err := operator.Load(getenv)
+	fail(err)
+	cfg.Operator = op
 
 	if err := errors.Join(append(problems, loader.Err())...); err != nil {
 		return Config{}, err

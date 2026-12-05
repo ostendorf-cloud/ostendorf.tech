@@ -4,6 +4,7 @@ import { createGovueI18n, useTheme } from '@ostendorf-cloud/govue'
 
 import App from './App.vue'
 import { createAppI18n, detectPreferredLocale, isLocale } from './i18n'
+import { loadOperator } from './lib/operator'
 import { DEFAULT_MODE, STORAGE_KEY, THEME_NAME } from './lib/theme'
 import { attachLocaleSync, createAppRouter } from './router'
 import './styles.css'
@@ -44,4 +45,8 @@ app.use(createGovueI18n({ i18n, locale: initialLocale, formality: 'formal' }))
 // for this exact path, not a transient empty state.
 void router.isReady().then(() => {
   app.mount('#app')
+  // After the mount, so the hydrated markup matches the prerendered one,
+  // which holds no operator fact. The server wrote the operator into the
+  // page's meta tag at startup.
+  loadOperator()
 })

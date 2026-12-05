@@ -34,6 +34,21 @@ services:
       # Empty values count as unset.
       UMAMI_URL: "${UMAMI_URL:-}"
       UMAMI_WEBSITE_ID: "${UMAMI_WEBSITE_ID:-}"
+      # The operator named on the imprint and privacy pages. The five
+      # required values must be set in .env or the shell, or the frontend
+      # refuses to start. See the operator section of .env.example.
+      OPERATOR_NAME: "${OPERATOR_NAME:-}"
+      OPERATOR_STREET: "${OPERATOR_STREET:-}"
+      OPERATOR_POSTAL_CODE: "${OPERATOR_POSTAL_CODE:-}"
+      OPERATOR_CITY: "${OPERATOR_CITY:-}"
+      OPERATOR_EMAIL: "${OPERATOR_EMAIL:-}"
+      OPERATOR_COUNTRY: "${OPERATOR_COUNTRY:-}"
+      OPERATOR_PHONE: "${OPERATOR_PHONE:-}"
+      OPERATOR_REPRESENTATIVE: "${OPERATOR_REPRESENTATIVE:-}"
+      OPERATOR_REGISTER: "${OPERATOR_REGISTER:-}"
+      OPERATOR_VAT_ID: "${OPERATOR_VAT_ID:-}"
+      OPERATOR_CONTENT_RESPONSIBLE: "${OPERATOR_CONTENT_RESPONSIBLE:-}"
+      OPERATOR_DATA_PROTECTION: "${OPERATOR_DATA_PROTECTION:-}"
     ports:
       # Loopback only. The admin listener (ADMIN_ADDR, 8081) is not published.
       - "127.0.0.1:${LISTEN_PORT:-8080}:${LISTEN_PORT:-8080}"

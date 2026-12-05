@@ -27,6 +27,7 @@ import App from '../src/App.vue'
 import { createAppI18n, SUPPORTED_LOCALES, type Locale } from '../src/i18n'
 import { HERO_SIZES } from '../src/lib/heroImage'
 import { socialImageMeta } from '../src/lib/icons'
+import { OPERATOR_META_NAME, OPERATOR_PLACEHOLDER } from '../src/lib/operator'
 import { siteRouteDefs } from '../src/lib/legal'
 import { routeTable } from '../src/lib/routeTable'
 import {
@@ -208,6 +209,7 @@ function renderHead(locale: Locale, route: PageRoute, assets: Assets): string {
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(meta.description)}">
     <meta name="robots" content="${robotsContent(route)}">
+    <meta name="${OPERATOR_META_NAME}" content="${OPERATOR_PLACEHOLDER}">
     ${canonicalLink}${alternates}
     <meta property="og:type" content="website">
     <meta property="og:locale" content="${ogLocale(locale)}">

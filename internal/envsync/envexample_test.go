@@ -7,6 +7,7 @@ import (
 
 	"github.com/ostendorf-cloud/govue/analytics"
 	"github.com/ostendorf-cloud/govue/mail"
+	"github.com/ostendorf-cloud/govue/operator"
 )
 
 const envExamplePath = "../../.env.example"
@@ -32,6 +33,18 @@ var govueEnv = []string{
 	mail.EnvUsername + "_FILE",
 	mail.EnvPassword,
 	mail.EnvPassword + "_FILE",
+	operator.EnvName,
+	operator.EnvStreet,
+	operator.EnvPostalCode,
+	operator.EnvCity,
+	operator.EnvEmail,
+	operator.EnvCountry,
+	operator.EnvPhone,
+	operator.EnvRepresentative,
+	operator.EnvRegister,
+	operator.EnvVATID,
+	operator.EnvContentResponsible,
+	operator.EnvDataProtection,
 }
 
 // commentLine matches a whole YAML comment line, which may name ${VAR} forms as prose.

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"html"
 	"io/fs"
 	"log/slog"
 	"net/http"
@@ -81,6 +82,14 @@ type options struct {
 func newServer(cfg frontendconfig.Config, build fs.FS, logger *slog.Logger, o options) (*frontend.Server, error) {
 	resolver := clientip.NewResolver(cfg.TrustedProxies)
 
+	// Every page carries the operator after this, or the server does not
+	// start: Inject refuses an invalid operator and a page without the
+	// placeholder.
+	build, err := injectOperator(cfg.Operator, build)
+	if err != nil {
+		return nil, err
+	}
+
 	security := middleware.DefaultSecurity()
 	if cfg.AllowPlainHTTP {
 		// A browser that reached this service over plain HTTP must never
@@ -91,7 +100,7 @@ func newServer(cfg frontendconfig.Config, build fs.FS, logger *slog.Logger, o op
 	rateLimit, err := middleware.NewRateLimit(middleware.RateLimitConfig{
 		Limiter:  ratelimit.New(cfg.RateLimitBurst, cfg.RateLimitPer, maxRateLimitKeys),
 		ClientIP: resolver,
-		Respond:  pageRateLimitRespond,
+		Respond:  pageRateLimitRespond(cfg.Operator.Email),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("frontend: rate limit: %w", err)
@@ -139,35 +148,41 @@ func newServer(cfg frontendconfig.Config, build fs.FS, logger *slog.Logger, o op
 	return s, nil
 }
 
-// The text of the page a rate limited visitor sees, in the page's language.
-var tooMany = map[string]string{
-	"de": "Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es später noch einmal " +
-		"oder schreiben Sie mir an simon@ostendorf.tech.",
-	"en": "Too many requests in a short time. Please try again later or write to me at simon@ostendorf.tech.",
+// tooManyText is the text of the page a rate limited visitor sees, in the
+// page's language. The address is the operator's email from the deployment.
+func tooManyText(locale, email string) string {
+	if locale == "de" {
+		return "Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es später noch einmal " +
+			"oder schreiben Sie mir an " + email + "."
+	}
+	return "Too many requests in a short time. Please try again later or write to me at " + email + "."
 }
 
 // pageRateLimitRespond answers a rate limited page request with a small
 // HTML page in the language of its path, or of Accept-Language at /, as the
-// single image did. Any other path, an asset for instance, keeps govue's
-// JSON answer.
-func pageRateLimitRespond(w http.ResponseWriter, r *http.Request, wait time.Duration) {
-	locale, ok := pathLocale(r.URL.Path)
-	if !ok && r.URL.Path == "/" {
-		locale, _ = language.Negotiate(r.Header.Get("Accept-Language"), languages)
-		ok = true
+// single image did, naming email as the way to reach the operator. Any other
+// path, an asset for instance, keeps govue's JSON answer.
+func pageRateLimitRespond(email string) func(http.ResponseWriter, *http.Request, time.Duration) {
+	return func(w http.ResponseWriter, r *http.Request, wait time.Duration) {
+		locale, ok := pathLocale(r.URL.Path)
+		if !ok && r.URL.Path == "/" {
+			locale, _ = language.Negotiate(r.Header.Get("Accept-Language"), languages)
+			ok = true
+		}
+		if !ok {
+			api.WriteError(w, r, api.TooManyRequests(wait))
+			return
+		}
+		// The address is configuration, so it is escaped like any value.
+		text := html.EscapeString(tooManyText(locale, email))
+		seconds := max(int(wait.Seconds()), 1)
+		h := w.Header()
+		h.Set("Content-Type", "text/html; charset=utf-8")
+		h.Set("Retry-After", strconv.Itoa(seconds))
+		w.WriteHeader(http.StatusTooManyRequests)
+		_, _ = fmt.Fprintf(w, "<!doctype html><html lang=%q><meta charset=\"utf-8\"><title>%s</title><p>%s</p>",
+			locale, text, text)
 	}
-	if !ok {
-		api.WriteError(w, r, api.TooManyRequests(wait))
-		return
-	}
-	text := tooMany[locale]
-	seconds := max(int(wait.Seconds()), 1)
-	h := w.Header()
-	h.Set("Content-Type", "text/html; charset=utf-8")
-	h.Set("Retry-After", strconv.Itoa(seconds))
-	w.WriteHeader(http.StatusTooManyRequests)
-	_, _ = fmt.Fprintf(w, "<!doctype html><html lang=%q><meta charset=\"utf-8\"><title>%s</title><p>%s</p>",
-		locale, text, text)
 }
 
 // pathLocale is the language of a path that starts with one, /de or /de/...
