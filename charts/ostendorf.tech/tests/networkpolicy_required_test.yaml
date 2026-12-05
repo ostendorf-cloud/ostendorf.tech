@@ -1,4 +1,6 @@
 suite: NetworkPolicies are required behind a route
+values:
+  - fixtures/operator.yaml
 # The API's and the frontend's NetworkPolicy are opt in, because their required
 # ingressController.namespaceSelector has no default. While an Ingress or an HTTPRoute is
 # on, both must be enabled, and the namespaceSelector is then required by the policy

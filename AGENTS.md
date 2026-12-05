@@ -16,6 +16,11 @@ nested `AGENTS.md` files that load when a file below their directory is read.
   error, `internal/frontendconfig` the frontend's. Every secret-shaped variable of the
   API also accepts a `_FILE` twin. The frontend reads no secret. See the root `README.md`'s
   Configuration table.
+- The operator facts (name, address, email and the optional ones) are never in the repository.
+  The frontend reads them from the `OPERATOR_*` variables and refuses to start without the
+  five required ones. The chart's `operator` values feed them and fail the render when one
+  is empty. Tests use made up facts from `web/src/lib/operatorFixture.ts` and
+  `charts/ostendorf.tech/tests/fixtures/operator.yaml`. See the root `README.md`.
 - `cmd/frontend/embed.go` embeds `dist/`, the built SPA with the prerender written into
   it (`task web:build`, then `task prerender`).
 

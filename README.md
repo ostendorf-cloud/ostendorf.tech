@@ -1,7 +1,7 @@
 # ostendorf.tech
 
 The business website of Simon Ostendorf Veranstaltungstechnik: a German and English,
-light and dark themed site for an event technology sole trader in Aachen, Germany.
+light and dark themed site for an event technology sole trader.
 
 ## What it does
 
@@ -70,6 +70,9 @@ the one that reads a variable alone. The feed service's variables are in `.env.e
 | `LISTEN_ADDR` | both | Address the public HTTP server listens on | `:8080` | no |
 | `ADMIN_ADDR` | both | Address govue's admin listener listens on: `/healthz`, `/readyz` and `/metrics` | `:8081` | no |
 | `SITE_URL` | both | The site's public origin: the contact form trusts it, the proof of work audience is its host, page views are reported under its host. The pages and the sitemap carry the build's `VITE_SITE_URL` instead | `https://ostendorf.tech` | no |
+| `OPERATOR_NAME`, `OPERATOR_STREET`, `OPERATOR_POSTAL_CODE`, `OPERATOR_CITY`, `OPERATOR_EMAIL` | frontend | The operator the imprint, the privacy page and the contact channels name. The frontend refuses to start when one is missing or a placeholder | none | yes |
+| `OPERATOR_COUNTRY`, `OPERATOR_PHONE`, `OPERATOR_VAT_ID`, `OPERATOR_CONTENT_RESPONSIBLE` | frontend | Optional operator facts the pages show. An unset one leaves its line out. `OPERATOR_PHONE` also enables the phone and WhatsApp channels | none | no |
+| `OPERATOR_REPRESENTATIVE`, `OPERATOR_REGISTER`, `OPERATOR_DATA_PROTECTION` | frontend | Optional operator facts the frontend reads and validates, but no page shows | none | no |
 | `FRONTEND_DEV_API_PROXY` | frontend | Development only: forwards `/api/` to this API URL, so compose has one origin. Never set in production | none | no |
 | `LOG_LEVEL` | both | `debug`, `info`, `warn` or `error` | `info` | no |
 | `TRUSTED_PROXIES` | both | Comma separated CIDRs or addresses trusted to set `X-Forwarded-For` | none | no |
@@ -220,8 +223,8 @@ cut a port out of an address, so `LISTEN_ADDR` itself is not read from `.env` he
 published.
 
 `scripts/smoke-test-image.sh <image-ref> frontend|api` starts an already built image the
-same way, with no secret, and asserts its admin listener (`ADMIN_ADDR`, `:8081`) answers
-`/healthz`, `/readyz` and `/metrics` and the public listener does not. For the frontend
+same way, with no secret and, for the frontend, an invented operator, and asserts its admin
+listener (`ADMIN_ADDR`, `:8081`) answers `/healthz`, `/readyz` and `/metrics` and the public listener does not. For the frontend
 it asserts the home page in each locale with its prerendered content intact,
 `/robots.txt`, `/sitemap.xml` and no API; for the API the feed route and no page. The
 `docker-build` job in `.github/workflows/checks.yaml` runs it against both images on

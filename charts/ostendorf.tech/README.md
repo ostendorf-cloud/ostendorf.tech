@@ -61,8 +61,15 @@ volume, and `tests/deployment_frontend_test.yaml` asserts it.
 
 ```sh
 helm install ostendorf-tech charts/ostendorf.tech \
-  --set existingSecret.name=ostendorf-tech-secrets
+  --set existingSecret.name=ostendorf-tech-secrets \
+  --set operator.name="Example Operator" \
+  --set operator.street="Example Street 1" \
+  --set-string operator.postalCode=12345 \
+  --set operator.city=Exampletown \
+  --set operator.email=operator@example.test
 ```
+
+The five `operator` values are required, see "Operator" below. The values above are made up.
 
 The chart has no usable default for `existingSecret.name`: no name could ever point at a
 `Secret` that actually exists on your cluster. Leaving it empty fails `helm install`,
@@ -99,14 +106,64 @@ This chart is also published as an OCI artifact, at
 
 ```sh
 helm install ostendorf-tech oci://ghcr.io/ostendorf-cloud/charts/ostendorf-tech --version <version> \
-  --set existingSecret.name=ostendorf-tech-secrets
+  --set existingSecret.name=ostendorf-tech-secrets \
+  --values operator.yaml
 ```
+
+`operator.yaml` holds the `operator` block, see "Operator" below.
 
 or pull it without installing:
 
 ```sh
 helm pull oci://ghcr.io/ostendorf-cloud/charts/ostendorf-tech --version <version>
 ```
+
+## Operator
+
+The imprint, the privacy page and the contact channels name the operator of the site: the
+person or company behind it. Those facts are not in the repository or the images. They come
+from the `operator` values, which the chart feeds into the frontend's `OPERATOR_*` variables.
+The API and the feed read none of them.
+
+| Value | Variable | Required |
+| --- | --- | --- |
+| `operator.name` | `OPERATOR_NAME` | yes |
+| `operator.street` | `OPERATOR_STREET` | yes |
+| `operator.postalCode` | `OPERATOR_POSTAL_CODE` | yes |
+| `operator.city` | `OPERATOR_CITY` | yes |
+| `operator.email` | `OPERATOR_EMAIL` | yes |
+| `operator.country` | `OPERATOR_COUNTRY` | no |
+| `operator.phone` | `OPERATOR_PHONE` | no |
+| `operator.representative` | `OPERATOR_REPRESENTATIVE` | no |
+| `operator.register` | `OPERATOR_REGISTER` | no |
+| `operator.vatId` | `OPERATOR_VAT_ID` | no |
+| `operator.contentResponsible` | `OPERATOR_CONTENT_RESPONSIBLE` | no |
+| `operator.dataProtection` | `OPERATOR_DATA_PROTECTION` | no |
+
+- The chart ships no default, because a made up address on a legal page is worse than none.
+- An empty required value fails `helm install`, `helm upgrade` and `helm template`. The
+  message names every empty value.
+- The frontend validates the values again. It refuses to start when a required one is
+  missing or a placeholder such as `TODO`.
+- Every value is a string of at most 300 characters without a control character, and the
+  schema rejects any other key. Set a numeric looking value with `--set-string`, for example
+  `--set-string operator.postalCode=12345`, or from a values file. With `--set` the value
+  becomes a number and the install fails.
+- An optional value that is empty leaves its variable out of the Deployment.
+
+What the pages show:
+
+- Name, street, postal code and city are on the imprint and the privacy page. The email is
+  there too, and on the contact channels and the services link.
+- `operator.country` is shown under the address.
+- `operator.phone` is shown on the imprint and the privacy page, and as the phone and
+  WhatsApp channels. Give it in international format. Without it, those lines and channels
+  are left out.
+- `operator.vatId` is shown in the imprint. Without it, the VAT section is left out.
+- `operator.contentResponsible` replaces the name in the imprint section on who is
+  responsible for the content. The address stays the operator's.
+- `operator.representative`, `operator.register` and `operator.dataProtection` reach the
+  frontend, but no page shows them.
 
 ## Secrets
 
@@ -594,6 +651,9 @@ See `values.yaml` for the full, commented list. The ones most deployments touch:
 | --- | --- | --- |
 | `image.repository` | The API's container image (breaking: was the single website image) | `ghcr.io/ostendorf-cloud/ostendorf-tech-api` |
 | `image.tag` | The API's image tag | `.Chart.AppVersion` |
+| `operator.name`, `operator.street`, `operator.postalCode`, `operator.city`, `operator.email` | The operator the legal pages name. Required, no default; see "Operator" above | none |
+| `operator.country`, `operator.phone`, `operator.vatId`, `operator.contentResponsible` | Optional operator facts the pages show. An empty value leaves its line out | none |
+| `operator.representative`, `operator.register`, `operator.dataProtection` | Optional operator facts the frontend reads but no page shows | none |
 | `replicaCount` | The API's pod replicas: 0 (stopped) or 1, never above (see "Replicas" above) | `1` |
 | `service.port` | The API's Service and container port, routed for `/api` | `8080` |
 | `service.adminPort` | The API's admin listener: health, readiness and metrics, in-cluster only | `8081` |

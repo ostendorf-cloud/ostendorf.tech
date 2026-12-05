@@ -22,9 +22,9 @@
     "copyright": "Copyright © {year} Simon Ostendorf",
     "social": {
       "eyebrow": "Follow me",
-      "email": "Email simon\\@ostendorf.tech",
-      "phone": "Call +49 1573 0971784",
-      "whatsapp": "WhatsApp +49 1573 0971784",
+      "email": "Email {value}",
+      "phone": "Call {value}",
+      "whatsapp": "WhatsApp {value}",
       "instagram": "Instagram: simonostendorf.vtech",
       "facebook": "Facebook: simonostendorf.vtech"
     }
@@ -110,15 +110,15 @@
       "lead": "Tell me about your event, and I will get back to you as soon as possible.",
       "channelsLabel": "Ways to reach me",
       "channels": {
-        "email": { "label": "Email", "value": "simon\\@ostendorf.tech" },
-        "phone": { "label": "Phone", "value": "+49 1573 0971784" },
-        "whatsapp": { "label": "WhatsApp", "value": "+49 1573 0971784" },
+        "email": { "label": "Email" },
+        "phone": { "label": "Phone" },
+        "whatsapp": { "label": "WhatsApp" },
         "instagram": { "label": "Instagram", "value": "simonostendorf.vtech" },
         "facebook": { "label": "Facebook", "value": "simonostendorf.vtech" }
       },
       "formTitle": "Send a message",
       "consent": "I agree that the data I provide may be stored under the privacy policy to process my request.",
-      "noscript": "This form's spam protection needs JavaScript. Without JavaScript, reach me by email at simon\\@ostendorf.tech."
+      "noscript": "This form's spam protection needs JavaScript. Please enable JavaScript to use the form and the contact details."
     }
   },
   "bands": {

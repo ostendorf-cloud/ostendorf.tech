@@ -4,10 +4,13 @@ import { useI18n } from 'vue-i18n'
 import { GovueFooter } from '@ostendorf-cloud/govue'
 
 import ChannelIcon from './ChannelIcon.vue'
-import { channels } from '../data/channels'
+import { channelsFor } from '../data/channels'
 import { SITE_LEGAL_PAGES } from '../lib/legal'
+import { useOperator } from '../lib/operator'
 
 const { t } = useI18n()
+const operator = useOperator()
+const channels = computed(() => channelsFor(operator.value))
 
 const note = computed(() => t('footer.copyright', { year: new Date().getFullYear() }))
 </script>
@@ -21,7 +24,7 @@ const note = computed(() => t('footer.copyright', { year: new Date().getFullYear
           :href="channel.href"
           :target="channel.external ? '_blank' : undefined"
           :rel="channel.external ? 'noopener noreferrer' : undefined"
-          :aria-label="t(`footer.social.${channel.key}`)"
+          :aria-label="t(`footer.social.${channel.key}`, { value: channel.value })"
           class="flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface-hover hover:text-text"
         >
           <ChannelIcon :name="channel.key" />

@@ -4,6 +4,11 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { GovueLegalPage } from '@ostendorf-cloud/govue'
 
+import OperatorAddress from '../components/OperatorAddress.vue'
+import OperatorContact from '../components/OperatorContact.vue'
+import { useOperator } from '../lib/operator'
+
+const operator = useOperator()
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
@@ -24,32 +29,20 @@ const germanHref = computed(
     <div v-if="route.params.locale === 'de'" class="flex flex-col gap-4 text-text">
       <p class="text-text-muted">{{ t('legal.bindingNoticeDe') }}</p>
 
-      <p>
-        Simon Ostendorf<br />
-        Frankenstr. 8<br />
-        52070 Aachen
-      </p>
+      <OperatorAddress />
 
       <h2 class="text-xl font-semibold">Kontakt</h2>
-      <p>
-        Telefon:
-        <a class="text-accent-text hover:underline" href="tel:+4915730971784">+49 1573 0971784</a
-        ><br />
-        E-Mail:
-        <a class="text-accent-text hover:underline" href="mailto:simon@ostendorf.tech"
-          >simon@ostendorf.tech</a
-        >
-      </p>
+      <OperatorContact phone-label="Telefon:" email-label="E-Mail:" />
 
-      <h2 class="text-xl font-semibold">Umsatzsteuer-ID</h2>
-      <p>Umsatzsteuer-Identifikationsnummer gemäß §27a Umsatzsteuergesetz: DE362164357</p>
+      <template v-if="operator?.vatId">
+        <h2 class="text-xl font-semibold">Umsatzsteuer-ID</h2>
+        <p>
+          Umsatzsteuer-Identifikationsnummer gemäß §27a Umsatzsteuergesetz: {{ operator.vatId }}
+        </p>
+      </template>
 
       <h2 class="text-xl font-semibold">Redaktionell verantwortlich nach § 18 Abs. 2 MStV</h2>
-      <p>
-        Simon Ostendorf<br />
-        Frankenstr. 8<br />
-        52070 Aachen
-      </p>
+      <OperatorAddress :name="operator?.contentResponsible" />
 
       <h2 class="text-xl font-semibold">Streitbeilegung</h2>
       <p>
@@ -66,34 +59,20 @@ const germanHref = computed(
         }}</a>
       </p>
 
-      <p>
-        Simon Ostendorf<br />
-        Frankenstr. 8<br />
-        52070 Aachen, Germany
-      </p>
+      <OperatorAddress />
 
       <h2 class="text-xl font-semibold">Contact</h2>
-      <p>
-        Phone:
-        <a class="text-accent-text hover:underline" href="tel:+4915730971784">+49 1573 0971784</a
-        ><br />
-        Email:
-        <a class="text-accent-text hover:underline" href="mailto:simon@ostendorf.tech"
-          >simon@ostendorf.tech</a
-        >
-      </p>
+      <OperatorContact phone-label="Phone:" email-label="Email:" />
 
-      <h2 class="text-xl font-semibold">VAT ID</h2>
-      <p>VAT identification number per Section 27a of the German VAT Act: DE362164357</p>
+      <template v-if="operator?.vatId">
+        <h2 class="text-xl font-semibold">VAT ID</h2>
+        <p>VAT identification number per Section 27a of the German VAT Act: {{ operator.vatId }}</p>
+      </template>
 
       <h2 class="text-xl font-semibold">
         Editorially responsible under Section 18(2) of the German Interstate Media Treaty (MStV)
       </h2>
-      <p>
-        Simon Ostendorf<br />
-        Frankenstr. 8<br />
-        52070 Aachen, Germany
-      </p>
+      <OperatorAddress :name="operator?.contentResponsible" />
 
       <h2 class="text-xl font-semibold">Dispute resolution</h2>
       <p>

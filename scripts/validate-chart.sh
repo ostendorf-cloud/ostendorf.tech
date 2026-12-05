@@ -60,6 +60,12 @@ chart="charts/ostendorf.tech"
 # default values combination included.
 baseline="existingSecret.name=ostendorf-tech-secrets"
 
+# The chart refuses to render without the operator (templates/deployment-frontend.yaml), and
+# there is no default that is a real address. Every helm call below therefore also reads the
+# made up operator the chart's unit tests share. It is a values file, not --set, because
+# --set turns the numeric looking postalCode into a number and the schema requires a string.
+operator_values="${chart}/tests/fixtures/operator.yaml"
+
 # Behind a route, the API's and the frontend's NetworkPolicy are mandatory, each with the
 # namespace of the ingress controller or Gateway.
 route_np_valid="networkPolicy.enabled=true,networkPolicy.ingressController.namespaceSelector.kubernetes\.io/metadata\.name=ingress-nginx"
@@ -169,13 +175,13 @@ for i in "${!names[@]}"; do
 
   case "$mode" in
     lint)
-      if ! helm lint "${chart}" --set "${set_args}"; then
+      if ! helm lint "${chart}" --values "${operator_values}" --set "${set_args}"; then
         echo "validate-chart: helm lint failed for combination: ${name}" >&2
         exit 1
       fi
       ;;
     kubeconform)
-      if ! helm template "${chart}" --set "${set_args}" |
+      if ! helm template "${chart}" --values "${operator_values}" --set "${set_args}" |
         kubeconform -strict -summary \
           -schema-location default \
           -schema-location "${gateway_api_schema_location}"; then
@@ -243,6 +249,8 @@ if [ "$mode" = "lint" ]; then
     "metrics.serviceMonitor.interval that is no Prometheus duration"
     "removed networkPolicy.metrics value"
     "removed frontend.networkPolicy.metrics value"
+    "operator.name and operator.email left empty"
+    "every required operator value left empty"
   )
 
   fail_sets=(
@@ -295,6 +303,8 @@ if [ "$mode" = "lint" ]; then
     "${baseline},metrics.serviceMonitor.enabled=true,metrics.serviceMonitor.interval=soon"
     "${baseline},networkPolicy.metrics.podSelector.app\.kubernetes\.io/name=prometheus"
     "${baseline},frontend.networkPolicy.metrics.podSelector.app\.kubernetes\.io/name=prometheus"
+    "${baseline},operator.name=,operator.email="
+    "${baseline},operator.name=,operator.street=,operator.postalCode=,operator.city=,operator.email="
   )
 
   fail_messages=(
@@ -347,6 +357,8 @@ if [ "$mode" = "lint" ]; then
     "at '/metrics/serviceMonitor/interval'"
     "at '/networkPolicy/metrics': false schema"
     "at '/frontend/networkPolicy/metrics': false schema"
+    "operator.name, operator.email must be set:"
+    "operator.name, operator.street, operator.postalCode, operator.city, operator.email must be set:"
   )
 
   for i in "${!fail_names[@]}"; do
@@ -358,7 +370,7 @@ if [ "$mode" = "lint" ]; then
 
     render_output=""
     render_status=0
-    render_output="$(helm template "${chart}" --set "${set_args}" 2>&1)" || render_status=$?
+    render_output="$(helm template "${chart}" --values "${operator_values}" --set "${set_args}" 2>&1)" || render_status=$?
 
     if [ "${render_status}" -eq 0 ]; then
       echo "validate-chart: combination '${name}' was expected to fail its guard but rendered successfully" >&2

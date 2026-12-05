@@ -1,4 +1,6 @@
 suite: config.trustedProxies required behind a route
+values:
+  - fixtures/operator.yaml
 templates:
   - templates/deployment.yaml
 set:

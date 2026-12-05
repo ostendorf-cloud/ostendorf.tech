@@ -29,6 +29,11 @@ to the file holding the directive.
 - `FRONTEND_DEV_API_PROXY` is the development switch that turns on `Config.Development`
   and forwards `/api/` to the API container. Only `docker-compose.yaml` sets it, the
   chart never.
+- The operator comes from govue's `operator` package (`OPERATOR_*`, five required). The
+  prerendered pages hold only the placeholder `__OSTENDORF_TECH_OPERATOR__` in
+  `<meta name="operator">`. The server writes the operator JSON into it, and
+  `web/src/lib/operator.ts` reads it after mount. The prerender holds no operator fact, so
+  a visitor without JavaScript sees none.
 - The sitemap and robots.txt carry the origin the image was built with (`VITE_SITE_URL`,
   default `https://ostendorf.tech`), so an image serves one production origin.
 - `internal/headertest` holds the security headers the single image sent before the

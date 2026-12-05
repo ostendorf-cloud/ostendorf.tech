@@ -22,9 +22,9 @@
     "copyright": "Copyright © {year} Simon Ostendorf",
     "social": {
       "eyebrow": "Folgen Sie mir",
-      "email": "E-Mail an simon\\@ostendorf.tech",
-      "phone": "Anrufen: +49 1573 0971784",
-      "whatsapp": "WhatsApp: +49 1573 0971784",
+      "email": "E-Mail an {value}",
+      "phone": "Anrufen: {value}",
+      "whatsapp": "WhatsApp: {value}",
       "instagram": "Instagram: simonostendorf.vtech",
       "facebook": "Facebook: simonostendorf.vtech"
     }
@@ -119,15 +119,15 @@
       "lead": "Erzählen Sie mir von Ihrer Veranstaltung, ich melde mich schnellstmöglich bei Ihnen.",
       "channelsLabel": "Kontaktwege",
       "channels": {
-        "email": { "label": "E-Mail", "value": "simon\\@ostendorf.tech" },
-        "phone": { "label": "Telefon", "value": "+49 1573 0971784" },
-        "whatsapp": { "label": "WhatsApp", "value": "+49 1573 0971784" },
+        "email": { "label": "E-Mail" },
+        "phone": { "label": "Telefon" },
+        "whatsapp": { "label": "WhatsApp" },
         "instagram": { "label": "Instagram", "value": "simonostendorf.vtech" },
         "facebook": { "label": "Facebook", "value": "simonostendorf.vtech" }
       },
       "formTitle": "Nachricht senden",
       "consent": "Ich bin damit einverstanden, dass die angegebenen Daten gemäß der Datenschutzerklärung zur Bearbeitung meiner Anfrage gespeichert werden dürfen.",
-      "noscript": "Der Spamschutz dieses Formulars braucht JavaScript. Ohne JavaScript erreichen Sie mich per E-Mail an simon\\@ostendorf.tech."
+      "noscript": "Der Spamschutz dieses Formulars braucht JavaScript. Bitte aktivieren Sie JavaScript, um das Formular und die Kontaktdaten zu nutzen."
     }
   },
   "bands": {

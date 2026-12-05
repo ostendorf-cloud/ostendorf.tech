@@ -40,12 +40,27 @@ trap cleanup EXIT
 # ALLOW_PLAIN_HTTP matches docker-compose.yaml's own local run: this
 # script talks to the container directly over plain HTTP, with nothing
 # terminating TLS in front of it, unlike the chart's own default.
+#
+# The frontend refuses to start without an operator, so it gets an invented one: the five
+# required OPERATOR_* values, none of them a real person or address.
+operator_env=()
+if [[ $kind == "frontend" ]]; then
+  operator_env=(
+    --env "OPERATOR_NAME=Smoke Test Operator"
+    --env "OPERATOR_STREET=Example Street 1"
+    --env "OPERATOR_POSTAL_CODE=12345"
+    --env "OPERATOR_CITY=Exampletown"
+    --env "OPERATOR_EMAIL=operator@example.test"
+  )
+fi
+
 docker run \
   --detach \
   --name "$container" \
   --publish "127.0.0.1:8080:8080" \
   --publish "127.0.0.1:8081:8081" \
   --env "ALLOW_PLAIN_HTTP=true" \
+  ${operator_env[@]+"${operator_env[@]}"} \
   "$image" >/dev/null
 
 # wait_for_health polls /healthz on the admin listener for up to

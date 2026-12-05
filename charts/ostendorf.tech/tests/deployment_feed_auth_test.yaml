@@ -1,4 +1,6 @@
 suite: feed deployment OpenBao auth method and secret location
+values:
+  - fixtures/operator.yaml
 templates:
   - templates/deployment-feed.yaml
 set:
