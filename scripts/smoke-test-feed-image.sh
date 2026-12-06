@@ -31,7 +31,8 @@ fi
 
 image="$1"
 container="ostendorf-tech-feed-smoke-$$"
-base_url="http://127.0.0.1:8081"
+base_url="http://127.0.0.1:8080"
+admin_url="http://127.0.0.1:8081"
 ready_timeout=10
 fail=0
 
@@ -57,6 +58,7 @@ trap cleanup EXIT
 docker run \
   --detach \
   --name "$container" \
+  --publish "127.0.0.1:8080:8080" \
   --publish "127.0.0.1:8081:8081" \
   --env "OPENBAO_ADDR=https://openbao.invalid:8200" \
   --env "OPENBAO_ROLE=smoke-test" \
@@ -114,6 +116,33 @@ assert_contains() {
 }
 
 assert_status "/healthz" "200"
+
+# The admin listener serves the same probes and /metrics. The public one
+# serves no /metrics: a scraper reaches the admin port only.
+assert_status_at() {
+  local url="$1" path="$2" want="$3" got
+  got="$(curl --silent --output /dev/null --write-out '%{http_code}' "${url}${path}")" || got=""
+  if [[ $got != "$want" ]]; then
+    echo "GET ${url}${path}: want status ${want}, got \"${got}\"" >&2
+    fail=1
+  fi
+}
+
+assert_status_at "$admin_url" "/healthz" "200"
+assert_status_at "$admin_url" "/readyz" "503"
+assert_status_at "$admin_url" "/metrics" "200"
+assert_status_at "$base_url" "/metrics" "404"
+
+# The sync counter registers both series up front, so both exist at once.
+# Only their presence is asserted: with no OpenBao token the first cycle
+# fails right away, so the error value depends on timing.
+metrics_body="$(curl --silent "${admin_url}/metrics")" || metrics_body=""
+for result in ok error; do
+  if [[ $metrics_body != *"ostendorf_tech_feed_syncs_total{result=\"${result}\"} "* ]]; then
+    echo "GET ${admin_url}/metrics: missing ostendorf_tech_feed_syncs_total result=${result}" >&2
+    fail=1
+  fi
+done
 
 # This is the one assertion the rest of this script exists to make: the
 # feed service's readiness contract is to stay unready without a usable

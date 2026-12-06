@@ -58,7 +58,9 @@ binaries run with none of them set; the contact form then answers 503 `not_confi
 The frontend serves the site at `/de/...` and `/en/...`, redirects `/` to the visitor's
 language, and serves `/robots.txt` and `/sitemap.xml` from the prerendered sitemap.
 `/healthz`, `/readyz` and `/metrics` answer on a second, administrative listener
-(`ADMIN_ADDR`) of each, never on the public one; see the Configuration table below.
+(`ADMIN_ADDR`) of each, never on the public one. The feed service also answers
+`/healthz` and `/readyz` on its public listener, but serves `/metrics` on the admin
+listener only. See the Configuration table below.
 
 ## Configuration
 
@@ -67,8 +69,8 @@ the one that reads a variable alone. The feed service's variables are in `.env.e
 
 | Variable | Image | Purpose | Default | Required |
 | --- | --- | --- | --- | --- |
-| `LISTEN_ADDR` | both | Address the public HTTP server listens on | `:8080` | no |
-| `ADMIN_ADDR` | both | Address govue's admin listener listens on: `/healthz`, `/readyz` and `/metrics` | `:8081` | no |
+| `LISTEN_ADDR` | all three | Address the public HTTP server listens on | `:8080` | no |
+| `ADMIN_ADDR` | all three | Address govue's admin listener listens on: `/healthz`, `/readyz` and `/metrics`. Must differ from `LISTEN_ADDR` | `:8081` | no |
 | `SITE_URL` | both | The site's public origin: the contact form trusts it, the proof of work audience is its host, page views are reported under its host. The pages and the sitemap carry the build's `VITE_SITE_URL` instead | `https://ostendorf.tech` | no |
 | `OPERATOR_NAME`, `OPERATOR_STREET`, `OPERATOR_POSTAL_CODE`, `OPERATOR_CITY`, `OPERATOR_EMAIL` | frontend | The operator the imprint, the privacy page and the contact channels name. The frontend refuses to start when one is missing or a placeholder | none | yes |
 | `OPERATOR_COUNTRY`, `OPERATOR_PHONE`, `OPERATOR_VAT_ID`, `OPERATOR_CONTENT_RESPONSIBLE` | frontend | Optional operator facts the pages show. An unset one leaves its line out. `OPERATOR_PHONE` also enables the phone and WhatsApp channels | none | no |
@@ -247,7 +249,9 @@ version: deploy them together, as the chart does.
 `OPENBAO_ADDR` pointed at a host that does not resolve, and asserts what is honestly
 provable without a real OpenBao and a real Meta access token: the process stays up,
 `/healthz` answers 200 throughout, `/readyz` stays 503 throughout (this service never
-reports ready without a usable token and a synced feed, see "Configuration" above), and
+reports ready without a usable token and a synced feed, see "Configuration" above), the
+admin listener (`:8081`) answers the same probes plus `/metrics` with the sync counter at
+0 while the public one (`:8080`) does not, and
 the posts and image routes already answer correctly off an empty, unsynced feed. It does
 not and cannot prove that this service ever reaches `/readyz` 200, or that OpenBao's
 Kubernetes auth actually admits its role; both need a real cluster. The `docker-build-feed`
@@ -303,6 +307,7 @@ OPENBAO_ADDR=http://127.0.0.1:8200
 OPENBAO_TOKEN=<a token allowed to read and write the secret below>
 OPENBAO_SECRET_PATH=<KV v2 data path of the secret>
 LISTEN_ADDR=:9081
+ADMIN_ADDR=:9082
 ```
 
 - `OPENBAO_TOKEN_FILE` may name a file holding the token instead. Setting both is a startup

@@ -95,6 +95,7 @@ func newTestAppWithSyncer(meta *fakeMeta, tokens *fakeTokenSource, interval time
 	}
 
 	a := &App{logger: discardLogger(), feed: f, syncer: syncer, interval: interval, health: health.New()}
+	a.metrics, a.metricsHandler = newMetrics()
 	a.health.Add("feed", readinessCheckTimeout, a.checkReady)
 	a.handler = a.buildHandler()
 	return a

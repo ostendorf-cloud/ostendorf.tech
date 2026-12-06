@@ -1,7 +1,8 @@
 // Command feed owns the Instagram access token through OpenBao, keeps a
 // cache of the business account's latest posts synced from Meta, and
 // serves that cache, plus /healthz and /readyz, to the website over an
-// internal-only listener. It never serves a token, and it never falls back
+// internal-only listener, and /healthz, /readyz and /metrics on a second,
+// administrative listener. It never serves a token, and it never falls back
 // to one: OpenBao is the only source, and without a usable token and feed
 // the process runs and reports unready rather than crash-looping or
 // starting to serve stale or absent data as if nothing were wrong.
@@ -43,13 +44,17 @@ func run() error {
 
 	app.Start(ctx)
 
-	return httpserver.Run(ctx, httpserver.Config{
+	return httpserver.RunAdmin(ctx, httpserver.Config{
 		Addr:    cfg.ListenAddr,
 		Handler: app.Handler(),
 		Logger:  logger,
 		// Failing the readiness probe before the drain delay starts is
 		// what lets a load balancer stop sending new requests before the
-		// server stops accepting connections at all.
+		// server stops accepting connections at all. This runs once, for
+		// both listeners.
 		BeforeShutdown: app.Health().Drain,
+	}, httpserver.AdminConfig{
+		Addr:    cfg.AdminListenAddr,
+		Handler: app.AdminHandler(),
 	})
 }

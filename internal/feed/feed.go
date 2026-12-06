@@ -48,6 +48,11 @@ type App struct {
 	// applies to the feed contents themselves.
 	ready atomic.Bool
 
+	// metrics counts the sync cycles. metricsHandler answers GET /metrics on
+	// AdminHandler only. Both come from the one registry newMetrics builds.
+	metrics        *syncMetrics
+	metricsHandler http.Handler
+
 	handler http.Handler
 }
 
@@ -79,7 +84,12 @@ func New(cfg feedconfig.Config, logger *slog.Logger) *App {
 		Logger:     logger,
 	}
 
-	a := &App{logger: logger, feed: f, syncer: syncer, interval: cfg.SyncInterval, health: health.New()}
+	syncs, metricsHandler := newMetrics()
+
+	a := &App{
+		logger: logger, feed: f, syncer: syncer, interval: cfg.SyncInterval, health: health.New(),
+		metrics: syncs, metricsHandler: metricsHandler,
+	}
 	a.health.Add("feed", readinessCheckTimeout, a.checkReady)
 	a.handler = a.buildHandler()
 	return a
@@ -108,7 +118,8 @@ func (a *App) checkReady(context.Context) error {
 // Health is the app's readiness and liveness registry.
 func (a *App) Health() *health.Registry { return a.health }
 
-// Handler is the app's whole HTTP surface.
+// Handler is the app's HTTP surface for the website: the posts routes and
+// the probes. It answers no metrics, see AdminHandler.
 func (a *App) Handler() http.Handler { return a.handler }
 
 // Start launches the background sync loop; it returns immediately. The

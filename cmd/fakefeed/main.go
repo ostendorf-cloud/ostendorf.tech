@@ -35,8 +35,8 @@ import (
 )
 
 const (
-	// defaultListenAddr is 9081, not the feed service's own 8081: 8081 is the
-	// website's admin listener, and 9081 is the port .env.example already uses for a
+	// defaultListenAddr is 9081, not the feed service's own 8080: 8080 and 8081 are
+	// the website's listeners, and 9081 is the port .env.example already uses for a
 	// feed service on the same machine.
 	defaultListenAddr = ":9081"
 	// defaultPostCount is the size of the sample account: enough posts for several

@@ -126,7 +126,11 @@ func New(cfg config.Config, logger *slog.Logger, opts ...Option) (*App, error) {
 	fail(err)
 	a.rateLimit = rateLimit
 
-	fail(a.buildContact(cfg, o.mailSender, o.now))
+	// The one sender every contact handler shares is wrapped once, so
+	// mail_messages_total registers once on this registry.
+	fail(a.buildContact(cfg, o.mailSender, func(s mail.Sender) mail.Sender {
+		return metrics.WrapSender(registry, s)
+	}, o.now))
 
 	// The cache exists either way; only the syncer that fills it depends
 	// on a feed service being configured.

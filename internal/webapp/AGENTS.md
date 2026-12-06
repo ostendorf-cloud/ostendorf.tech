@@ -20,6 +20,9 @@ proof of work or SMTP code of its own.
   `SMTP_PASSWORD_FILE`; the chart mounts both credentials as files) and only when
   `SMTP_HOST` is set.
 - Without a key or without `SMTP_HOST` both routes answer 503 `not_configured`.
+- The sender is wrapped once with govue's `metrics.WrapSender` on the registry behind
+  `/metrics`, so `mail_messages_total{result}` counts the contact mail as `ok`, `error` or
+  `refused`. A deployment without a sender registers no series.
 - The handler runs with `RequireConsent`: the form sends the consent box
   (`requireConsent` in `HomeView.vue`), and a submission without a ticked box is a
   field error before the proof of work.

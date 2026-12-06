@@ -40,10 +40,11 @@ const (
 
 // Defaults applied to a field left unset in the environment.
 const (
-	// DefaultListenAddr is distinct from the website's ":8080" public
-	// default. It is the same port as the website's default ADMIN_ADDR
-	// (":8081"), so both on one machine need one of the two changed.
-	DefaultListenAddr        = ":8081"
+	// DefaultListenAddr and DefaultAdminListenAddr are the same two ports
+	// the API and the frontend default to, so every image of the site
+	// listens alike. Two of them on one machine need one pair changed.
+	DefaultListenAddr        = ":8080"
+	DefaultAdminListenAddr   = ":8081"
 	DefaultLogLevel          = "info"
 	DefaultOpenBaoAuthMethod = AuthMethodKubernetes
 	DefaultOpenBaoAuthPath   = "kubernetes"
@@ -89,7 +90,10 @@ const (
 // Config is the feed service's whole configuration, read once in main.
 type Config struct {
 	ListenAddr string
-	LogLevel   slog.Level
+	// AdminListenAddr serves health, readiness and metrics, never the
+	// posts. It must differ from ListenAddr.
+	AdminListenAddr string
+	LogLevel        slog.Level
 
 	// OpenBaoAddr is the OpenBao address, for every auth method.
 	OpenBaoAddr *url.URL
@@ -142,6 +146,7 @@ func Load(getenv func(string) string) (Config, error) {
 
 	cfg := Config{
 		ListenAddr:        loader.String("LISTEN_ADDR", DefaultListenAddr),
+		AdminListenAddr:   loader.String("ADMIN_ADDR", DefaultAdminListenAddr),
 		OpenBaoAddr:       loader.URL("OPENBAO_ADDR", ""),
 		OpenBaoSecretPath: loader.String("OPENBAO_SECRET_PATH", DefaultSecretPath),
 		SyncInterval:      loader.Duration("SYNC_INTERVAL", DefaultSyncInterval, minSyncInterval, maxSyncInterval),
@@ -156,6 +161,12 @@ func Load(getenv func(string) string) (Config, error) {
 		if err != nil {
 			problems = append(problems, err)
 		}
+	}
+
+	// An empty ADMIN_ADDR reads as unset, so the default applies and the
+	// admin listener cannot be switched off.
+	if cfg.AdminListenAddr == cfg.ListenAddr {
+		fail(wrap("ADMIN_ADDR", errors.New("must differ from LISTEN_ADDR")))
 	}
 
 	level, err := logging.Level(loader.String("LOG_LEVEL", DefaultLogLevel))

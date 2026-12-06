@@ -74,33 +74,49 @@ tests:
           path: metadata.labels["app.kubernetes.io/component"]
           value: feed
 
-  - it: exposes exactly one container port, named http, matching feed.service.port
+  - it: exposes exactly two container ports, http from feed.service.port and admin from feed.service.adminPort
     asserts:
       - equal:
           path: spec.template.spec.containers[0].ports
           value:
             - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: admin
               containerPort: 8081
               protocol: TCP
 
-  - it: probes healthz for liveness and readyz for readiness, both on the feed's one port, never the reverse
+  - it: follows a non-default feed.service.adminPort for the admin container port
+    set:
+      feed:
+        service:
+          adminPort: 9000
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].ports[1]
+          value:
+            name: admin
+            containerPort: 9000
+            protocol: TCP
+
+  - it: probes healthz for liveness and readyz for readiness, both on the admin port, never the reverse
     asserts:
       - equal:
           path: spec.template.spec.containers[0].livenessProbe.httpGet.path
           value: /healthz
       - equal:
           path: spec.template.spec.containers[0].livenessProbe.httpGet.port
-          value: http
+          value: admin
       - equal:
           path: spec.template.spec.containers[0].readinessProbe.httpGet.path
           value: /readyz
       - equal:
           path: spec.template.spec.containers[0].readinessProbe.httpGet.port
-          value: http
+          value: admin
       - isNull:
           path: spec.template.spec.containers[0].startupProbe
 
-  - it: probes healthz for startup on the feed's one port when enabled
+  - it: probes healthz for startup on the admin port when enabled
     set:
       feed:
         startupProbe:
@@ -111,7 +127,7 @@ tests:
           value: /healthz
       - equal:
           path: spec.template.spec.containers[0].startupProbe.httpGet.port
-          value: http
+          value: admin
 
   - it: wires every plain env var with its documented defaults
     asserts:
@@ -144,6 +160,11 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: LISTEN_ADDR
+            value: ":8080"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ADMIN_ADDR
             value: ":8081"
       - contains:
           path: spec.template.spec.containers[0].env
