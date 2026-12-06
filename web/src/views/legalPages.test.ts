@@ -96,6 +96,28 @@ describe('legal pages', () => {
       expect(container.querySelector('a[href^="mailto:"]')).toBeNull()
     })
 
+    it('shows a visible status line and names nobody while the operator is missing', async () => {
+      setOperatorForTest(null)
+      const { container } = await renderPage(locale, 'imprint')
+
+      const status = screen.getByRole('status')
+      expect(status.textContent).toContain(
+        locale === 'de'
+          ? 'Die Angaben zum Betreiber dieser Website'
+          : 'The details of the operator of this website',
+      )
+      expect(status.textContent).toContain('JavaScript')
+      expect(container.querySelectorAll('[role="status"]')).toHaveLength(1)
+      expect(container.querySelector('a[href^="mailto:"]')).toBeNull()
+    })
+
+    it('shows no status line once the operator is loaded', async () => {
+      setOperatorForTest(requiredOperator)
+      const { container } = await renderPage(locale, 'imprint')
+
+      expect(container.querySelector('[role="status"]')).toBeNull()
+    })
+
     it('escapes an operator value instead of rendering it as markup', async () => {
       setOperatorForTest({ ...requiredOperator, name: '<b id="injected">Example</b>' })
       const { container } = await renderPage(locale, 'imprint')
