@@ -133,12 +133,13 @@ assert_status_at "$admin_url" "/readyz" "503"
 assert_status_at "$admin_url" "/metrics" "200"
 assert_status_at "$base_url" "/metrics" "404"
 
-# The sync counter is registered up front, so its series exists before the
-# first cycle finishes. Cycles never finish here, so both stay at 0.
+# The sync counter registers both series up front, so both exist at once.
+# Only their presence is asserted: with no OpenBao token the first cycle
+# fails right away, so the error value depends on timing.
 metrics_body="$(curl --silent "${admin_url}/metrics")" || metrics_body=""
 for result in ok error; do
-  if [[ $metrics_body != *"ostendorf_tech_feed_syncs_total{result=\"${result}\"} 0"* ]]; then
-    echo "GET ${admin_url}/metrics: missing ostendorf_tech_feed_syncs_total result=${result} at 0" >&2
+  if [[ $metrics_body != *"ostendorf_tech_feed_syncs_total{result=\"${result}\"} "* ]]; then
+    echo "GET ${admin_url}/metrics: missing ostendorf_tech_feed_syncs_total result=${result}" >&2
     fail=1
   fi
 done
