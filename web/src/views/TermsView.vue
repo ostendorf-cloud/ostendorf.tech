@@ -206,9 +206,9 @@ const germanHref = computed(() => router.resolve({ name: 'terms', params: { loca
       <p>
         These General Terms and Conditions apply to all contracts between
         {{ partyEn }} (hereinafter the "Contractor") and the respective client (hereinafter the
-        "Organiser") for the provision of audio engineering services and the provision of
-        equipment. Deviating terms proposed by the Organiser are only recognised where the
-        Contractor has expressly agreed to them in writing.
+        "Organiser") for the provision of audio engineering services and the provision of equipment.
+        Deviating terms proposed by the Organiser are only recognised where the Contractor has
+        expressly agreed to them in writing.
       </p>
 
       <h2 class="text-xl font-semibold">Section 2 Scope of services</h2>
