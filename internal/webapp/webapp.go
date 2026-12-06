@@ -189,7 +189,7 @@ func (a *App) Handler() http.Handler {
 
 // AdminHandler is the API's administrative HTTP handler: GET /healthz,
 // GET /readyz and GET /metrics, nothing else. It is served on a second
-// listener (cfg.AdminListenAddr, httpserver.RunAdmin in cmd/api), never on
+// listener (cfg.AdminListenAddr, httpserver.RunMetrics in cmd/api), never on
 // the public one, so a kubelet's probe and a Prometheus scrape reach the pod
 // directly instead of through the chart's own Ingress and the public
 // listener's rate limiter. The chain is deliberately short, the same shape

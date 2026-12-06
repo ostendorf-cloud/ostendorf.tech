@@ -48,7 +48,7 @@ func run() error {
 	// keep the server from serving.
 	app.Start(ctx)
 
-	return httpserver.RunAdmin(ctx, httpserver.Config{
+	return httpserver.RunMetrics(ctx, httpserver.Config{
 		Addr:    cfg.ListenAddr,
 		Handler: app.Handler(),
 		Logger:  logger,
@@ -57,7 +57,7 @@ func run() error {
 		// server stops accepting connections at all. This runs once, for
 		// both listeners, however many are running.
 		BeforeShutdown: app.Health().Drain,
-	}, httpserver.AdminConfig{
+	}, httpserver.MetricsConfig{
 		Addr:    cfg.AdminListenAddr,
 		Handler: app.AdminHandler(),
 	})
