@@ -12,7 +12,7 @@ import (
 // scrape returns the body of the app's /metrics answer.
 func scrape(t *testing.T, a *App) string {
 	t.Helper()
-	rec := serve(a.AdminHandler(), http.MethodGet, "/metrics")
+	rec := serve(t, a.AdminHandler(), http.MethodGet, "/metrics")
 	if rec.Code != http.StatusOK {
 		t.Fatalf("GET /metrics = %d, want 200", rec.Code)
 	}

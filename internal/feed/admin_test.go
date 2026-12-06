@@ -24,9 +24,10 @@ func newConfiguredApp(t *testing.T) *App {
 	return New(cfg, discardLogger())
 }
 
-func serve(h http.Handler, method, path string) *httptest.ResponseRecorder {
+func serve(t *testing.T, h http.Handler, method, path string) *httptest.ResponseRecorder {
+	t.Helper()
 	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(method, path, nil))
+	h.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), method, path, nil))
 	return rec
 }
 
@@ -52,7 +53,7 @@ func TestApp_AdminHandler(t *testing.T) {
 			t.Parallel()
 
 			a := newConfiguredApp(t)
-			if got := serve(a.AdminHandler(), tt.method, tt.path).Code; got != tt.wantStatus {
+			if got := serve(t, a.AdminHandler(), tt.method, tt.path).Code; got != tt.wantStatus {
 				t.Errorf("%s %s = %d, want %d", tt.method, tt.path, got, tt.wantStatus)
 			}
 		})
@@ -76,7 +77,7 @@ func TestApp_Handler_KeepsProbesAndHidesMetrics(t *testing.T) {
 			t.Parallel()
 
 			a := newConfiguredApp(t)
-			if got := serve(a.Handler(), http.MethodGet, tt.path).Code; got != tt.wantStatus {
+			if got := serve(t, a.Handler(), http.MethodGet, tt.path).Code; got != tt.wantStatus {
 				t.Errorf("GET %s = %d, want %d", tt.path, got, tt.wantStatus)
 			}
 		})
