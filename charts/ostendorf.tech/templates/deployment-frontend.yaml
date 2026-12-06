@@ -13,10 +13,10 @@ metadata:
   labels:
     {{- include "ostendorf-tech.frontend.labels" . | nindent 4 }}
 spec:
-  {{- /* The imprint and the privacy page name the operator, and the frontend refuses to start without one, so an empty required value fails here first. */}}
+  {{- /* The imprint and the privacy page name the operator, and the frontend refuses to start without one, so an empty or blank required value fails here first. */}}
   {{- $missing := list }}
   {{- range $key := list "name" "street" "postalCode" "city" "email" }}
-  {{- if not (get $.Values.operator $key) }}
+  {{- if not (get $.Values.operator $key | default "" | toString | trim) }}
   {{- $missing = append $missing (printf "operator.%s" $key) }}
   {{- end }}
   {{- end }}

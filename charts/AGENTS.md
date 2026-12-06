@@ -24,7 +24,7 @@
   example, never a whole cluster range.
 - The `operator` values become the frontend's `OPERATOR_*` variables. Five are required,
   the chart has no default and `templates/deployment-frontend.yaml` fails the render naming
-  each empty one. Every test suite reads `tests/fixtures/operator.yaml`, and
+  each empty or blank one. Every test suite reads `tests/fixtures/operator.yaml`, and
   `scripts/validate-chart.sh` passes it to every helm call. Set `postalCode` with
   `--set-string`, because `--set` turns digits into a number.
 - `config.contactTo` is required too and has no default. `templates/deployment.yaml` fails

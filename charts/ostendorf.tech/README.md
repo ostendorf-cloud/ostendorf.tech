@@ -144,8 +144,8 @@ The API and the feed read none of them.
 | `operator.dataProtection` | `OPERATOR_DATA_PROTECTION` | no |
 
 - The chart ships no default, because a made up address on a legal page is worse than none.
-- An empty required value fails `helm install`, `helm upgrade` and `helm template`. The
-  message names every empty value.
+- An empty or blank required value fails `helm install`, `helm upgrade` and `helm template`.
+  A value of only whitespace counts as blank. The message names every such value.
 - The frontend validates the values again. It refuses to start when a required one is
   missing or a placeholder such as `TODO`.
 - Every value is a string of at most 300 characters without a control character, and the
