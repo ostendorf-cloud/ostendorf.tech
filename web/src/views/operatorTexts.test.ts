@@ -133,7 +133,7 @@ describe('the sources of these strings', () => {
   const REAL = /Ostendorf|Aachen/
 
   it('hold no operator name or city in the terms view', () => {
-    const source = readFileSync(new URL('./TermsView.vue', import.meta.url), 'utf8')
+    const source = readFileSync(`${process.cwd()}/src/views/TermsView.vue`, 'utf-8')
     expect(source).not.toMatch(REAL)
   })
 
