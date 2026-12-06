@@ -57,6 +57,6 @@ var fixture = map[string]string{
 	"OPERATOR_REPRESENTATIVE":      "Example Representative",
 	"OPERATOR_REGISTER":            "Example Register, HRA 1",
 	"OPERATOR_VAT_ID":              "DE000000000",
-	"OPERATOR_CONTENT_RESPONSIBLE": "Example Editor, Example Street 1, 12345 Exampletown",
+	"OPERATOR_CONTENT_RESPONSIBLE": "Example Editor",
 	"OPERATOR_DATA_PROTECTION":     "privacy@example.test",
 }
