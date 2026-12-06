@@ -4,6 +4,9 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { GovueLegalPage } from '@ostendorf-cloud/govue'
 
+import { useOperator } from '../lib/operator'
+
+const operator = useOperator()
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
@@ -24,7 +27,8 @@ const germanHref = computed(() => router.resolve({ name: 'terms', params: { loca
 
       <h2 class="text-xl font-semibold">§ 1 Geltungsbereich</h2>
       <p>
-        Diese Allgemeinen Geschäftsbedingungen gelten für alle Verträge zwischen Simon Ostendorf
+        Diese Allgemeinen Geschäftsbedingungen gelten für alle Verträge zwischen
+        {{ operator ? operator.name : 'dem Betreiber dieser Website' }}
         (nachfolgend „Auftragnehmer“) und dem jeweiligen Auftraggeber (nachfolgend „Veranstalter“)
         über die Erbringung von tontechnischen Dienstleistungen sowie die Bereitstellung von
         Equipment. Abweichende Bedingungen des Veranstalters werden nur anerkannt, wenn der
@@ -172,7 +176,7 @@ const germanHref = computed(() => router.resolve({ name: 'terms', params: { loca
       <h2 class="text-xl font-semibold">§ 12 Schlussbestimmungen</h2>
       <p>
         Es gilt das Recht der Bundesrepublik Deutschland. Gerichtsstand für alle Streitigkeiten ist
-        Aachen, soweit gesetzlich zulässig. Sollten einzelne Bestimmungen dieser AGB unwirksam sein
+        {{ operator ? operator.city : 'der Sitz des Auftragnehmers' }}, soweit gesetzlich zulässig. Sollten einzelne Bestimmungen dieser AGB unwirksam sein
         oder werden, bleibt die Wirksamkeit der übrigen Bestimmungen unberührt. An Stelle der
         unwirksamen Bestimmung gilt die gesetzlich zulässige Regelung, die dem ursprünglichen Zweck
         am nächsten kommt.
@@ -192,7 +196,8 @@ const germanHref = computed(() => router.resolve({ name: 'terms', params: { loca
 
       <h2 class="text-xl font-semibold">Section 1 Scope of application</h2>
       <p>
-        These General Terms and Conditions apply to all contracts between Simon Ostendorf
+        These General Terms and Conditions apply to all contracts between
+        {{ operator ? operator.name : 'the operator of this website' }}
         (hereinafter the "Contractor") and the respective client (hereinafter the "Organiser") for
         the provision of audio engineering services and the provision of equipment. Deviating terms
         proposed by the Organiser are only recognised where the Contractor has expressly agreed to
@@ -346,7 +351,9 @@ const germanHref = computed(() => router.resolve({ name: 'terms', params: { loca
       <h2 class="text-xl font-semibold">Section 12 Final provisions</h2>
       <p>
         The law of the Federal Republic of Germany applies. The place of jurisdiction for all
-        disputes is Aachen, to the extent legally permissible. Should individual provisions of these
+        disputes is
+        {{ operator ? operator.city : "the Contractor's registered place of business" }}, to the
+        extent legally permissible. Should individual provisions of these
         General Terms and Conditions be or become invalid, the validity of the remaining provisions
         remains unaffected. The invalid provision is replaced by the legally permissible provision
         that comes closest to its original purpose.

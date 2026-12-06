@@ -40,6 +40,10 @@ import {
 // eslint-disable-next-line @typescript-eslint/unbound-method
 const { t, tm, rt, locale } = useI18n()
 const operator = useOperator()
+const portraitAlt = computed(() => {
+  const name = operator.value?.name
+  return name ? t('home.about.portraitAltNamed', { name }) : t('home.about.portraitAlt')
+})
 
 // govue's contact form is stateless: the client sends no cookie
 // (credentials omit) and no CSRF token, as govue's GovueContactForm asks of
@@ -248,7 +252,7 @@ const aboutFacts = computed<Fact[]>(() => [
               :sizes="PORTRAIT_SIZES"
               :width="PORTRAIT_BOX.width"
               :height="PORTRAIT_BOX.height"
-              :alt="t('home.about.portraitAlt')"
+              :alt="portraitAlt"
               loading="lazy"
               decoding="async"
             />

@@ -12,7 +12,11 @@ const { t } = useI18n()
 const operator = useOperator()
 const channels = computed(() => channelsFor(operator.value))
 
-const note = computed(() => t('footer.copyright', { year: new Date().getFullYear() }))
+const note = computed(() => {
+  const year = new Date().getFullYear()
+  const name = operator.value?.name
+  return name ? t('footer.copyrightNamed', { year, name }) : t('footer.copyright', { year })
+})
 </script>
 
 <template>
