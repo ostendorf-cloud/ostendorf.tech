@@ -227,9 +227,10 @@ published.
 `scripts/smoke-test-image.sh <image-ref> frontend|api` starts an already built image the
 same way, with no secret and an invented operator for the frontend or an invented
 `CONTACT_TO` on `example.test` for the API, and asserts its admin
-listener (`ADMIN_ADDR`, `:8081`) answers `/healthz`, `/readyz` and `/metrics` and the public listener does not. For the frontend
-it asserts the home page in each locale with its prerendered content intact,
-`/robots.txt`, `/sitemap.xml` and no API; for the API the feed route and no page. The
+listener (`ADMIN_ADDR`, `:8081`) answers `/healthz`, `/readyz` and `/metrics` and the public
+listener does not. For the frontend it asserts the home page in each locale with its
+prerendered content intact, `/robots.txt`, `/sitemap.xml` and no API. For the API it asserts
+the feed route and no page. The
 `docker-build` job in `.github/workflows/checks.yaml` runs it against both images on
 both platforms, right after building them.
 
