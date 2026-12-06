@@ -147,7 +147,7 @@ func Load(getenv func(string) string) (Config, error) {
 	cfg := Config{
 		ListenAddr:        loader.String("LISTEN_ADDR", DefaultListenAddr),
 		AdminListenAddr:   loader.String("ADMIN_ADDR", DefaultAdminListenAddr),
-		OpenBaoAddr:      loader.URL("OPENBAO_ADDR", ""),
+		OpenBaoAddr:       loader.URL("OPENBAO_ADDR", ""),
 		OpenBaoSecretPath: loader.String("OPENBAO_SECRET_PATH", DefaultSecretPath),
 		SyncInterval:      loader.Duration("SYNC_INTERVAL", DefaultSyncInterval, minSyncInterval, maxSyncInterval),
 		TokenRefreshAge:   loader.Duration("TOKEN_REFRESH_AGE", DefaultTokenRefreshAge, minTokenRefreshAge, maxTokenRefreshAge),

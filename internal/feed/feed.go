@@ -21,7 +21,6 @@ import (
 	"time"
 
 	"github.com/ostendorf-cloud/govue/health"
-	"github.com/ostendorf-cloud/govue/metrics"
 
 	"github.com/ostendorf-cloud/ostendorf.tech/internal/feedconfig"
 	"github.com/ostendorf-cloud/ostendorf.tech/internal/instagram"
@@ -49,8 +48,9 @@ type App struct {
 	// applies to the feed contents themselves.
 	ready atomic.Bool
 
-	// metricsHandler answers GET /metrics on AdminHandler only. It is built
-	// once in New from the one registry this App creates.
+	// metrics counts the sync cycles. metricsHandler answers GET /metrics on
+	// AdminHandler only. Both come from the one registry newMetrics builds.
+	metrics        *syncMetrics
 	metricsHandler http.Handler
 
 	handler http.Handler
@@ -84,11 +84,11 @@ func New(cfg feedconfig.Config, logger *slog.Logger) *App {
 		Logger:     logger,
 	}
 
-	registry := metrics.NewRegistry()
+	syncs, metricsHandler := newMetrics()
 
 	a := &App{
 		logger: logger, feed: f, syncer: syncer, interval: cfg.SyncInterval, health: health.New(),
-		metricsHandler: metrics.Handler(registry),
+		metrics: syncs, metricsHandler: metricsHandler,
 	}
 	a.health.Add("feed", readinessCheckTimeout, a.checkReady)
 	a.handler = a.buildHandler()

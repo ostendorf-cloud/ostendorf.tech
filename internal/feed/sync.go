@@ -20,11 +20,14 @@ const retrySoonMax = 5 * time.Minute
 func (a *App) run(ctx context.Context) {
 	for {
 		if err := a.syncer.Sync(ctx); err != nil {
+			// A cycle the shutdown cut short did not finish: no log, no count.
 			if ctx.Err() == nil {
 				a.logger.Warn("feed sync failed, keeping the last feed", "error", err.Error(), "posts", len(a.feed.Posts()))
+				a.metrics.recordSync(err)
 			}
 		} else {
 			a.ready.Store(true)
+			a.metrics.recordSync(nil)
 		}
 
 		wait := a.interval
