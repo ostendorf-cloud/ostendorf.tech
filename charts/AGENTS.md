@@ -8,7 +8,8 @@
 - One NetworkPolicy per part. The API and the frontend admit their admin port from
   `networkPolicy.scraper.from` and `frontend.networkPolicy.scraper.from`, through the
   `scraperRule` helper of the `ostendorf-netpol` library chart. The rule is always on while
-  the policy is on, and an empty list fails the render. The feed has no admin listener.
+  the policy is on, and an empty list fails the render. The feed has an admin listener on
+  8081 too, but no scraper rule yet.
 - `metrics.serviceMonitor.enabled` renders a ServiceMonitor for the API and the frontend,
   port `admin`, path `/metrics`. It is off by default.
 - The library comes from ghcr. `task helm:deps` builds it into `charts/ostendorf.tech/charts/`,

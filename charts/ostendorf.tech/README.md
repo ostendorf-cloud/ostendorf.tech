@@ -258,7 +258,8 @@ The Service of the API and the Service of the frontend each name that port `admi
 - `metrics.serviceMonitor.labels` is a map of extra labels on both objects, for example the
   label your Prometheus selects monitors by. A key that the chart also sets takes the value
   from `labels`.
-- The feed gets no `ServiceMonitor`: its binary serves no admin listener yet.
+- The feed gets no `ServiceMonitor` yet: its binary serves `/metrics` on its admin port, but the
+  scrape target and the scraper rule of its `NetworkPolicy` come with a separate issue.
 - The `NetworkPolicy` of each part must admit the scraper. See `networkPolicy.scraper.from`
   under "NetworkPolicy" below.
 
@@ -271,8 +272,13 @@ metrics:
       release: prometheus
 ```
 
-The feed service has a different, deliberate probe contract, served on its one port
-(`feed.service.port`): `/healthz` always passes while the process is up, and `/readyz` fails
+The feed service has two listeners too: `feed.service.port` (default `8080`) for the posts API
+and `feed.service.adminPort` (default `8081`, named `admin` on the container and on the
+`Service`) for `/healthz`, `/readyz` and `/metrics`. Both listeners answer the two probes, and
+`/metrics`, with the counter `ostendorf_tech_feed_syncs_total{result="ok"|"error"}` of finished
+sync cycles, is served on the admin port only. The probes use the admin port, and the feed's
+`NetworkPolicy` admits only the API on the http port. It has a different, deliberate probe
+contract from the API: `/healthz` always passes while the process is up, and `/readyz` fails
 until the feed service has actually obtained a usable OpenBao token and completed one sync
 cycle against Meta. A cycle that reaches Meta and comes back with zero posts still counts: an
 Instagram account with nothing posted is a real, permanently empty feed, not a readiness
@@ -714,13 +720,15 @@ See `values.yaml` for the full, commented list. The ones most deployments touch:
 | `existingSecret.name` | Name of the existing `Secret` | `""` (required) |
 | `feed.enabled` | Create the feed service's `Deployment`, `Service`, `ServiceAccount` and `NetworkPolicy`; see "Feed service" above | `false` |
 | `feed.image.repository` | Feed service container image, published by the `image-build` matrix; see "Feed service" above | `ghcr.io/ostendorf-cloud/ostendorf-tech-feed` |
-| `feed.service.port` | Feed service's one container and Service port | `8081` |
+| `feed.service.port` | Feed service's public container and Service port, the posts API | `8080` |
+| `feed.service.adminPort` | Feed service's admin listener: health, readiness and metrics, in-cluster only | `8081` |
 | `feed.config.openBaoAddr` | OpenBao address the feed service authenticates against. Required when `feed.enabled` is true; see "Feed service" above | `""` (required) |
 | `feed.config.openBaoAuthMethod` | How the feed service logs in to OpenBao: `kubernetes` for a cluster, `token` for tests; see "Feed service" above | `kubernetes` |
 | `feed.config.openBaoRole` | OpenBao Kubernetes auth role the feed service logs in as. Required with the `kubernetes` method, refused with `token`; see "Feed service" above | `""` (required) |
 | `feed.openBaoToken.existingSecret` | Name of an existing Secret holding the OpenBao token. Required with the `token` method, refused with `kubernetes`. There is no value for the token itself | `""` |
 | `feed.openBaoToken.existingSecretKey` | Key of the OpenBao token inside that Secret | `token` |
-| `feed.config.listenAddr` | Address the feed service binds (`LISTEN_ADDR`); must match `feed.service.port` | `:8081` |
+| `feed.config.listenAddr` | Address the feed service binds (`LISTEN_ADDR`); must match `feed.service.port` | `:8080` |
+| `feed.config.adminListenAddr` | Address of the feed service's admin listener (`ADMIN_ADDR`); must match `feed.service.adminPort` and differ from `feed.config.listenAddr` | `:8081` |
 | `feed.config.logLevel` | `debug`, `info`, `warn` or `error` | `info` |
 | `feed.config.openBaoAuthPath` | Mount path of OpenBao's Kubernetes auth method | `kubernetes` |
 | `feed.config.openBaoJwtFile` | Path the projected service account token is mounted at | `/var/run/secrets/openbao/token` |
