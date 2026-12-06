@@ -44,7 +44,7 @@ var Optional = []string{
 }
 
 // Email is the fixture contact address.
-const Email = "contact@example.test"
+const Email = "contact@example.org"
 
 var fixture = map[string]string{
 	"OPERATOR_NAME":                "Example Operator",
@@ -58,5 +58,5 @@ var fixture = map[string]string{
 	"OPERATOR_REGISTER":            "Example Register, HRA 1",
 	"OPERATOR_VAT_ID":              "DE000000000",
 	"OPERATOR_CONTENT_RESPONSIBLE": "Example Editor",
-	"OPERATOR_DATA_PROTECTION":     "privacy@example.test",
+	"OPERATOR_DATA_PROTECTION":     "privacy@example.org",
 }

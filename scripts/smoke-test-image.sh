@@ -53,7 +53,7 @@ case "$kind" in
       --env "OPERATOR_STREET=Example Street 1"
       --env "OPERATOR_POSTAL_CODE=12345"
       --env "OPERATOR_CITY=Exampletown"
-      --env "OPERATOR_EMAIL=operator@example.test"
+      --env "OPERATOR_EMAIL=operator@example.org"
     )
     ;;
   api)

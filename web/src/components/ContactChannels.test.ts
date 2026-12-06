@@ -20,7 +20,7 @@ describe('ContactChannels', () => {
 
     expect(screen.getByRole('link', { name: /E-Mail/ })).toHaveAttribute(
       'href',
-      'mailto:contact@example.test',
+      'mailto:contact@example.org',
     )
     expect(screen.getByRole('link', { name: /Telefon/ })).toHaveAttribute(
       'href',
@@ -44,7 +44,7 @@ describe('ContactChannels', () => {
     setOperatorForTest(fullOperator)
     renderChannels()
 
-    expect(screen.getByRole('link', { name: /E-Mail/ })).toHaveTextContent('contact@example.test')
+    expect(screen.getByRole('link', { name: /E-Mail/ })).toHaveTextContent('contact@example.org')
     expect(screen.getByRole('link', { name: /Telefon/ })).toHaveTextContent('+00 123 4567890')
   })
 

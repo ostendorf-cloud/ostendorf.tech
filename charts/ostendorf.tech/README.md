@@ -66,7 +66,7 @@ helm install ostendorf-tech charts/ostendorf.tech \
   --set operator.street="Example Street 1" \
   --set-string operator.postalCode=12345 \
   --set operator.city=Exampletown \
-  --set operator.email=operator@example.test \
+  --set operator.email=operator@example.org \
   --set config.contactTo=inbox@example.test
 ```
 

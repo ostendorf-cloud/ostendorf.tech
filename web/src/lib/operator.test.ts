@@ -15,7 +15,7 @@ const fixture: Operator = {
   street: 'Example Street 1',
   postalCode: '12345',
   city: 'Exampletown',
-  email: 'contact@example.test',
+  email: 'contact@example.org',
   country: '',
   phone: '',
   representative: '',

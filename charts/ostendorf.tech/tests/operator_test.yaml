@@ -33,7 +33,7 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: OPERATOR_EMAIL
-            value: contact@example.test
+            value: contact@example.org
       - notContains:
           path: spec.template.spec.containers[0].env
           content:
@@ -49,7 +49,7 @@ tests:
         register: Example Register 1
         vatId: XX123456789
         contentResponsible: Example Editor
-        dataProtection: privacy@example.test
+        dataProtection: privacy@example.org
     asserts:
       - lengthEqual:
           path: spec.template.spec.containers[0].env
@@ -88,7 +88,7 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: OPERATOR_DATA_PROTECTION
-            value: privacy@example.test
+            value: privacy@example.org
 
   - it: fails the render and names every empty required value
     set:
