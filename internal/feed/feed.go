@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/ostendorf-cloud/govue/health"
+	"github.com/ostendorf-cloud/govue/metrics"
 
 	"github.com/ostendorf-cloud/ostendorf.tech/internal/feedconfig"
 	"github.com/ostendorf-cloud/ostendorf.tech/internal/instagram"
@@ -47,6 +48,10 @@ type App struct {
 	// false, the same "last good feed stays" principle Syncer.Run already
 	// applies to the feed contents themselves.
 	ready atomic.Bool
+
+	// metricsHandler answers GET /metrics on AdminHandler only. It is built
+	// once in New from the one registry this App creates.
+	metricsHandler http.Handler
 
 	handler http.Handler
 }
@@ -79,7 +84,12 @@ func New(cfg feedconfig.Config, logger *slog.Logger) *App {
 		Logger:     logger,
 	}
 
-	a := &App{logger: logger, feed: f, syncer: syncer, interval: cfg.SyncInterval, health: health.New()}
+	registry := metrics.NewRegistry()
+
+	a := &App{
+		logger: logger, feed: f, syncer: syncer, interval: cfg.SyncInterval, health: health.New(),
+		metricsHandler: metrics.Handler(registry),
+	}
 	a.health.Add("feed", readinessCheckTimeout, a.checkReady)
 	a.handler = a.buildHandler()
 	return a
@@ -108,7 +118,8 @@ func (a *App) checkReady(context.Context) error {
 // Health is the app's readiness and liveness registry.
 func (a *App) Health() *health.Registry { return a.health }
 
-// Handler is the app's whole HTTP surface.
+// Handler is the app's HTTP surface for the website: the posts routes and
+// the probes. It answers no metrics, see AdminHandler.
 func (a *App) Handler() http.Handler { return a.handler }
 
 // Start launches the background sync loop; it returns immediately. The

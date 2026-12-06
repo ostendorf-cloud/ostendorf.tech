@@ -26,8 +26,11 @@
 current from Meta using the OpenBao-backed token, and the internal-only HTTP surface the
 API reads from.
 
-- Routes: `GET /api/v1/posts` and `GET /api/v1/posts/{id}/image`, alongside `/healthz`
-  and `/readyz` on the one listener.
+- Two listeners, the same ports as the API and the frontend. `LISTEN_ADDR` (default
+  `:8080`) serves `GET /api/v1/posts` and `GET /api/v1/posts/{id}/image`, alongside
+  `/healthz` and `/readyz`. `ADMIN_ADDR` (default `:8081`) serves `/healthz`, `/readyz`
+  and `/metrics` and nothing else. The two must differ.
+- Metrics are on the admin listener only, from one registry built in `feed.New`.
 - `/healthz` always answers 200 while the process is up.
 - `/readyz` answers 503 until one full sync cycle has obtained a usable token and
   completed a call to Meta. It then stays 200 even through a later transient failure,

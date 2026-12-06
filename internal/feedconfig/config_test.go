@@ -39,8 +39,11 @@ func TestLoadDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load() returned an unexpected error: %v", err)
 	}
-	if cfg.ListenAddr != DefaultListenAddr {
-		t.Errorf("ListenAddr = %q, want %q", cfg.ListenAddr, DefaultListenAddr)
+	if cfg.ListenAddr != ":8080" {
+		t.Errorf("ListenAddr = %q, want %q", cfg.ListenAddr, ":8080")
+	}
+	if cfg.AdminListenAddr != ":8081" {
+		t.Errorf("AdminListenAddr = %q, want %q", cfg.AdminListenAddr, ":8081")
 	}
 	if cfg.LogLevel != slog.LevelInfo {
 		t.Errorf("LogLevel = %v, want info", cfg.LogLevel)
@@ -92,6 +95,7 @@ func TestLoadOverrides(t *testing.T) {
 
 	cfg, err := Load(env(requiredValues(map[string]string{
 		"LISTEN_ADDR":         ":9091",
+		"ADMIN_ADDR":          ":9092",
 		"LOG_LEVEL":           "debug",
 		"OPENBAO_AUTH_PATH":   "custom-kubernetes",
 		"OPENBAO_SECRET_PATH": "custom/path",
@@ -106,6 +110,9 @@ func TestLoadOverrides(t *testing.T) {
 	}
 	if cfg.ListenAddr != ":9091" {
 		t.Errorf("ListenAddr = %q, want :9091", cfg.ListenAddr)
+	}
+	if cfg.AdminListenAddr != ":9092" {
+		t.Errorf("AdminListenAddr = %q, want :9092", cfg.AdminListenAddr)
 	}
 	if cfg.LogLevel != slog.LevelDebug {
 		t.Errorf("LogLevel = %v, want debug", cfg.LogLevel)
@@ -231,6 +238,12 @@ func TestLoadRejectsEachInvalidField(t *testing.T) {
 		"invalid log level": {
 			env:  map[string]string{"LOG_LEVEL": "verbose"},
 			want: "LOG_LEVEL",
+		},
+		// Both listeners on one address cannot bind, so the second would
+		// fail at startup with a bind error instead of a named variable.
+		"admin addr equal to the listen addr": {
+			env:  map[string]string{"LISTEN_ADDR": ":9090", "ADMIN_ADDR": ":9090"},
+			want: "ADMIN_ADDR",
 		},
 		"openbao addr without a scheme": {
 			env:  map[string]string{"OPENBAO_ADDR": "openbao.example.test"},
