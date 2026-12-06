@@ -1,9 +1,10 @@
-suite: Service admin port of the API and the frontend
+suite: Service admin port of the API, the frontend and the feed
 values:
   - fixtures/operator.yaml
 templates:
   - templates/service.yaml
   - templates/service-frontend.yaml
+  - templates/service-feed.yaml
 set:
   existingSecret:
     name: ostendorf-tech-secrets
@@ -21,6 +22,23 @@ tests:
 
   - it: names the admin port of the frontend's Service admin, which the ServiceMonitor scrapes
     template: templates/service-frontend.yaml
+    asserts:
+      - contains:
+          path: spec.ports
+          content:
+            port: 8081
+            targetPort: admin
+            protocol: TCP
+            name: admin
+
+  - it: names the admin port of the feed's Service admin, like the other two
+    template: templates/service-feed.yaml
+    set:
+      feed:
+        enabled: true
+        config:
+          openBaoAddr: https://openbao.openbao.svc.cluster.local:8200
+          openBaoRole: ostendorf-tech-feed
     asserts:
       - contains:
           path: spec.ports

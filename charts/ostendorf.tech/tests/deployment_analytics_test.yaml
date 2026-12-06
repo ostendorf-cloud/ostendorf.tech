@@ -19,7 +19,7 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: FEED_SERVICE_URL
-            value: "http://RELEASE-NAME-ostendorf-tech-feed:8081"
+            value: "http://RELEASE-NAME-ostendorf-tech-feed:8080"
 
   - it: follows a non-default feed service port in the computed FEED_SERVICE_URL
     set:

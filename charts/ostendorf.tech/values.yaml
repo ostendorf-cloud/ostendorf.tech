@@ -141,9 +141,10 @@ httpRoute:
 # A ServiceMonitor of the Prometheus Operator for the admin port of the API and
 # the frontend, one object each (templates/servicemonitor.yaml). Off by
 # default, because the CRD must exist on the cluster. The endpoint is fixed:
-# the Service port named admin, path /metrics. The feed has none until its
-# binary serves an admin listener. The NetworkPolicy of each part admits the
-# scraper through networkPolicy.scraper.from.
+# the Service port named admin, path /metrics. The feed serves the same admin
+# listener, but its ServiceMonitor and scraper rule come with a separate
+# issue. The NetworkPolicy of each part admits the scraper through
+# networkPolicy.scraper.from.
 metrics:
   serviceMonitor:
     enabled: false
@@ -590,13 +591,17 @@ feed:
 
   service:
     type: ClusterIP
-    # Also used as the container port and for the probes: must match the
-    # port encoded in feed.config.listenAddr (default ":8081" for both),
-    # matching internal/feedconfig.DefaultListenAddr. Unlike the website,
-    # there is only one listener here: internal/feed.App.buildHandler serves
-    # health, readiness and the API routes on this one port, so there is no
-    # second, admin port to configure.
-    port: 8081
+    # Also used as the container port: must match the port encoded in
+    # feed.config.listenAddr (default ":8080" for both), matching
+    # internal/feedconfig.DefaultListenAddr. This listener serves the posts
+    # API, health and readiness.
+    port: 8080
+    # The admin container port and the Service port named admin: health,
+    # readiness and metrics, used by the probes and by Prometheus, never by
+    # the API. Must match the port encoded in feed.config.adminListenAddr
+    # (default ":8081" for both), matching
+    # internal/feedconfig.DefaultAdminListenAddr.
+    adminPort: 8081
 
   # Restricts this workload's own ingress and egress traffic at the cluster
   # level; see templates/networkpolicy.yaml. Defaults to true, since this
@@ -756,7 +761,10 @@ feed:
   # never in a value here or in a Kubernetes Secret; the only secret the feed
   # service can be given through the chart is the OpenBao token above.
   config:
-    listenAddr: ":8081"
+    listenAddr: ":8080"
+    # The admin listener (ADMIN_ADDR): health, readiness and metrics. See
+    # service.adminPort above.
+    adminListenAddr: ":8081"
     logLevel: "info"
     # How the feed service logs in to OpenBao: "kubernetes" (the default,
     # the method for a cluster, with the projected ServiceAccount token

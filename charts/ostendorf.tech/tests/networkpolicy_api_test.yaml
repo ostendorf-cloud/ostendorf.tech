@@ -267,7 +267,7 @@ tests:
           value:
             ports:
               - protocol: TCP
-                port: 8081
+                port: 8080
             to:
               - podSelector:
                   matchLabels:
@@ -309,7 +309,7 @@ tests:
           value: 587
       - equal:
           path: spec.egress[2].ports[0].port
-          value: 8081
+          value: 8080
 
   - it: fails schema validation for the removed networkPolicy.metrics value
     set:

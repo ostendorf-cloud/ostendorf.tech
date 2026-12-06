@@ -49,13 +49,15 @@ spec:
             {{- toYaml .Values.feed.securityContext | nindent 12 }}
           image: "{{ .Values.feed.image.repository }}:{{ .Values.feed.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.feed.image.pullPolicy }}
-          # Unlike the website, the feed service has no separate admin listener:
-          # internal/feed.App.buildHandler serves /healthz, /readyz and the API
-          # routes on this one port, so there is only one container port and only
-          # one Service port to define.
+          # Like the API and the frontend, the feed has two listeners: http for the
+          # posts API and admin for health, readiness and metrics. The probes use
+          # the admin port, which is never routed to the API's own traffic.
           ports:
             - name: http
               containerPort: {{ .Values.feed.service.port }}
+              protocol: TCP
+            - name: admin
+              containerPort: {{ .Values.feed.service.adminPort }}
               protocol: TCP
           env:
             {{- with .Values.feed.goMemLimit }}
@@ -64,6 +66,8 @@ spec:
             {{- end }}
             - name: LISTEN_ADDR
               value: {{ .Values.feed.config.listenAddr | quote }}
+            - name: ADMIN_ADDR
+              value: {{ .Values.feed.config.adminListenAddr | quote }}
             - name: LOG_LEVEL
               value: {{ .Values.feed.config.logLevel | quote }}
             - name: OPENBAO_ADDR
@@ -112,7 +116,7 @@ spec:
           startupProbe:
             httpGet:
               path: /healthz
-              port: http
+              port: admin
             initialDelaySeconds: {{ .Values.feed.startupProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.feed.startupProbe.periodSeconds }}
             failureThreshold: {{ .Values.feed.startupProbe.failureThreshold }}
@@ -129,14 +133,14 @@ spec:
           livenessProbe:
             httpGet:
               path: /healthz
-              port: http
+              port: admin
             initialDelaySeconds: {{ .Values.feed.livenessProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.feed.livenessProbe.periodSeconds }}
             failureThreshold: {{ .Values.feed.livenessProbe.failureThreshold }}
           readinessProbe:
             httpGet:
               path: /readyz
-              port: http
+              port: admin
             initialDelaySeconds: {{ .Values.feed.readinessProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.feed.readinessProbe.periodSeconds }}
             failureThreshold: {{ .Values.feed.readinessProbe.failureThreshold }}

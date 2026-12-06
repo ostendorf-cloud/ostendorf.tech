@@ -57,7 +57,7 @@ tests:
           value: RELEASE-NAME
       - equal:
           path: spec.ingress[0].ports[0].port
-          value: 8081
+          value: 8080
 
   # A hardcoded label would still match the default name, so the override is
   # what proves the selector comes from the shared selectorLabels helper.
