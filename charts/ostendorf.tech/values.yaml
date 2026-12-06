@@ -142,8 +142,8 @@ httpRoute:
 # the frontend, one object each (templates/servicemonitor.yaml). Off by
 # default, because the CRD must exist on the cluster. The endpoint is fixed:
 # the Service port named admin, path /metrics. The feed serves the same admin
-# listener, but its ServiceMonitor and scraper rule come with a separate
-# issue. The NetworkPolicy of each part admits the scraper through
+# listener, but its ServiceMonitor and scraper rule come with issue #218. The
+# NetworkPolicy of each part admits the scraper through
 # networkPolicy.scraper.from.
 metrics:
   serviceMonitor:

@@ -6,7 +6,7 @@ with the helpers renamed and one object per part, because the two Services have 
 selector labels. A single object with two endpoints would scrape every selected Service twice.
 
 The feed gets none yet: its binary serves /metrics on the admin port, but the scrape target and
-the scraper rule of its NetworkPolicy come with issue 198.
+the scraper rule of its NetworkPolicy come with issue 218.
 
 It renders nothing while metrics.serviceMonitor.enabled is false. The ServiceMonitor CRD of the
 Prometheus Operator is needed only while the switch is on. The NetworkPolicy of each part admits

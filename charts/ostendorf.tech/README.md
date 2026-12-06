@@ -259,7 +259,7 @@ The Service of the API and the Service of the frontend each name that port `admi
   label your Prometheus selects monitors by. A key that the chart also sets takes the value
   from `labels`.
 - The feed gets no `ServiceMonitor` yet: its binary serves `/metrics` on its admin port, but the
-  scrape target and the scraper rule of its `NetworkPolicy` come with a separate issue.
+  scrape target and the scraper rule of its `NetworkPolicy` come with #218.
 - The `NetworkPolicy` of each part must admit the scraper. See `networkPolicy.scraper.from`
   under "NetworkPolicy" below.
 
