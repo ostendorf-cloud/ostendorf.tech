@@ -12,9 +12,5 @@ spec:
       targetPort: http
       protocol: TCP
       name: http
-    - port: {{ .Values.service.adminPort }}
-      targetPort: admin
-      protocol: TCP
-      name: admin
   selector:
     {{- include "ostendorf-tech.api.selectorLabels" . | nindent 4 }}

@@ -105,16 +105,16 @@ tests:
           path: spec.rules[0].http.paths[1].backend.service.name
           value: RELEASE-NAME-ostendorf-tech-feed
 
-  - it: routes only the public ports, never an admin port, even when they differ from their defaults
+  - it: routes only the public ports, never a metrics port, even when they differ from their defaults
     template: templates/ingress.yaml
     set:
       service:
         port: 9000
-        adminPort: 9001
+        metricsPort: 9001
       frontend:
         service:
           port: 9100
-          adminPort: 9101
+          metricsPort: 9101
     asserts:
       - equal:
           path: spec.rules[0].http.paths[0].backend.service.port.number

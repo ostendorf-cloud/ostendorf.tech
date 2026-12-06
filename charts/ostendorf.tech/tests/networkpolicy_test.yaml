@@ -41,11 +41,80 @@ tests:
             - Ingress
             - Egress
 
-  - it: allows exactly one ingress rule, from the API's own pods only, on feed.service.port
+  - it: admits the scraper on the metrics port only, from the monitoring namespace by default
     asserts:
       - lengthEqual:
           path: spec.ingress
-          count: 1
+          count: 2
+      - equal:
+          path: spec.ingress[1]
+          value:
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: monitoring
+            ports:
+              - protocol: TCP
+                port: 8081
+      - equal:
+          path: spec.ingress[0].ports
+          value:
+            - protocol: TCP
+              port: 8080
+
+  - it: replaces the default scraper peers instead of adding to them
+    set:
+      feed:
+        networkPolicy:
+          scraper:
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: observability
+                podSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: alloy
+    asserts:
+      - equal:
+          path: spec.ingress[1].from
+          value:
+            - namespaceSelector:
+                matchLabels:
+                  kubernetes.io/metadata.name: observability
+              podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: alloy
+      - notContains:
+          path: spec.ingress[1].from
+          content:
+            namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: monitoring
+
+  - it: follows a non-default feed.service.metricsPort for the scraper rule
+    set:
+      feed:
+        service:
+          metricsPort: 9000
+    asserts:
+      - equal:
+          path: spec.ingress[1].ports
+          value:
+            - protocol: TCP
+              port: 9000
+
+  - it: fails the render when the scraper peer list is empty
+    set:
+      feed:
+        networkPolicy:
+          scraper:
+            from: []
+    asserts:
+      - failedTemplate:
+          errorPattern: "networkPolicy.scraper.from must name the scraper"
+
+  - it: allows the API's own pods on feed.service.port in the first ingress rule
+    asserts:
       - lengthEqual:
           path: spec.ingress[0].from
           count: 1

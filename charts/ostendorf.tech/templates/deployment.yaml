@@ -113,8 +113,8 @@ spec:
             - name: http
               containerPort: {{ .Values.service.port }}
               protocol: TCP
-            - name: admin
-              containerPort: {{ .Values.service.adminPort }}
+            - name: metrics
+              containerPort: {{ .Values.service.metricsPort }}
               protocol: TCP
           env:
             {{- with .Values.goMemLimit }}
@@ -124,7 +124,7 @@ spec:
             - name: LISTEN_ADDR
               value: {{ .Values.config.listenAddr | quote }}
             - name: ADMIN_ADDR
-              value: {{ .Values.config.adminListenAddr | quote }}
+              value: {{ .Values.config.metricsListenAddr | quote }}
             - name: SITE_URL
               value: {{ .Values.config.siteUrl | quote }}
             - name: LOG_LEVEL
@@ -213,7 +213,7 @@ spec:
           startupProbe:
             httpGet:
               path: /healthz
-              port: admin
+              port: metrics
             initialDelaySeconds: {{ .Values.startupProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.startupProbe.periodSeconds }}
             failureThreshold: {{ .Values.startupProbe.failureThreshold }}
@@ -221,14 +221,14 @@ spec:
           livenessProbe:
             httpGet:
               path: /healthz
-              port: admin
+              port: metrics
             initialDelaySeconds: {{ .Values.livenessProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.livenessProbe.periodSeconds }}
             failureThreshold: {{ .Values.livenessProbe.failureThreshold }}
           readinessProbe:
             httpGet:
               path: /readyz
-              port: admin
+              port: metrics
             initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.readinessProbe.periodSeconds }}
             failureThreshold: {{ .Values.readinessProbe.failureThreshold }}

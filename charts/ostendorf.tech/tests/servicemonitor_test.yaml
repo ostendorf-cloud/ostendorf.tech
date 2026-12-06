@@ -24,7 +24,7 @@ tests:
       - hasDocuments:
           count: 0
 
-  - it: renders one ServiceMonitor for the API and one for the frontend once it is on
+  - it: renders one ServiceMonitor for the API and one for the frontend once it is on, none for a disabled feed
     set:
       metrics:
         serviceMonitor:
@@ -47,26 +47,7 @@ tests:
           value: RELEASE-NAME-ostendorf-tech-frontend
         documentIndex: 1
 
-  - it: selects the Service of each part by its own selector labels
-    set:
-      metrics:
-        serviceMonitor:
-          enabled: true
-    asserts:
-      - equal:
-          path: spec.selector.matchLabels
-          value:
-            app.kubernetes.io/name: ostendorf-tech-api
-            app.kubernetes.io/instance: RELEASE-NAME
-        documentIndex: 0
-      - equal:
-          path: spec.selector.matchLabels
-          value:
-            app.kubernetes.io/name: ostendorf-tech-frontend
-            app.kubernetes.io/instance: RELEASE-NAME
-        documentIndex: 1
-
-  - it: scrapes the port admin on the path /metrics, one endpoint each, and none for the feed
+  - it: renders a third ServiceMonitor for the feed while the feed is enabled
     set:
       metrics:
         serviceMonitor:
@@ -78,19 +59,80 @@ tests:
           openBaoRole: ostendorf-tech-feed
     asserts:
       - hasDocuments:
-          count: 2
+          count: 3
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-ostendorf-tech-feed
+        documentIndex: 2
+      - equal:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: feed
+        documentIndex: 2
+
+  - it: selects the metrics Service of each part by its own selector labels and the metrics label
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: true
+      feed:
+        enabled: true
+        config:
+          openBaoAddr: https://openbao.openbao.svc.cluster.local:8200
+          openBaoRole: ostendorf-tech-feed
+    asserts:
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: ostendorf-tech-api
+            app.kubernetes.io/instance: RELEASE-NAME
+            ostendorf.tech/service: metrics
+        documentIndex: 0
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: ostendorf-tech-frontend
+            app.kubernetes.io/instance: RELEASE-NAME
+            ostendorf.tech/service: metrics
+        documentIndex: 1
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: ostendorf-tech-feed
+            app.kubernetes.io/instance: RELEASE-NAME
+            ostendorf.tech/service: metrics
+        documentIndex: 2
+
+  - it: scrapes the port metrics on the path /metrics, one endpoint each, for all three parts
+    set:
+      metrics:
+        serviceMonitor:
+          enabled: true
+      feed:
+        enabled: true
+        config:
+          openBaoAddr: https://openbao.openbao.svc.cluster.local:8200
+          openBaoRole: ostendorf-tech-feed
+    asserts:
+      - hasDocuments:
+          count: 3
       - equal:
           path: spec.endpoints
           value:
-            - port: admin
+            - port: metrics
               path: /metrics
         documentIndex: 0
       - equal:
           path: spec.endpoints
           value:
-            - port: admin
+            - port: metrics
               path: /metrics
         documentIndex: 1
+      - equal:
+          path: spec.endpoints
+          value:
+            - port: metrics
+              path: /metrics
+        documentIndex: 2
 
   - it: leaves the interval out while it is empty
     set:
@@ -105,27 +147,39 @@ tests:
           path: spec.endpoints[0].interval
         documentIndex: 1
 
-  - it: sets the interval of both endpoints
+  - it: sets the interval of every endpoint
     set:
       metrics:
         serviceMonitor:
           enabled: true
           interval: 30s
+      feed:
+        enabled: true
+        config:
+          openBaoAddr: https://openbao.openbao.svc.cluster.local:8200
+          openBaoRole: ostendorf-tech-feed
     asserts:
       - equal:
           path: spec.endpoints
           value:
-            - port: admin
+            - port: metrics
               path: /metrics
               interval: 30s
         documentIndex: 0
       - equal:
           path: spec.endpoints
           value:
-            - port: admin
+            - port: metrics
               path: /metrics
               interval: 30s
         documentIndex: 1
+      - equal:
+          path: spec.endpoints
+          value:
+            - port: metrics
+              path: /metrics
+              interval: 30s
+        documentIndex: 2
 
   - it: adds extra labels to the labels of each part
     set:

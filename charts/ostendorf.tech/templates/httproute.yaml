@@ -33,7 +33,7 @@ spec:
   # The routing is fixed, not values-driven: /api is the API's, every other
   # path is the frontend's. The Gateway API picks the longest matching prefix,
   # so /api wins over / whatever the order. Only the http ports are ever
-  # routed, never an admin port: an HTTPRoute that reached an admin listener
+  # routed, never a metrics port: an HTTPRoute that reached a metrics listener
   # would undo the split that moved /metrics and the probes off the public
   # port; see values.yaml's own comment.
   rules:

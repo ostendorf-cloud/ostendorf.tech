@@ -106,7 +106,7 @@ tests:
       config:
         trustedProxies: 10.42.1.10/32
         listenAddr: ":9000"
-        adminListenAddr: ":9001"
+        metricsListenAddr: ":9001"
         siteUrl: http://localhost:9000
         allowPlainHttp: true
     asserts:

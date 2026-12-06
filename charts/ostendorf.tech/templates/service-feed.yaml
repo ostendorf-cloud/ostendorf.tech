@@ -14,12 +14,6 @@ spec:
       targetPort: http
       protocol: TCP
       name: http
-    # health, readiness and metrics: reached by a Prometheus, never by the
-    # API. The feed's NetworkPolicy admits only the API on the http port.
-    - port: {{ .Values.feed.service.adminPort }}
-      targetPort: admin
-      protocol: TCP
-      name: admin
   selector:
     {{- include "ostendorf-tech.feed.selectorLabels" . | nindent 4 }}
 {{- end -}}

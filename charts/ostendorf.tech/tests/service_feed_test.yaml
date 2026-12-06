@@ -22,7 +22,7 @@ tests:
       - hasDocuments:
           count: 0
 
-  - it: renders a ClusterIP Service with the port http on 8080 and the port admin on 8081, each targeting its container port
+  - it: renders a ClusterIP Service with the port http on 8080 only, targeting its container port
     template: templates/service-feed.yaml
     asserts:
       - hasDocuments:
@@ -37,25 +37,21 @@ tests:
               port: 8080
               targetPort: http
               protocol: TCP
-            - name: admin
-              port: 8081
-              targetPort: admin
-              protocol: TCP
 
-  - it: follows a non-default feed.service.adminPort and keeps the name admin
+  - it: keeps the main Service on http when feed.service.metricsPort changes
     template: templates/service-feed.yaml
     set:
       feed:
         service:
-          adminPort: 9000
+          metricsPort: 9000
     asserts:
       - equal:
-          path: spec.ports[1]
+          path: spec.ports
           value:
-            name: admin
-            port: 9000
-            targetPort: admin
-            protocol: TCP
+            - name: http
+              port: 8080
+              targetPort: http
+              protocol: TCP
 
   - it: never selects the website's own pods, and vice versa, since the two Services' selectors differ
     templates:

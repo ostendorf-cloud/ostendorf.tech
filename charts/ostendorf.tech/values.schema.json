@@ -40,19 +40,20 @@
           "description": "Who may reach the http port. namespaceSelector is required when enabled; enforced by a template fail guard, not minProperties, matching this chart's existing pattern for a value with no usable default."
         },
         "metrics": false,
-        "scraper": {
-          "type": "object",
-          "additionalProperties": false,
-          "description": "Who may reach the admin port, for the metrics scraper.",
-          "properties": {
-            "from": {
-              "type": "array",
-              "description": "A raw NetworkPolicy peer list, read by ostendorf-netpol.scraperRule. An empty list fails the render, because the admin port would open to every source.",
-              "items": { "type": "object" }
-            }
-          }
-        },
+        "scraper": { "$ref": "#/definitions/scraper" },
         "dns": { "$ref": "#/definitions/dns" }
+      }
+    },
+    "scraper": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Who may reach the metrics port, for the metrics scraper.",
+      "properties": {
+        "from": {
+          "type": "array",
+          "description": "A raw NetworkPolicy peer list, read by ostendorf-netpol.scraperRule. An empty list fails the render, because the metrics port would open to every source.",
+          "items": { "type": "object" }
+        }
       }
     }
   },
@@ -84,11 +85,11 @@
     "securityContext": { "type": "object" },
     "service": {
       "type": "object",
-      "required": ["type", "port", "adminPort"],
+      "required": ["type", "port", "metricsPort"],
       "properties": {
         "type": { "type": "string" },
         "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
-        "adminPort": { "type": "integer", "minimum": 1, "maximum": 65535 }
+        "metricsPort": { "type": "integer", "minimum": 1, "maximum": 65535 }
       }
     },
     "ingress": {
@@ -145,7 +146,7 @@
         "serviceMonitor": {
           "type": "object",
           "additionalProperties": false,
-          "description": "A ServiceMonitor of the Prometheus Operator for the admin port of the API and the frontend. Off by default, because the CRD must exist.",
+          "description": "A ServiceMonitor of the Prometheus Operator for the metrics port of the API, the frontend and the feed. Off by default, because the CRD must exist.",
           "properties": {
             "enabled": { "type": "boolean" },
             "interval": {
@@ -155,7 +156,7 @@
             },
             "labels": {
               "$ref": "#/definitions/labelMap",
-              "description": "Extra labels on both ServiceMonitors."
+              "description": "Extra labels on every ServiceMonitor."
             }
           }
         }
@@ -209,11 +210,11 @@
         "securityContext": { "type": "object" },
         "service": {
           "type": "object",
-          "required": ["type", "port", "adminPort"],
+          "required": ["type", "port", "metricsPort"],
           "properties": {
             "type": { "type": "string" },
             "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
-            "adminPort": { "type": "integer", "minimum": 1, "maximum": 65535 }
+            "metricsPort": { "type": "integer", "minimum": 1, "maximum": 65535 }
           }
         },
         "networkPolicy": {
@@ -256,7 +257,7 @@
       "required": ["contactTo"],
       "properties": {
         "listenAddr": { "type": "string", "minLength": 1 },
-        "adminListenAddr": { "type": "string", "minLength": 1 },
+        "metricsListenAddr": { "type": "string", "minLength": 1 },
         "siteUrl": { "type": "string", "minLength": 1 },
         "logLevel": { "type": "string", "enum": ["debug", "info", "warn", "error"] },
         "trustedProxies": {
@@ -365,17 +366,18 @@
         "securityContext": { "type": "object" },
         "service": {
           "type": "object",
-          "required": ["type", "port", "adminPort"],
+          "required": ["type", "port", "metricsPort"],
           "properties": {
             "type": { "type": "string" },
             "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
-            "adminPort": { "type": "integer", "minimum": 1, "maximum": 65535 }
+            "metricsPort": { "type": "integer", "minimum": 1, "maximum": 65535 }
           }
         },
         "networkPolicy": {
           "type": "object",
           "properties": {
             "enabled": { "type": "boolean" },
+            "scraper": { "$ref": "#/definitions/scraper" },
             "openBaoPort": { "type": "integer", "minimum": 1, "maximum": 65535 },
             "dns": {
               "type": "object",
@@ -427,7 +429,7 @@
           "type": "object",
           "properties": {
             "listenAddr": { "type": "string", "minLength": 1 },
-            "adminListenAddr": { "type": "string", "minLength": 1 },
+            "metricsListenAddr": { "type": "string", "minLength": 1 },
             "logLevel": { "type": "string", "enum": ["debug", "info", "warn", "error"] },
             "openBaoAddr": {
               "type": "string",

@@ -1,21 +1,26 @@
 {{- /*
-One ServiceMonitor for the API and one for the frontend, each with one endpoint: the Service port
-named admin, path /metrics. Copied from the reference template of the ostendorf-netpol library
-chart (test-charts/ostendorf-netpol/templates/servicemonitor.yaml in ostendorf-cloud/charts),
-with the helpers renamed and one object per part, because the two Services have different
-selector labels. A single object with two endpoints would scrape every selected Service twice.
+One ServiceMonitor for the API, one for the frontend and one for the feed, each with one
+endpoint: the metrics Service port named metrics, path /metrics. Copied from the reference
+template of the ostendorf-netpol library chart
+(test-charts/ostendorf-netpol/templates/servicemonitor.yaml in ostendorf-cloud/charts), with
+the helpers renamed and one object per part, because the Services have different selector
+labels. A single object with three endpoints would scrape every selected Service several times.
 
-The feed gets none yet: its binary serves /metrics on the admin port, but the scrape target and
-the scraper rule of its NetworkPolicy come with issue 218.
+Each selects the metrics Service of its part by the part's selector labels plus the metrics
+label, so it never matches the main Service. The feed's object renders only while the feed is on.
 
 It renders nothing while metrics.serviceMonitor.enabled is false. The ServiceMonitor CRD of the
 Prometheus Operator is needed only while the switch is on. The NetworkPolicy of each part admits
-the scraper through networkPolicy.scraper.from.
+the scraper through its scraper.from value.
 */}}
 {{- if .Values.metrics.serviceMonitor.enabled }}
 {{- $sm := .Values.metrics.serviceMonitor }}
 {{- $root := . }}
-{{- range $part := list "api" "frontend" }}
+{{- $parts := list "api" "frontend" }}
+{{- if .Values.feed.enabled }}
+{{- $parts = append $parts "feed" }}
+{{- end }}
+{{- range $part := $parts }}
 ---
 {{- /* The extra labels win over a label of the chart with the same key, so no key renders twice. */}}
 {{- $labels := mergeOverwrite (include (printf "ostendorf-tech.%s.labels" $part) $root | fromYaml) ($sm.labels | default dict) }}
@@ -29,8 +34,9 @@ spec:
   selector:
     matchLabels:
       {{- include (printf "ostendorf-tech.%s.selectorLabels" $part) $root | nindent 6 }}
+      {{- include "ostendorf-tech.metrics.label" $root | nindent 6 }}
   endpoints:
-    - port: admin
+    - port: metrics
       path: /metrics
       {{- with $sm.interval }}
       interval: {{ . | quote }}

@@ -237,29 +237,33 @@ so it raises no second-pod risk either.
 
 ## Health, readiness and metrics
 
-`/healthz`, `/readyz` and `/metrics` are served on a second, administrative listener
-(`service.adminPort`/`config.adminListenAddr`, default `8081`), never on the public
-`service.port`: `templates/deployment.yaml`'s `startupProbe`, `livenessProbe` and
-`readinessProbe` all point at the `admin` container port, and `templates/ingress.yaml`
-only ever routes to the http ports. The frontend has the same
-contract on `frontend.service.adminPort`: `templates/deployment-frontend.yaml` probes
-`/healthz` (liveness, and startup when enabled) and `/readyz` (readiness) on its `admin`
+`/healthz`, `/readyz` and `/metrics` are served on a second listener, the metrics listener
+(`service.metricsPort`/`config.metricsListenAddr`, default `8081`, rendered into govue's
+`ADMIN_ADDR`), never on the public `service.port`: `templates/deployment.yaml`'s
+`startupProbe`, `livenessProbe` and `readinessProbe` all point at the `metrics` container port,
+and `templates/ingress.yaml` only ever routes to the http ports. The frontend has the same
+contract on `frontend.service.metricsPort`: `templates/deployment-frontend.yaml` probes
+`/healthz` (liveness, and startup when enabled) and `/readyz` (readiness) on its `metrics`
 port.
 
-The Service of the API and the Service of the frontend each name that port `admin`.
+Each workload has its own extra `Service` for that port (`templates/service-metrics.yaml`):
+the API's, the frontend's and, while `feed.enabled` is true, the feed's. It is named
+`<fullname>-metrics`, carries only the port `metrics`, and has `type: ClusterIP`, fixed and not
+configurable. It has one extra label, `ostendorf.tech/service: metrics`, which the main
+`Service` of a part never carries. The main `Service`s carry only the port `http`.
 `metrics.serviceMonitor.enabled` renders one `ServiceMonitor` for each of them
-(`templates/servicemonitor.yaml`). Each has one endpoint: the Service port `admin`, the path
-`/metrics`. It selects the Service by the selector labels of its part.
+(`templates/servicemonitor.yaml`). Each has one endpoint: the Service port `metrics`, the path
+`/metrics`. It selects the metrics `Service` by the selector labels of its part plus the extra
+label, so it never matches a main `Service`.
 
 - `metrics.serviceMonitor.enabled` defaults to `false`. The `ServiceMonitor` CRD of the
   Prometheus Operator is needed only while it is `true`.
 - `metrics.serviceMonitor.interval` is a Prometheus duration such as `30s`. Empty leaves the
   field out, so the scrape interval of the Prometheus applies.
-- `metrics.serviceMonitor.labels` is a map of extra labels on both objects, for example the
+- `metrics.serviceMonitor.labels` is a map of extra labels on every object, for example the
   label your Prometheus selects monitors by. A key that the chart also sets takes the value
   from `labels`.
-- The feed gets no `ServiceMonitor` yet: its binary serves `/metrics` on its admin port, but the
-  scrape target and the scraper rule of its `NetworkPolicy` come with #218.
+- The feed's `ServiceMonitor` renders only while `feed.enabled` is true.
 - The `NetworkPolicy` of each part must admit the scraper. See `networkPolicy.scraper.from`
   under "NetworkPolicy" below.
 
@@ -273,11 +277,12 @@ metrics:
 ```
 
 The feed service has two listeners too: `feed.service.port` (default `8080`) for the posts API
-and `feed.service.adminPort` (default `8081`, named `admin` on the container and on the
-`Service`) for `/healthz`, `/readyz` and `/metrics`. Both listeners answer the two probes, and
-`/metrics`, with the counter `ostendorf_tech_feed_syncs_total{result="ok"|"error"}` of finished
-sync cycles, is served on the admin port only. The probes use the admin port, and the feed's
-`NetworkPolicy` admits only the API on the http port. It has a different, deliberate probe
+and `feed.service.metricsPort` (default `8081`, named `metrics` on the container and on its own
+metrics `Service`) for `/healthz`, `/readyz` and `/metrics`. Both listeners answer the two
+probes, and `/metrics`, with the counter
+`ostendorf_tech_feed_syncs_total{result="ok"|"error"}` of finished sync cycles, is served on
+the metrics port only. The probes use the metrics port. The feed's `NetworkPolicy` admits only
+the API on the http port and only the scraper on the metrics port. It has a different, deliberate probe
 contract from the API: `/healthz` always passes while the process is up, and `/readyz` fails
 until the feed service has actually obtained a usable OpenBao token and completed one sync
 cycle against Meta. A cycle that reaches Meta and comes back with zero posts still counts: an
@@ -305,7 +310,7 @@ The routing is fixed and the same for every host:
 | `/api` | `Prefix` (`Ingress`), `PathPrefix` (`HTTPRoute`) | the API's `Service` | `service.port` (`http`) |
 | `/` | `Prefix` (`Ingress`), `PathPrefix` (`HTTPRoute`) | the frontend's `Service` | `frontend.service.port` (`http`) |
 
-The longest prefix wins, so `/api` reaches the API whatever the order. The admin ports are
+The longest prefix wins, so `/api` reaches the API whatever the order. The metrics ports are
 never routed, and the feed service is never reachable from outside.
 
 ### Ingress
@@ -339,7 +344,7 @@ Unlike `Ingress`, an `HTTPRoute` carries no `tls` field of its own. TLS terminat
 `httpRoute.hostnames` only has to match a hostname the listener itself already serves for
 traffic to reach this `HTTPRoute` at all.
 
-Routing itself is fixed to the two rules above, on the http ports, never an admin port: no
+Routing itself is fixed to the two rules above, on the http ports, never a metrics port: no
 values-driven way to add a backend or a per-path rule. The `HTTPRoute` has one rule per path,
 each with an explicit `PathPrefix` match.
 
@@ -483,9 +488,9 @@ Each part has its own `NetworkPolicy`, guarded by its own `enabled` value:
 
 | Part | `enabled` value | Default | Ingress from | Egress to |
 | --- | --- | --- | --- | --- |
-| frontend | `frontend.networkPolicy.enabled` | `false` | http port: the ingress controller (`frontend.networkPolicy.ingressController`); admin port: the scraper (`frontend.networkPolicy.scraper.from`) | DNS (UDP and TCP 53); Umami (`frontend.networkPolicy.umami`, `port`) only while `config.umamiUrl` is set |
-| api | `networkPolicy.enabled` | `false` | http port: the ingress controller (`networkPolicy.ingressController`); admin port: the scraper (`networkPolicy.scraper.from`) | DNS (UDP and TCP 53); SMTP (`networkPolicy.smtp.cidr`, port `config.smtpPort`) only while `config.smtpHost` is set; the feed pods on `feed.service.port` only while `feed.enabled` is set |
-| feed | `feed.networkPolicy.enabled` | `true`, takes effect once `feed.enabled` is true | the API's pods only, on `feed.service.port` | DNS; OpenBao; Meta on 443 (see below) |
+| frontend | `frontend.networkPolicy.enabled` | `false` | http port: the ingress controller (`frontend.networkPolicy.ingressController`); metrics port: the scraper (`frontend.networkPolicy.scraper.from`) | DNS (UDP and TCP 53); Umami (`frontend.networkPolicy.umami`, `port`) only while `config.umamiUrl` is set |
+| api | `networkPolicy.enabled` | `false` | http port: the ingress controller (`networkPolicy.ingressController`); metrics port: the scraper (`networkPolicy.scraper.from`) | DNS (UDP and TCP 53); SMTP (`networkPolicy.smtp.cidr`, port `config.smtpPort`) only while `config.smtpHost` is set; the feed pods on `feed.service.port` only while `feed.enabled` is set |
+| feed | `feed.networkPolicy.enabled` | `true`, takes effect once `feed.enabled` is true | http port: the API's pods only, on `feed.service.port`; metrics port: the scraper (`feed.networkPolicy.scraper.from`) | DNS; OpenBao; Meta on 443 (see below) |
 
 The frontend and the API default to `false`, the feed to `true`, for one reason: the two public
 parts need `ingressController.namespaceSelector`, the namespace of your ingress controller or
@@ -525,16 +530,17 @@ The frontend's Umami egress deviates from "the frontend needs nothing beyond DNS
 counting moved into the frontend, which reports every counted page to Umami from the server, so
 without that one rule the counts would be dropped.
 
-`networkPolicy.scraper.from` and `frontend.networkPolicy.scraper.from` name who may reach the
-admin port. Each is a raw `NetworkPolicy` peer list, turned into one ingress rule on the admin
-port by the `ostendorf-netpol.scraperRule` helper. The default is every pod of the namespace
+`networkPolicy.scraper.from`, `frontend.networkPolicy.scraper.from` and
+`feed.networkPolicy.scraper.from` name who may reach the metrics port. Each is a raw
+`NetworkPolicy` peer list, turned into one ingress rule on the metrics port, and on that port
+only, by the `ostendorf-netpol.scraperRule` helper. The default is every pod of the namespace
 `monitoring`, selected by the label `kubernetes.io/metadata.name`. That namespace is not
 verified against the collector of your cluster, so override the list where it differs. A list
 replaces the default whole. An empty list fails the render, because a rule with no peer would
-admit the admin port from every source. Both replace the former `networkPolicy.metrics` and
-`frontend.networkPolicy.metrics` selectors, which rendered no rule while empty. The schema
-rejects the old keys, so an upgrade that still sets one fails instead of falling back to the
-default scraper. The admin ports are never routed from outside.
+admit the metrics port from every source. The first two replace the former
+`networkPolicy.metrics` and `frontend.networkPolicy.metrics` selectors, which rendered no rule
+while empty. The schema rejects the old keys, so an upgrade that still sets one fails instead
+of falling back to the default scraper. The metrics ports are never routed from outside.
 
 ```yaml
 networkPolicy:
@@ -665,25 +671,25 @@ See `values.yaml` for the full, commented list. The ones most deployments touch:
 | `operator.representative`, `operator.register`, `operator.dataProtection` | Optional operator facts the frontend reads but no page shows | none |
 | `replicaCount` | The API's pod replicas: 0 (stopped) or 1, never above (see "Replicas" above) | `1` |
 | `service.port` | The API's Service and container port, routed for `/api` | `8080` |
-| `service.adminPort` | The API's admin listener: health, readiness and metrics, in-cluster only | `8081` |
+| `service.metricsPort` | The API's metrics listener: health, readiness and metrics, on its own ClusterIP Service (breaking: was `service.adminPort`) | `8081` |
 | `metrics.serviceMonitor.enabled` | Create a `ServiceMonitor` for the API and one for the frontend; needs the Prometheus Operator CRD; see "Health, readiness and metrics" above | `false` |
 | `metrics.serviceMonitor.interval` | Scrape interval of both endpoints, for example `30s`. Empty leaves it to the Prometheus | `""` |
 | `metrics.serviceMonitor.labels` | Extra labels on both `ServiceMonitor` objects | `{}` |
 | `networkPolicy.enabled` | Create the API's `NetworkPolicy`; required while `ingress.enabled` or `httpRoute.enabled` is true; see "NetworkPolicy" above | `false` |
 | `networkPolicy.ingressController.namespaceSelector` / `.podSelector` | Who may reach the API's http port. Namespace required when enabled | `{}` |
-| `networkPolicy.scraper.from` | Who may reach the API's admin port: a raw peer list, never empty | every pod of the namespace `monitoring` |
+| `networkPolicy.scraper.from` | Who may reach the API's metrics port: a raw peer list, never empty | every pod of the namespace `monitoring` |
 | `networkPolicy.dns.namespaceSelector` / `.podSelector` | Destination scope for the DNS egress rule | `kube-system` / `k8s-app: kube-dns` |
 | `networkPolicy.smtp.cidr` | CIDR of the SMTP server. Required when enabled and `config.smtpHost` is set | `""` |
 | `frontend.replicaCount` | The frontend's pod replicas, stateless, more than 1 allowed | `1` |
 | `frontend.image.repository` | The frontend's container image | `ghcr.io/ostendorf-cloud/ostendorf-tech-frontend` |
 | `frontend.image.tag` | The frontend's image tag | `.Chart.AppVersion` |
 | `frontend.service.port` | The frontend's Service and container port, routed for `/` | `8080` |
-| `frontend.service.adminPort` | The frontend's admin listener, in-cluster only | `8081` |
+| `frontend.service.metricsPort` | The frontend's metrics listener, on its own ClusterIP Service (breaking: was `frontend.service.adminPort`) | `8081` |
 | `frontend.resources` | The frontend's resource requests and limits | see `values.yaml` |
 | `frontend.goMemLimit` | `GOMEMLIMIT` of the frontend, below `frontend.resources.limits.memory`; empty renders none | `86MiB` |
 | `frontend.networkPolicy.enabled` | Create the frontend's `NetworkPolicy`; required while `ingress.enabled` or `httpRoute.enabled` is true; see "NetworkPolicy" above | `false` |
 | `frontend.networkPolicy.ingressController.namespaceSelector` / `.podSelector` | Who may reach the frontend's http port. Namespace required when enabled | `{}` |
-| `frontend.networkPolicy.scraper.from` | Who may reach the frontend's admin port: a raw peer list, never empty | every pod of the namespace `monitoring` |
+| `frontend.networkPolicy.scraper.from` | Who may reach the frontend's metrics port: a raw peer list, never empty | every pod of the namespace `monitoring` |
 | `frontend.networkPolicy.dns.namespaceSelector` / `.podSelector` | Destination scope for the DNS egress rule | `kube-system` / `k8s-app: kube-dns` |
 | `frontend.networkPolicy.umami.cidr` / `.namespaceSelector` / `.podSelector` | Egress to Umami. One is required when enabled and `config.umamiUrl` is set | `""` / `{}` / `{}` |
 | `frontend.networkPolicy.umami.port` | Port of Umami egress | `443` |
@@ -711,7 +717,7 @@ See `values.yaml` for the full, commented list. The ones most deployments touch:
 | `config.contactFrom` | Envelope sender address of every contact mail | `ostendorf.tech <no-reply@ostendorf.cloud>` |
 | `config.smtpHost` | SMTP submission server, a bare host name (`SMTP_HOST`). Empty leaves the contact form unconfigured (503) | `""` |
 | `config.smtpPort` | Its port (`SMTP_PORT`): 587 requires STARTTLS, 465 means TLS from the first byte | `587` |
-| `config.adminListenAddr` | govue's admin listener address (`ADMIN_ADDR`); must match `service.adminPort` | `:8081` |
+| `config.metricsListenAddr` | The metrics listener address, rendered into govue's `ADMIN_ADDR`; must match `service.metricsPort` (breaking: was `config.adminListenAddr`) | `:8081` |
 | `config.trustedProxies` | Addresses or CIDRs of the ingress controller or Gateway pods, not the whole pod range, for client IP resolution. Required when `ingress.enabled` or `httpRoute.enabled` is true. A range with the prefix length 0 is refused (see the note under "Installing" above) | `""` |
 | `config.feedRefreshInterval` | How often the website asks the feed service for the current post list | `5m` |
 | `config.umamiUrl` | `UMAMI_URL` of the frontend: base URL of the Umami that page views are reported to, empty counts nothing. Not a secret. Plain `http` only for localhost or a name inside the cluster. Needs `config.trustedProxies` behind an Ingress or Gateway, or nothing is counted | `""` |
@@ -721,14 +727,15 @@ See `values.yaml` for the full, commented list. The ones most deployments touch:
 | `feed.enabled` | Create the feed service's `Deployment`, `Service`, `ServiceAccount` and `NetworkPolicy`; see "Feed service" above | `false` |
 | `feed.image.repository` | Feed service container image, published by the `image-build` matrix; see "Feed service" above | `ghcr.io/ostendorf-cloud/ostendorf-tech-feed` |
 | `feed.service.port` | Feed service's public container and Service port, the posts API | `8080` |
-| `feed.service.adminPort` | Feed service's admin listener: health, readiness and metrics, in-cluster only | `8081` |
+| `feed.service.metricsPort` | Feed service's metrics listener: health, readiness and metrics, on its own ClusterIP Service (breaking: was `feed.service.adminPort`) | `8081` |
+| `feed.networkPolicy.scraper.from` | Who may reach the feed's metrics port: a raw peer list, never empty | every pod of the namespace `monitoring` |
 | `feed.config.openBaoAddr` | OpenBao address the feed service authenticates against. Required when `feed.enabled` is true; see "Feed service" above | `""` (required) |
 | `feed.config.openBaoAuthMethod` | How the feed service logs in to OpenBao: `kubernetes` for a cluster, `token` for tests; see "Feed service" above | `kubernetes` |
 | `feed.config.openBaoRole` | OpenBao Kubernetes auth role the feed service logs in as. Required with the `kubernetes` method, refused with `token`; see "Feed service" above | `""` (required) |
 | `feed.openBaoToken.existingSecret` | Name of an existing Secret holding the OpenBao token. Required with the `token` method, refused with `kubernetes`. There is no value for the token itself | `""` |
 | `feed.openBaoToken.existingSecretKey` | Key of the OpenBao token inside that Secret | `token` |
 | `feed.config.listenAddr` | Address the feed service binds (`LISTEN_ADDR`); must match `feed.service.port` | `:8080` |
-| `feed.config.adminListenAddr` | Address of the feed service's admin listener (`ADMIN_ADDR`); must match `feed.service.adminPort` and differ from `feed.config.listenAddr` | `:8081` |
+| `feed.config.metricsListenAddr` | Address of the feed service's metrics listener, rendered into `ADMIN_ADDR` (breaking: was `feed.config.adminListenAddr`); must match `feed.service.metricsPort` and differ from `feed.config.listenAddr` | `:8081` |
 | `feed.config.logLevel` | `debug`, `info`, `warn` or `error` | `info` |
 | `feed.config.openBaoAuthPath` | Mount path of OpenBao's Kubernetes auth method | `kubernetes` |
 | `feed.config.openBaoJwtFile` | Path the projected service account token is mounted at | `/var/run/secrets/openbao/token` |

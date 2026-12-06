@@ -86,7 +86,7 @@ tests:
           path: spec.ingress[0].ports[0].port
           value: 9100
 
-  - it: admits the admin port from the monitoring namespace by default
+  - it: admits the metrics port from the monitoring namespace by default, and never the http port to it
     asserts:
       - lengthEqual:
           path: spec.ingress
@@ -131,11 +131,11 @@ tests:
               matchLabels:
                 kubernetes.io/metadata.name: monitoring
 
-  - it: follows a non-default frontend.service.adminPort for the scraper rule
+  - it: follows a non-default frontend.service.metricsPort for the scraper rule
     set:
       frontend:
         service:
-          adminPort: 9000
+          metricsPort: 9000
     asserts:
       - equal:
           path: spec.ingress[1].ports
