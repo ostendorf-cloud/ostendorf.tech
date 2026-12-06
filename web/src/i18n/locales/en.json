@@ -19,7 +19,8 @@
     "contact": "Contact"
   },
   "footer": {
-    "copyright": "Copyright © {year} Simon Ostendorf",
+    "copyright": "Copyright © {year}",
+    "copyrightNamed": "Copyright © {year} {name}",
     "social": {
       "eyebrow": "Follow me",
       "email": "Email {value}",
@@ -102,7 +103,8 @@
         "contact": { "label": "point of contact from the idea to teardown" }
       },
       "cta": "Request a project",
-      "portraitAlt": "Simon Ostendorf"
+      "portraitAlt": "Portrait of the operator",
+      "portraitAltNamed": "Portrait of {name}"
     },
     "contact": {
       "eyebrow": "Get in touch",

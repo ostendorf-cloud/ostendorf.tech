@@ -4,6 +4,17 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { GovueLegalPage } from '@ostendorf-cloud/govue'
 
+import { useOperator } from '../lib/operator'
+
+const operator = useOperator()
+// The party and the seat of jurisdiction name the operator once it is loaded.
+// Until then, and in the prerender, they read neutrally.
+const partyDe = computed(() => operator.value?.name ?? 'dem Betreiber dieser Website')
+const partyEn = computed(() => operator.value?.name ?? 'the operator of this website')
+const seatDe = computed(() => operator.value?.city ?? 'der Sitz des Auftragnehmers')
+const seatEn = computed(
+  () => operator.value?.city ?? "the Contractor's registered place of business",
+)
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
@@ -24,7 +35,8 @@ const germanHref = computed(() => router.resolve({ name: 'terms', params: { loca
 
       <h2 class="text-xl font-semibold">§ 1 Geltungsbereich</h2>
       <p>
-        Diese Allgemeinen Geschäftsbedingungen gelten für alle Verträge zwischen Simon Ostendorf
+        Diese Allgemeinen Geschäftsbedingungen gelten für alle Verträge zwischen
+        {{ partyDe }}
         (nachfolgend „Auftragnehmer“) und dem jeweiligen Auftraggeber (nachfolgend „Veranstalter“)
         über die Erbringung von tontechnischen Dienstleistungen sowie die Bereitstellung von
         Equipment. Abweichende Bedingungen des Veranstalters werden nur anerkannt, wenn der
@@ -172,8 +184,8 @@ const germanHref = computed(() => router.resolve({ name: 'terms', params: { loca
       <h2 class="text-xl font-semibold">§ 12 Schlussbestimmungen</h2>
       <p>
         Es gilt das Recht der Bundesrepublik Deutschland. Gerichtsstand für alle Streitigkeiten ist
-        Aachen, soweit gesetzlich zulässig. Sollten einzelne Bestimmungen dieser AGB unwirksam sein
-        oder werden, bleibt die Wirksamkeit der übrigen Bestimmungen unberührt. An Stelle der
+        {{ seatDe }}, soweit gesetzlich zulässig. Sollten einzelne Bestimmungen dieser AGB unwirksam
+        sein oder werden, bleibt die Wirksamkeit der übrigen Bestimmungen unberührt. An Stelle der
         unwirksamen Bestimmung gilt die gesetzlich zulässige Regelung, die dem ursprünglichen Zweck
         am nächsten kommt.
       </p>
@@ -192,11 +204,11 @@ const germanHref = computed(() => router.resolve({ name: 'terms', params: { loca
 
       <h2 class="text-xl font-semibold">Section 1 Scope of application</h2>
       <p>
-        These General Terms and Conditions apply to all contracts between Simon Ostendorf
-        (hereinafter the "Contractor") and the respective client (hereinafter the "Organiser") for
-        the provision of audio engineering services and the provision of equipment. Deviating terms
-        proposed by the Organiser are only recognised where the Contractor has expressly agreed to
-        them in writing.
+        These General Terms and Conditions apply to all contracts between
+        {{ partyEn }} (hereinafter the "Contractor") and the respective client (hereinafter the
+        "Organiser") for the provision of audio engineering services and the provision of equipment.
+        Deviating terms proposed by the Organiser are only recognised where the Contractor has
+        expressly agreed to them in writing.
       </p>
 
       <h2 class="text-xl font-semibold">Section 2 Scope of services</h2>
@@ -346,10 +358,10 @@ const germanHref = computed(() => router.resolve({ name: 'terms', params: { loca
       <h2 class="text-xl font-semibold">Section 12 Final provisions</h2>
       <p>
         The law of the Federal Republic of Germany applies. The place of jurisdiction for all
-        disputes is Aachen, to the extent legally permissible. Should individual provisions of these
-        General Terms and Conditions be or become invalid, the validity of the remaining provisions
-        remains unaffected. The invalid provision is replaced by the legally permissible provision
-        that comes closest to its original purpose.
+        disputes is {{ seatEn }}, to the extent legally permissible. Should individual provisions of
+        these General Terms and Conditions be or become invalid, the validity of the remaining
+        provisions remains unaffected. The invalid provision is replaced by the legally permissible
+        provision that comes closest to its original purpose.
       </p>
       <p>There are no oral side agreements. Amendments and additions require written form.</p>
     </div>

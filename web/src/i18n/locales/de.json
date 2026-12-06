@@ -19,7 +19,8 @@
     "contact": "Kontakt"
   },
   "footer": {
-    "copyright": "Copyright © {year} Simon Ostendorf",
+    "copyright": "Copyright © {year}",
+    "copyrightNamed": "Copyright © {year} {name}",
     "social": {
       "eyebrow": "Folgen Sie mir",
       "email": "E-Mail an {value}",
@@ -111,7 +112,8 @@
         "contact": { "label": "Ansprechpartner von der Idee bis zum Abbau" }
       },
       "cta": "Projekt anfragen",
-      "portraitAlt": "Simon Ostendorf"
+      "portraitAlt": "Porträt des Betreibers",
+      "portraitAltNamed": "Porträt von {name}"
     },
     "contact": {
       "eyebrow": "Anfrage",
