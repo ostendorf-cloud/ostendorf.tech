@@ -60,10 +60,12 @@ chart="charts/ostendorf.tech"
 # default values combination included.
 baseline="existingSecret.name=ostendorf-tech-secrets"
 
-# The chart refuses to render without the operator (templates/deployment-frontend.yaml), and
-# there is no default that is a real address. Every helm call below therefore also reads the
-# made up operator the chart's unit tests share. It is a values file, not --set, because
-# --set turns the numeric looking postalCode into a number and the schema requires a string.
+# The chart refuses to render without the operator (templates/deployment-frontend.yaml) or
+# without config.contactTo (templates/deployment.yaml), and there is no default that is a real
+# address. Every helm call below therefore also reads the made up operator and the made up
+# recipient on example.test that the chart's unit tests share. It is a values file, not --set,
+# because --set turns the numeric looking postalCode into a number and the schema requires a
+# string.
 operator_values="${chart}/tests/fixtures/operator.yaml"
 
 # Behind a route, the API's and the frontend's NetworkPolicy are mandatory, each with the
@@ -251,6 +253,8 @@ if [ "$mode" = "lint" ]; then
     "removed frontend.networkPolicy.metrics value"
     "operator.name and operator.email left empty"
     "every required operator value left empty"
+    "config.contactTo left empty"
+    "config.contactTo removed"
   )
 
   fail_sets=(
@@ -305,6 +309,8 @@ if [ "$mode" = "lint" ]; then
     "${baseline},frontend.networkPolicy.metrics.podSelector.app\.kubernetes\.io/name=prometheus"
     "${baseline},operator.name=,operator.email="
     "${baseline},operator.name=,operator.street=,operator.postalCode=,operator.city=,operator.email="
+    "${baseline},config.contactTo="
+    "${baseline},config.contactTo=null"
   )
 
   fail_messages=(
@@ -359,6 +365,8 @@ if [ "$mode" = "lint" ]; then
     "at '/frontend/networkPolicy/metrics': false schema"
     "operator.name, operator.email must be set:"
     "operator.name, operator.street, operator.postalCode, operator.city, operator.email must be set:"
+    "config.contactTo must be set: it is the recipient of every contact mail"
+    "at '/config': missing property 'contactTo'"
   )
 
   for i in "${!fail_names[@]}"; do

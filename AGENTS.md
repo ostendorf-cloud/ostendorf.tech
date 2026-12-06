@@ -21,6 +21,9 @@ nested `AGENTS.md` files that load when a file below their directory is read.
   five required ones. The chart's `operator` values feed them and fail the render when one
   is empty. Tests use made up facts from `web/src/lib/operatorFixture.ts` and
   `charts/ostendorf.tech/tests/fixtures/operator.yaml`. See the root `README.md`.
+- `CONTACT_TO`, the recipient of every contact mail, has no default either. The API refuses
+  to start without it and the chart fails the render on an empty `config.contactTo`. Tests
+  use an address on the reserved domain `example.test`.
 - `cmd/frontend/embed.go` embeds `dist/`, the built SPA with the prerender written into
   it (`task web:build`, then `task prerender`).
 

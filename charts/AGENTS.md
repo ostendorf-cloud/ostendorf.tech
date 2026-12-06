@@ -27,6 +27,9 @@
   each empty one. Every test suite reads `tests/fixtures/operator.yaml`, and
   `scripts/validate-chart.sh` passes it to every helm call. Set `postalCode` with
   `--set-string`, because `--set` turns digits into a number.
+- `config.contactTo` is required too and has no default. `templates/deployment.yaml` fails
+  the render naming it when empty, and the schema marks it required. The same fixture
+  carries an `example.test` value for it.
 - The chart enforces a single API replica at render time and runs the API with
   `strategy.type: Recreate`. See `cmd/api/AGENTS.md`.
 - Image and compose details are in `docs/images-and-compose.md`.

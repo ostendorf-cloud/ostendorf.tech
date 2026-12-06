@@ -295,7 +295,10 @@ config:
   # alone, which would send without SMTP AUTH.
   smtpHost: ""
   smtpPort: 587
-  contactTo: "simon@ostendorf.tech"
+  # Required. The recipient of every contact mail, fed into CONTACT_TO. The
+  # operator's own address, so the chart ships no default: an empty value fails
+  # the render, and the API refuses to start without it.
+  contactTo: ""
   contactFrom: "ostendorf.tech <no-reply@ostendorf.cloud>"
   # How often the website asks the feed service for the current post list;
   # see internal/config.DefaultFeedRefreshInterval and FEED_REFRESH_INTERVAL.

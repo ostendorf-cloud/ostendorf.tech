@@ -1,10 +1,13 @@
 # The fixture operator every suite renders with. The values are made up and name nobody. The five
-# required ones are set, because the chart fails the render without them, and the optional ones
-# stay empty so a suite sees only the required variables unless it sets more. The same values
-# serve scripts/validate-chart.sh.
+# required operator ones are set, because the chart fails the render without them, and the optional
+# ones stay empty so a suite sees only the required variables unless it sets more. The same goes for
+# config.contactTo, the API's required recipient, on the reserved domain example.test. The same
+# values serve scripts/validate-chart.sh.
 operator:
   name: Fixture Operator GmbH
   street: Fixture Street 1
   postalCode: "12345"
   city: Fixtureville
   email: operator@fixture.test
+config:
+  contactTo: inbox@example.test

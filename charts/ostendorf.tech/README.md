@@ -66,10 +66,13 @@ helm install ostendorf-tech charts/ostendorf.tech \
   --set operator.street="Example Street 1" \
   --set-string operator.postalCode=12345 \
   --set operator.city=Exampletown \
-  --set operator.email=operator@example.test
+  --set operator.email=operator@example.test \
+  --set config.contactTo=inbox@example.test
 ```
 
-The five `operator` values are required, see "Operator" below. The values above are made up.
+The five `operator` values and `config.contactTo`, the recipient of every contact mail, are
+required: the chart has no default for either, and an empty one fails the render naming it.
+See "Operator" below. The values above are made up.
 
 The chart has no usable default for `existingSecret.name`: no name could ever point at a
 `Secret` that actually exists on your cluster. Leaving it empty fails `helm install`,
@@ -698,7 +701,7 @@ See `values.yaml` for the full, commented list. The ones most deployments touch:
 | `config.challengeRateLimitBurst` / `config.challengeRateLimitPer` | Same, for `GET /api/v1/contact/challenge` | `10` / `20s` |
 | `config.contactRateLimitBurst` / `config.contactRateLimitPer` | Same, for `POST /api/v1/contact` | `5` / `10m` |
 | `config.mailRateLimitBurst` / `config.mailRateLimitPer` | Contact mails sent in total, across every client address, and the refill period | `50` / `1h` |
-| `config.contactTo` | Recipient address of every contact mail | `simon@ostendorf.tech` |
+| `config.contactTo` | Required. Recipient address of every contact mail. An empty value fails the render | none |
 | `config.contactFrom` | Envelope sender address of every contact mail | `ostendorf.tech <no-reply@ostendorf.cloud>` |
 | `config.smtpHost` | SMTP submission server, a bare host name (`SMTP_HOST`). Empty leaves the contact form unconfigured (503) | `""` |
 | `config.smtpPort` | Its port (`SMTP_PORT`): 587 requires STARTTLS, 465 means TLS from the first byte | `587` |

@@ -85,7 +85,7 @@ the one that reads a variable alone. The feed service's variables are in `.env.e
 | `SMTP_PORT` | api | Its port: `587` requires STARTTLS, `465` means TLS from the first byte | `587` | no |
 | `SMTP_USERNAME` (+ `_FILE`) | api | SMTP username, set together with `SMTP_PASSWORD` | none | no |
 | `SMTP_PASSWORD` (+ `_FILE`) | api | SMTP password | none | no |
-| `CONTACT_TO` | api | Recipient address of every contact mail | `simon@ostendorf.tech` | no |
+| `CONTACT_TO` | api | Recipient address of every contact mail. The API refuses to start without it | none | yes |
 | `CONTACT_FROM` | api | Envelope sender address of every contact mail | `ostendorf.tech <no-reply@ostendorf.cloud>` | no |
 | `CHALLENGE_RATE_LIMIT_BURST` | api | Challenge requests one client address may make before waiting | `10` | no |
 | `CHALLENGE_RATE_LIMIT_PER` | api | That burst's refill period | `20s` | no |
@@ -178,11 +178,13 @@ controller's own address range.
 ## Container
 
 ```sh
-cp .env.example .env   # see .env.example; no variable is required
+cp .env.example .env   # see .env.example; the operator values and CONTACT_TO are required
 docker compose up --build
 ```
 
-An empty `.env` starts the site. The contact form needs `CHALLENGE_KEY` and `SMTP_HOST`, and
+The copied `.env` carries made up placeholders for the five `OPERATOR_*` values and for
+`CONTACT_TO`, which the frontend and the API refuse to start without. Replace them for a
+real run. The contact form needs `CHALLENGE_KEY` and `SMTP_HOST`, and
 `SMTP_USERNAME` and `SMTP_PASSWORD` for a server with SMTP AUTH, and answers 503 without the
 first two. A plain `docker compose up` runs the frontend and the API, no feed service, so
 the Impressionen section stays off unless `FEED_SERVICE_URL` points at a feed service
@@ -223,7 +225,8 @@ cut a port out of an address, so `LISTEN_ADDR` itself is not read from `.env` he
 published.
 
 `scripts/smoke-test-image.sh <image-ref> frontend|api` starts an already built image the
-same way, with no secret and, for the frontend, an invented operator, and asserts its admin
+same way, with no secret and an invented operator for the frontend or an invented
+`CONTACT_TO` on `example.test` for the API, and asserts its admin
 listener (`ADMIN_ADDR`, `:8081`) answers `/healthz`, `/readyz` and `/metrics` and the public listener does not. For the frontend
 it asserts the home page in each locale with its prerendered content intact,
 `/robots.txt`, `/sitemap.xml` and no API; for the API the feed route and no page. The

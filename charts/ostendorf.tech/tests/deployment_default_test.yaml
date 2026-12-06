@@ -105,7 +105,7 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: CONTACT_TO
-            value: "simon@ostendorf.tech"
+            value: "inbox@example.test"
       - contains:
           path: spec.template.spec.containers[0].env
           content:

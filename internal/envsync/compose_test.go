@@ -179,8 +179,11 @@ func TestComposeOneOriginThroughTheDevProxy(t *testing.T) {
 			t.Errorf("SITE_URL frontend %q, api %q, port %q: the API must trust the one origin", frontSite, apiSite, port)
 		}
 	}
+	// The shell supplies CONTACT_TO, the way .env does for a real run: compose's
+	// own default for it is empty and the API refuses to start without it.
+	apiEnv := map[string]string{"CONTACT_TO": "inbox@example.test"}
 	cfg, err := config.Load(func(key string) string {
-		v, _ := expand(api.Environment[key], map[string]string{})
+		v, _ := expand(api.Environment[key], apiEnv)
 		return v
 	})
 	if err != nil {
