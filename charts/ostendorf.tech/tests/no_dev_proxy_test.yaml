@@ -1,4 +1,6 @@
 suite: the chart never sets FRONTEND_DEV_API_PROXY
+values:
+  - fixtures/operator.yaml
 # FRONTEND_DEV_API_PROXY points the frontend at a development API. It is for a
 # developer's machine only and must never reach a cluster, whatever the values.
 # Every combination below renders all three Deployments and asserts it is absent

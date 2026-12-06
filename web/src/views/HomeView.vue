@@ -22,6 +22,7 @@ import ServiceIcon from '../components/ServiceIcon.vue'
 import { bands } from '../data/bands'
 import { serviceIcons } from '../data/services'
 import { isLocale } from '../i18n'
+import { useOperator } from '../lib/operator'
 import { trackSectionBackground } from '../lib/sectionBackground'
 import { experienceYearsFloor } from '../lib/experienceYears'
 import type { Fact } from '../lib/facts'
@@ -38,6 +39,7 @@ import {
 // warning about it does not apply, tm never reads `this`.
 // eslint-disable-next-line @typescript-eslint/unbound-method
 const { t, tm, rt, locale } = useI18n()
+const operator = useOperator()
 
 // govue's contact form is stateless: the client sends no cookie
 // (credentials omit) and no CSRF token, as govue's GovueContactForm asks of
@@ -172,7 +174,10 @@ const aboutFacts = computed<Fact[]>(() => [
           </li>
         </ul>
         <p class="areas-more text-base">
-          <a href="mailto:simon@ostendorf.tech" class="areas-link text-accent-text">
+          <a
+            :href="operator ? `mailto:${operator.email}` : undefined"
+            class="areas-link text-accent-text"
+          >
             {{ t('home.services.more') }}
           </a>
         </p>

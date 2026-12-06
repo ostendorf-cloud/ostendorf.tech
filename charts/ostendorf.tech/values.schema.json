@@ -4,6 +4,12 @@
   "type": "object",
   "required": ["image", "service", "existingSecret", "feed", "frontend"],
   "definitions": {
+    "operatorValue": {
+      "type": "string",
+      "description": "One fact of the operator. Empty is unset. A value has at most 300 characters and no control character, the same rules the frontend applies.",
+      "maxLength": 300,
+      "pattern": "^[^\\p{Cc}]*$"
+    },
     "labelMap": {
       "type": "object",
       "description": "A map of labels, rendered as a matchLabels block.",
@@ -247,6 +253,7 @@
     },
     "config": {
       "type": "object",
+      "required": ["contactTo"],
       "properties": {
         "listenAddr": { "type": "string", "minLength": 1 },
         "adminListenAddr": { "type": "string", "minLength": 1 },
@@ -272,7 +279,10 @@
           "description": "Bare host name of the SMTP submission server (SMTP_HOST), no port. Empty leaves the contact form unconfigured."
         },
         "smtpPort": { "type": "integer", "minimum": 1, "maximum": 65535 },
-        "contactTo": { "type": "string", "minLength": 1 },
+        "contactTo": {
+          "type": "string",
+          "description": "Required. Recipient address of every contact mail (CONTACT_TO). The chart ships no default: a template fail guard rejects an empty value, not minLength, so a values file that only overrides parts stays valid."
+        },
         "contactFrom": { "type": "string", "minLength": 1 },
         "feedRefreshInterval": { "type": "string", "minLength": 1 },
         "umamiUrl": {
@@ -295,6 +305,25 @@
           "description": "Optional UMAMI_QUEUE_SIZE of the frontend. 0 leaves govue's default."
         }
       }
+    },
+    "operator": {
+      "type": "object",
+      "description": "The operator the imprint, the privacy page and the contact channels name. name, street, postalCode, city and email are required: a template fail guard rejects an empty one, not minLength, so a values file that only overrides parts stays valid. The frontend validates every value again and refuses a placeholder.",
+      "properties": {
+        "name": { "$ref": "#/definitions/operatorValue" },
+        "street": { "$ref": "#/definitions/operatorValue" },
+        "postalCode": { "$ref": "#/definitions/operatorValue" },
+        "city": { "$ref": "#/definitions/operatorValue" },
+        "email": { "$ref": "#/definitions/operatorValue" },
+        "country": { "$ref": "#/definitions/operatorValue" },
+        "phone": { "$ref": "#/definitions/operatorValue" },
+        "representative": { "$ref": "#/definitions/operatorValue" },
+        "register": { "$ref": "#/definitions/operatorValue" },
+        "vatId": { "$ref": "#/definitions/operatorValue" },
+        "contentResponsible": { "$ref": "#/definitions/operatorValue" },
+        "dataProtection": { "$ref": "#/definitions/operatorValue" }
+      },
+      "additionalProperties": false
     },
     "existingSecret": {
       "type": "object",

@@ -7,7 +7,8 @@ Vue form (`GovueContactForm` with its proof of work worker). The site has no con
 proof of work or SMTP code of its own.
 
 - `contact.go` only builds govue's `contact.Handler` with the site's own envelope
-  (`CONTACT_FROM`, `CONTACT_TO`), subject and body.
+  (`CONTACT_FROM`, `CONTACT_TO`), subject and body. `CONTACT_TO` has no default: the API
+  refuses to start without it, and tests use `inbox@example.test`.
 - It sets the challenge keys (`CHALLENGE_KEY` first, `CHALLENGE_KEY_PREVIOUS` for a
   rotation), the audience (the host of `SITE_URL`) and the trusted origin of `SITE_URL`.
 - It sets the site's limiters (`CHALLENGE_RATE_LIMIT_*`, `CONTACT_RATE_LIMIT_*`,

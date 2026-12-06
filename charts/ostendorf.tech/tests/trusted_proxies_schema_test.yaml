@@ -1,4 +1,6 @@
 suite: config.trustedProxies refuses a range with the prefix length 0
+values:
+  - fixtures/operator.yaml
 templates:
   - templates/deployment.yaml
 set:

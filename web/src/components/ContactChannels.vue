@@ -14,12 +14,16 @@
  * what the trade is, and it moves only when the visitor is already on the
  * row.
  */
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import ChannelIcon from './ChannelIcon.vue'
-import { channels } from '../data/channels'
+import { channelsFor } from '../data/channels'
+import { useOperator } from '../lib/operator'
 
 const { t } = useI18n()
+const operator = useOperator()
+const channels = computed(() => channelsFor(operator.value))
 </script>
 
 <template>
@@ -37,7 +41,7 @@ const { t } = useI18n()
             {{ t(`home.contact.channels.${channel.key}.label`) }}
           </span>
           <span class="truncate text-base text-text">
-            {{ t(`home.contact.channels.${channel.key}.value`) }}
+            {{ channel.value || t(`home.contact.channels.${channel.key}.value`) }}
           </span>
         </span>
         <span class="meter" aria-hidden="true">

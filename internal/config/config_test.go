@@ -12,11 +12,25 @@ import (
 	govuemail "github.com/ostendorf-cloud/govue/mail"
 )
 
+// testContactTo is the invented recipient every test loads with, on the
+// reserved domain example.test. CONTACT_TO has no default, so a test that
+// expects Load to succeed needs one.
+const testContactTo = "inbox@example.test"
+
 // env builds a getenv function from a map, so a test can set exactly the
-// variables it cares about and leave everything else unset.
+// variables it cares about and leave everything else unset. The one exception
+// is CONTACT_TO, which Load requires: it reads testContactTo unless the map
+// names it, an empty value included. A test of the unset case builds its
+// getenv by hand.
 func env(values map[string]string) func(string) string {
 	return func(key string) string {
-		return values[key]
+		if value, ok := values[key]; ok {
+			return value
+		}
+		if key == "CONTACT_TO" {
+			return testContactTo
+		}
+		return ""
 	}
 }
 
@@ -24,8 +38,9 @@ func env(values map[string]string) func(string) string {
 // for CHALLENGE_KEY.
 var validHexKey = strings.Repeat("ab", minKeyBytes)
 
-// TestLoadDefaults proves the website starts with no variable set at all:
-// no key and no SMTP server is required, the contact form then answers 503.
+// TestLoadDefaults proves the API starts with CONTACT_TO as the one variable
+// set: no key and no SMTP server is required, the contact form then answers
+// 503.
 func TestLoadDefaults(t *testing.T) {
 	cfg, err := Load(env(nil))
 	if err != nil {
@@ -58,8 +73,8 @@ func TestLoadDefaults(t *testing.T) {
 	if cfg.SMTP != nil {
 		t.Errorf("SMTP = %+v, want nil without SMTP_HOST", cfg.SMTP)
 	}
-	if cfg.ContactTo == nil || cfg.ContactTo.Address != "simon@ostendorf.tech" {
-		t.Errorf("ContactTo = %v, want simon@ostendorf.tech", cfg.ContactTo)
+	if cfg.ContactTo == nil || cfg.ContactTo.Address != testContactTo {
+		t.Errorf("ContactTo = %v, want %s", cfg.ContactTo, testContactTo)
 	}
 	if cfg.ContactFrom == nil || cfg.ContactFrom.Address != "no-reply@ostendorf.cloud" {
 		t.Errorf("ContactFrom = %v, want no-reply@ostendorf.cloud", cfg.ContactFrom)
@@ -96,6 +111,32 @@ func TestLoadKeepsTheProtectionOfTheFormerSiteDefaults(t *testing.T) {
 	}
 	if DefaultMailRateLimitBurst != 50 || DefaultMailRateLimitPer != time.Hour {
 		t.Errorf("mail default = %d/%v, want 50/1h", DefaultMailRateLimitBurst, DefaultMailRateLimitPer)
+	}
+}
+
+// TestLoadRequiresContactTo proves CONTACT_TO has no default: unset, empty
+// and blank all stop the start with a problem naming it, so no recipient
+// address ever lives in the repository. A value that is no mail address is
+// refused too.
+func TestLoadRequiresContactTo(t *testing.T) {
+	tests := map[string]struct {
+		getenv func(string) string
+	}{
+		"unset":              {getenv: func(string) string { return "" }},
+		"empty":              {getenv: env(map[string]string{"CONTACT_TO": ""})},
+		"blank":              {getenv: env(map[string]string{"CONTACT_TO": "  "})},
+		"not a mail address": {getenv: env(map[string]string{"CONTACT_TO": "not an address"})},
+	}
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			cfg, err := Load(tc.getenv)
+			if err == nil || !strings.Contains(err.Error(), "CONTACT_TO") {
+				t.Fatalf("Load() error = %v, want a problem naming CONTACT_TO", err)
+			}
+			if cfg.ContactTo != nil {
+				t.Errorf("Load() returned ContactTo %v with an error, want the zero Config", cfg.ContactTo)
+			}
+		})
 	}
 }
 

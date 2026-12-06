@@ -4,6 +4,9 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { GovueLegalPage } from '@ostendorf-cloud/govue'
 
+import OperatorAddress from '../components/OperatorAddress.vue'
+import OperatorContact from '../components/OperatorContact.vue'
+
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
@@ -136,20 +139,8 @@ const germanHref = computed(
 
       <h3 id="responsible" class="text-lg font-semibold">Hinweis zur verantwortlichen Stelle</h3>
       <p>Die verantwortliche Stelle für die Datenverarbeitung auf dieser Website ist:</p>
-      <p>
-        Simon Ostendorf<br />
-        Frankenstr. 8<br />
-        52070 Aachen
-      </p>
-      <p>
-        Telefon:
-        <a class="text-accent-text hover:underline" href="tel:+4915730971784">+49 1573 0971784</a
-        ><br />
-        E-Mail:
-        <a class="text-accent-text hover:underline" href="mailto:simon@ostendorf.tech"
-          >simon@ostendorf.tech</a
-        >
-      </p>
+      <OperatorAddress />
+      <OperatorContact phone-label="Telefon:" email-label="E-Mail:" />
       <p>
         Verantwortliche Stelle ist die natürliche oder juristische Person, die allein oder gemeinsam
         mit anderen über die Zwecke und Mittel der Verarbeitung von personenbezogenen Daten (z. B.
@@ -749,20 +740,8 @@ const germanHref = computed(
 
       <h3 id="responsible" class="text-lg font-semibold">Information about the controller</h3>
       <p>The controller responsible for data processing on this website is:</p>
-      <p>
-        Simon Ostendorf<br />
-        Frankenstr. 8<br />
-        52070 Aachen, Germany
-      </p>
-      <p>
-        Phone:
-        <a class="text-accent-text hover:underline" href="tel:+4915730971784">+49 1573 0971784</a
-        ><br />
-        Email:
-        <a class="text-accent-text hover:underline" href="mailto:simon@ostendorf.tech"
-          >simon@ostendorf.tech</a
-        >
-      </p>
+      <OperatorAddress />
+      <OperatorContact phone-label="Phone:" email-label="Email:" />
       <p>
         The controller is the natural or legal person who alone, or jointly with others, determines
         the purposes and means of the processing of personal data (such as names, email addresses,

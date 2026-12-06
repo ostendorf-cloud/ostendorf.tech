@@ -8,7 +8,8 @@
 # by the docker-build job in .github/workflows/checks.yaml right after it
 # builds and loads the image, so this never needs a registry.
 #
-# The container starts with no secret at all: without CHALLENGE_KEY and
+# The container starts with no secret at all, and with the invented values below
+# where the service requires one: without CHALLENGE_KEY and
 # SMTP_HOST the contact form answers 503 and everything else still serves.
 set -euo pipefail
 
@@ -40,12 +41,33 @@ trap cleanup EXIT
 # ALLOW_PLAIN_HTTP matches docker-compose.yaml's own local run: this
 # script talks to the container directly over plain HTTP, with nothing
 # terminating TLS in front of it, unlike the chart's own default.
+#
+# The frontend refuses to start without an operator, so it gets an invented one: the five
+# required OPERATOR_* values, none of them a real person or address. The API refuses to start
+# without CONTACT_TO, so it gets an invented recipient on the reserved domain example.test.
+operator_env=()
+case "$kind" in
+  frontend)
+    operator_env=(
+      --env "OPERATOR_NAME=Smoke Test Operator"
+      --env "OPERATOR_STREET=Example Street 1"
+      --env "OPERATOR_POSTAL_CODE=12345"
+      --env "OPERATOR_CITY=Exampletown"
+      --env "OPERATOR_EMAIL=operator@example.test"
+    )
+    ;;
+  api)
+    operator_env=(--env "CONTACT_TO=inbox@example.test")
+    ;;
+esac
+
 docker run \
   --detach \
   --name "$container" \
   --publish "127.0.0.1:8080:8080" \
   --publish "127.0.0.1:8081:8081" \
   --env "ALLOW_PLAIN_HTTP=true" \
+  ${operator_env[@]+"${operator_env[@]}"} \
   "$image" >/dev/null
 
 # wait_for_health polls /healthz on the admin listener for up to

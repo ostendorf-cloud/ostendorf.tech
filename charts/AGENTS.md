@@ -22,6 +22,14 @@
   The value lists the controller or Gateway pods, not the whole pod range, and
   `values.schema.json` refuses a prefix length 0. Chart tests use `10.42.1.10/32` as the
   example, never a whole cluster range.
+- The `operator` values become the frontend's `OPERATOR_*` variables. Five are required,
+  the chart has no default and `templates/deployment-frontend.yaml` fails the render naming
+  each empty or blank one. Every test suite reads `tests/fixtures/operator.yaml`, and
+  `scripts/validate-chart.sh` passes it to every helm call. Set `postalCode` with
+  `--set-string`, because `--set` turns digits into a number.
+- `config.contactTo` is required too and has no default. `templates/deployment.yaml` fails
+  the render naming it when empty, and the schema marks it required. The same fixture
+  carries an `example.test` value for it.
 - The chart enforces a single API replica at render time and runs the API with
   `strategy.type: Recreate`. See `cmd/api/AGENTS.md`.
 - Image and compose details are in `docs/images-and-compose.md`.

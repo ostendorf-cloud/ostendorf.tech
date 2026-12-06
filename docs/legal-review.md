@@ -39,8 +39,8 @@ Confirmed and left unchanged, because nothing was wrong:
 - The privacy policy already cites section 25(1) TDDDG, not the old TTDSG name; that renaming
   happened in the same May 2024 reform, so no change was needed.
 - The contact address, phone number and postal address are identical across the imprint, the
-  privacy policy and the home page (`simon@ostendorf.tech`, `+49 1573 0971784`, Frankenstr. 8,
-  52070 Aachen), and the old domain and the old `info@simon-ostendorf.de` address do not appear
+  privacy policy and the home page, because all three read the operator of the deployment, and
+  the old domain and the old `info@simon-ostendorf.de` address do not appear
   anywhere in `web/src/i18n/locales/` or `web/src/views/`, only in three source comments naming
   the old repository. The first milestone already carried out this swap correctly.
 
@@ -227,7 +227,7 @@ error or a service outage shows a visitor. Checked both for the old domain and t
   (`internal/contact/validate.go:2`), never a live address.
 - Every visitor-facing message in `internal/webapp/messages.go`, in both languages, including the
   one about an email address the form cannot process and the one about the form being
-  temporarily unavailable, already says `simon@ostendorf.tech`. `internal/contact/message.go`'s
+  temporarily unavailable, already names the contact address. `internal/contact/message.go`'s
   mail body also already says "ostendorf.tech", not the old domain.
 
 The ported package is clean. Nothing needed fixing, and nothing was changed on `feat/go-live`,

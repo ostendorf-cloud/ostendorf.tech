@@ -1,4 +1,6 @@
 suite: feed Service with feed.enabled true and default values
+values:
+  - fixtures/operator.yaml
 templates:
   - templates/service.yaml
   - templates/service-feed.yaml

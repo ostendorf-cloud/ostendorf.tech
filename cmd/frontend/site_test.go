@@ -22,6 +22,7 @@ import (
 	"github.com/ostendorf-cloud/ostendorf.tech/internal/embedfs"
 	"github.com/ostendorf-cloud/ostendorf.tech/internal/frontendconfig"
 	"github.com/ostendorf-cloud/ostendorf.tech/internal/headertest"
+	"github.com/ostendorf-cloud/ostendorf.tech/internal/operatortest"
 )
 
 const (
@@ -44,7 +45,9 @@ func build(t *testing.T) fs.FS {
 
 func loadConfig(t *testing.T, env map[string]string) frontendconfig.Config {
 	t.Helper()
-	merged := map[string]string{"RATE_LIMIT_BURST": "100000", "RATE_LIMIT_PER": "1s"}
+	merged := operatortest.Env()
+	merged["RATE_LIMIT_BURST"] = "100000"
+	merged["RATE_LIMIT_PER"] = "1s"
 	for k, v := range env {
 		merged[k] = v
 	}
@@ -202,8 +205,12 @@ func TestPageRateLimitAnswersHTMLInTheVisitorsLanguage(t *testing.T) {
 	if rec.Code != http.StatusTooManyRequests || !strings.HasPrefix(rec.Header().Get("Content-Type"), "text/html") {
 		t.Fatalf("second page request = %d %q, want 429 HTML", rec.Code, rec.Header().Get("Content-Type"))
 	}
-	if !strings.Contains(rec.Body.String(), tooMany["en"]) || rec.Header().Get("Retry-After") == "" {
-		t.Errorf("body = %q, want the English text and Retry-After", rec.Body.String())
+	if !strings.Contains(rec.Body.String(), tooManyText("en", operatortest.Email)) || rec.Header().Get("Retry-After") == "" {
+		t.Errorf("body = %q, want the English text with the operator address and Retry-After", rec.Body.String())
+	}
+	de := visit(t, h, "/de/", nil)
+	if !strings.Contains(de.Body.String(), tooManyText("de", operatortest.Email)) {
+		t.Errorf("German body = %q, want the German text with the operator address", de.Body.String())
 	}
 	if rec := visit(t, h, "/favicon.svg", nil); strings.HasPrefix(rec.Header().Get("Content-Type"), "text/html") {
 		t.Errorf("a rate limited file answered HTML")

@@ -295,7 +295,10 @@ config:
   # alone, which would send without SMTP AUTH.
   smtpHost: ""
   smtpPort: 587
-  contactTo: "simon@ostendorf.tech"
+  # Required. The recipient of every contact mail, fed into CONTACT_TO. The
+  # operator's own address, so the chart ships no default: an empty value fails
+  # the render, and the API refuses to start without it.
+  contactTo: ""
   contactFrom: "ostendorf.tech <no-reply@ostendorf.cloud>"
   # How often the website asks the feed service for the current post list;
   # see internal/config.DefaultFeedRefreshInterval and FEED_REFRESH_INTERVAL.
@@ -322,6 +325,51 @@ config:
   # UMAMI_QUEUE_SIZE a whole number of queued views.
   umamiTimeout: ""
   umamiQueueSize: 0
+
+# The operator of this deployment: the person or company the imprint, the
+# privacy page and the contact channels name. The chart ships no default,
+# because these are the operator's own facts and a made up address on a legal
+# page would be worse than none. name, street, postalCode, city and email are
+# required: templates/deployment-frontend.yaml rejects an install or template
+# render that leaves one empty, and the frontend itself refuses to start
+# without them or with a placeholder such as TODO or [Street]. The other
+# values are optional and reach the frontend only when set. Only the frontend
+# reads the operator, the API and the feed do not. Each value is fed into the
+# variable OPERATOR_ plus its name in capitals, for example postalCode into
+# OPERATOR_POSTAL_CODE. None is a secret: the pages are public. A value is at
+# most 300 characters and has no control character. Set a numeric looking
+# value as a string, for example --set-string operator.postalCode=12345.
+# The pages show country, phone, vatId and contentResponsible when set and
+# leave the line out when empty. representative, register and dataProtection
+# reach the frontend, but no page shows them.
+operator:
+  # Required. Full legal name, fed into OPERATOR_NAME.
+  name: ""
+  # Required. Street and house number, fed into OPERATOR_STREET.
+  street: ""
+  # Required. Fed into OPERATOR_POSTAL_CODE.
+  postalCode: ""
+  # Required. Fed into OPERATOR_CITY.
+  city: ""
+  # Required. A contact address that reaches the operator, fed into OPERATOR_EMAIL.
+  email: ""
+  # Shown under the address. Fed into OPERATOR_COUNTRY.
+  country: ""
+  # Shown in the imprint, the privacy page and as phone and WhatsApp channels,
+  # in international format. Fed into OPERATOR_PHONE.
+  phone: ""
+  # Who represents the operator, fed into OPERATOR_REPRESENTATIVE. Not shown yet.
+  representative: ""
+  # Commercial register and number, fed into OPERATOR_REGISTER. Not shown yet.
+  register: ""
+  # VAT identification number, shown in the imprint, fed into OPERATOR_VAT_ID.
+  vatId: ""
+  # Who is responsible for the content under Section 18(2) MStV, replaces the
+  # name in that imprint section, fed into OPERATOR_CONTENT_RESPONSIBLE.
+  contentResponsible: ""
+  # Contact of the data protection officer, fed into OPERATOR_DATA_PROTECTION.
+  # Not shown yet.
+  dataProtection: ""
 
 # This chart never creates a Secret from plaintext values (see README.md).
 # Every secret-shaped setting is read from a Secret the installer already

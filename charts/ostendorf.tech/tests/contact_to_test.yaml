@@ -1,0 +1,48 @@
+suite: required contact recipient
+values:
+  - fixtures/operator.yaml
+templates:
+  - templates/deployment.yaml
+set:
+  existingSecret:
+    name: ostendorf-tech-secrets
+tests:
+  - it: wires config.contactTo into CONTACT_TO
+    set:
+      config:
+        contactTo: recipient@example.test
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CONTACT_TO
+            value: recipient@example.test
+
+  - it: fails the render and names config.contactTo when it is empty
+    set:
+      config:
+        contactTo: ""
+    asserts:
+      - failedTemplate:
+          errorMessage: >-
+            config.contactTo must be set: it is the recipient of every contact mail, and
+            the API refuses to start without CONTACT_TO. It is the operator's own address,
+            so the chart ships no default.
+
+  - it: fails the render when config.contactTo is only blank
+    set:
+      config:
+        contactTo: "  "
+    asserts:
+      - failedTemplate:
+          errorMessage: >-
+            config.contactTo must be set: it is the recipient of every contact mail, and
+            the API refuses to start without CONTACT_TO. It is the operator's own address,
+            so the chart ships no default.
+
+  - it: fails the render when config.contactTo is removed, since the chart ships no default
+    set:
+      config:
+        contactTo: null
+    asserts:
+      - failedTemplate: {}

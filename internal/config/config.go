@@ -42,7 +42,6 @@ const (
 	DefaultRateLimitBurst  = 120
 	DefaultRateLimitPer    = time.Minute
 
-	DefaultContactTo = "simon@ostendorf.tech"
 	// DefaultContactFrom is flagged in the report this milestone ends with:
 	// it may belong on ostendorf.tech itself rather than ostendorf.cloud,
 	// and that is a decision for Simon, not this change.
@@ -122,7 +121,8 @@ type Config struct {
 	SMTP *govuemail.Config
 
 	// ContactTo and ContactFrom are the fixed addresses of every contact
-	// mail: the recipient (always Simon) and the envelope sender.
+	// mail: the recipient and the envelope sender. ContactTo is required
+	// (CONTACT_TO, no default), ContactFrom defaults to DefaultContactFrom.
 	ContactTo   *mail.Address
 	ContactFrom *mail.Address
 
@@ -211,8 +211,13 @@ func Load(getenv func(string) string) (Config, error) {
 	fail(wrap("TRUSTED_PROXIES", err))
 	cfg.TrustedProxies = prefixes
 
-	cfg.ContactTo, err = mail.ParseAddress(loader.String("CONTACT_TO", DefaultContactTo))
-	fail(wrap("CONTACT_TO", err))
+	// CONTACT_TO has no default: the recipient is the operator's own address,
+	// and none is written into the repository. Required names it when empty;
+	// an empty value is not parsed on top, which would report it twice.
+	if contactTo := loader.Required("CONTACT_TO"); contactTo != "" {
+		cfg.ContactTo, err = mail.ParseAddress(contactTo)
+		fail(wrap("CONTACT_TO", err))
+	}
 
 	cfg.ContactFrom, err = mail.ParseAddress(loader.String("CONTACT_FROM", DefaultContactFrom))
 	fail(wrap("CONTACT_FROM", err))

@@ -1,4 +1,6 @@
 suite: ServiceMonitors
+values:
+  - fixtures/operator.yaml
 templates:
   - templates/servicemonitor.yaml
 set:

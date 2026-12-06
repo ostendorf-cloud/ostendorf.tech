@@ -17,16 +17,29 @@ func discardLogger() *slog.Logger {
 	return slog.New(slog.DiscardHandler)
 }
 
+// testContactTo is the invented recipient of every contact mail a test sends,
+// on the reserved domain example.test.
+const testContactTo = "inbox@example.test"
+
 // validHexKey is a 32 byte key, hex encoded, long enough for CHALLENGE_KEY.
 var validHexKey = strings.Repeat("ab", 32)
 
 // testConfig loads a real config.Config through config.Load, so every
-// default (SiteURL, ContactFrom/To, the rate limits) is the one the real
+// default (SiteURL, ContactFrom, the rate limits) is the one the real
 // service starts with, with only the fields a test cares about overridden
-// on top.
+// on top. CONTACT_TO has no default, so it is testContactTo unless env
+// names it.
 func testConfig(t *testing.T, env map[string]string) config.Config {
 	t.Helper()
-	cfg, err := config.Load(func(key string) string { return env[key] })
+	cfg, err := config.Load(func(key string) string {
+		if value, ok := env[key]; ok {
+			return value
+		}
+		if key == "CONTACT_TO" {
+			return testContactTo
+		}
+		return ""
+	})
 	if err != nil {
 		t.Fatalf("config.Load() error = %v", err)
 	}

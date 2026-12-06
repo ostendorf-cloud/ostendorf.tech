@@ -1,4 +1,6 @@
 suite: frontend Deployment, Service and ServiceAccount
+values:
+  - fixtures/operator.yaml
 # Fixed chart and app versions: a release bump of Chart.yaml must not touch these tests.
 chart:
   version: 1.2.3

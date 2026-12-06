@@ -1,5 +1,7 @@
 ---
 suite: deployment with the feed service enabled, its URL and Umami configured
+values:
+  - fixtures/operator.yaml
 templates:
   - templates/deployment.yaml
 set:

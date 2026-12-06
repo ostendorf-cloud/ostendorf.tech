@@ -62,6 +62,10 @@ spec:
   {{- if and .Values.config.allowPlainHttp (hasPrefix "https://" (.Values.config.siteUrl | toString | trim | lower)) }}
   {{ fail "config.allowPlainHttp must not be true when config.siteUrl is https: it turns HSTS off, which a site served over https must keep. Set it only for a plain http development run, or serve the site over plain http." }}
   {{- end }}
+  {{- /* The recipient of every contact mail is the operator's own address, and the API refuses to start without CONTACT_TO, so an empty value fails here first. */}}
+  {{- if not (.Values.config.contactTo | default "" | toString | trim) }}
+  {{ fail "config.contactTo must be set: it is the recipient of every contact mail, and the API refuses to start without CONTACT_TO. It is the operator's own address, so the chart ships no default." }}
+  {{- end }}
   {{- include "ostendorf-tech.checkGoMemLimit" (list "goMemLimit" .Values.goMemLimit "resources.limits.memory" (dig "limits" "memory" "" (.Values.resources | default dict))) }}
   replicas: {{ .Values.replicaCount }}
   # Recreate, not the default RollingUpdate: the contact form's per client

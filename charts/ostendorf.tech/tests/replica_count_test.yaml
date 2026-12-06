@@ -1,4 +1,6 @@
 suite: replicaCount above 1
+values:
+  - fixtures/operator.yaml
 templates:
   - templates/deployment.yaml
 set:

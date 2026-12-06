@@ -1,7 +1,7 @@
 # ostendorf.tech
 
 The business website of Simon Ostendorf Veranstaltungstechnik: a German and English,
-light and dark themed site for an event technology sole trader in Aachen, Germany.
+light and dark themed site for an event technology sole trader.
 
 ## What it does
 
@@ -70,6 +70,9 @@ the one that reads a variable alone. The feed service's variables are in `.env.e
 | `LISTEN_ADDR` | both | Address the public HTTP server listens on | `:8080` | no |
 | `ADMIN_ADDR` | both | Address govue's admin listener listens on: `/healthz`, `/readyz` and `/metrics` | `:8081` | no |
 | `SITE_URL` | both | The site's public origin: the contact form trusts it, the proof of work audience is its host, page views are reported under its host. The pages and the sitemap carry the build's `VITE_SITE_URL` instead | `https://ostendorf.tech` | no |
+| `OPERATOR_NAME`, `OPERATOR_STREET`, `OPERATOR_POSTAL_CODE`, `OPERATOR_CITY`, `OPERATOR_EMAIL` | frontend | The operator the imprint, the privacy page and the contact channels name. The frontend refuses to start when one is missing or a placeholder | none | yes |
+| `OPERATOR_COUNTRY`, `OPERATOR_PHONE`, `OPERATOR_VAT_ID`, `OPERATOR_CONTENT_RESPONSIBLE` | frontend | Optional operator facts the pages show. An unset one leaves its line out. `OPERATOR_PHONE` also enables the phone and WhatsApp channels | none | no |
+| `OPERATOR_REPRESENTATIVE`, `OPERATOR_REGISTER`, `OPERATOR_DATA_PROTECTION` | frontend | Optional operator facts the frontend reads and validates, but no page shows | none | no |
 | `FRONTEND_DEV_API_PROXY` | frontend | Development only: forwards `/api/` to this API URL, so compose has one origin. Never set in production | none | no |
 | `LOG_LEVEL` | both | `debug`, `info`, `warn` or `error` | `info` | no |
 | `TRUSTED_PROXIES` | both | Comma separated CIDRs or addresses trusted to set `X-Forwarded-For` | none | no |
@@ -82,7 +85,7 @@ the one that reads a variable alone. The feed service's variables are in `.env.e
 | `SMTP_PORT` | api | Its port: `587` requires STARTTLS, `465` means TLS from the first byte | `587` | no |
 | `SMTP_USERNAME` (+ `_FILE`) | api | SMTP username, set together with `SMTP_PASSWORD` | none | no |
 | `SMTP_PASSWORD` (+ `_FILE`) | api | SMTP password | none | no |
-| `CONTACT_TO` | api | Recipient address of every contact mail | `simon@ostendorf.tech` | no |
+| `CONTACT_TO` | api | Recipient address of every contact mail. The API refuses to start without it | none | yes |
 | `CONTACT_FROM` | api | Envelope sender address of every contact mail | `ostendorf.tech <no-reply@ostendorf.cloud>` | no |
 | `CHALLENGE_RATE_LIMIT_BURST` | api | Challenge requests one client address may make before waiting | `10` | no |
 | `CHALLENGE_RATE_LIMIT_PER` | api | That burst's refill period | `20s` | no |
@@ -175,11 +178,13 @@ controller's own address range.
 ## Container
 
 ```sh
-cp .env.example .env   # see .env.example; no variable is required
+cp .env.example .env   # see .env.example; the operator values and CONTACT_TO are required
 docker compose up --build
 ```
 
-An empty `.env` starts the site. The contact form needs `CHALLENGE_KEY` and `SMTP_HOST`, and
+The copied `.env` carries made up placeholders for the five `OPERATOR_*` values and for
+`CONTACT_TO`, which the frontend and the API refuse to start without. Replace them for a
+real run. The contact form needs `CHALLENGE_KEY` and `SMTP_HOST`, and
 `SMTP_USERNAME` and `SMTP_PASSWORD` for a server with SMTP AUTH, and answers 503 without the
 first two. A plain `docker compose up` runs the frontend and the API, no feed service, so
 the Impressionen section stays off unless `FEED_SERVICE_URL` points at a feed service
@@ -220,10 +225,12 @@ cut a port out of an address, so `LISTEN_ADDR` itself is not read from `.env` he
 published.
 
 `scripts/smoke-test-image.sh <image-ref> frontend|api` starts an already built image the
-same way, with no secret, and asserts its admin listener (`ADMIN_ADDR`, `:8081`) answers
-`/healthz`, `/readyz` and `/metrics` and the public listener does not. For the frontend
-it asserts the home page in each locale with its prerendered content intact,
-`/robots.txt`, `/sitemap.xml` and no API; for the API the feed route and no page. The
+same way, with no secret and an invented operator for the frontend or an invented
+`CONTACT_TO` on `example.test` for the API, and asserts its admin
+listener (`ADMIN_ADDR`, `:8081`) answers `/healthz`, `/readyz` and `/metrics` and the public
+listener does not. For the frontend it asserts the home page in each locale with its
+prerendered content intact, `/robots.txt`, `/sitemap.xml` and no API. For the API it asserts
+the feed route and no page. The
 `docker-build` job in `.github/workflows/checks.yaml` runs it against both images on
 both platforms, right after building them.
 

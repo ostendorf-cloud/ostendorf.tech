@@ -1,4 +1,6 @@
 suite: Service admin port of the API and the frontend
+values:
+  - fixtures/operator.yaml
 templates:
   - templates/service.yaml
   - templates/service-frontend.yaml

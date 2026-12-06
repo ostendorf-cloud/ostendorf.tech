@@ -174,8 +174,8 @@ func TestContactSendsTheSiteMailThroughTheRealChain(t *testing.T) {
 	if m.From != `"ostendorf.tech" <no-reply@ostendorf.cloud>` {
 		t.Errorf("From = %q, want the site's CONTACT_FROM default", m.From)
 	}
-	if len(m.To) != 1 || m.To[0] != "<simon@ostendorf.tech>" {
-		t.Errorf("To = %q, want the site's CONTACT_TO default", m.To)
+	if len(m.To) != 1 || m.To[0] != "<"+testContactTo+">" {
+		t.Errorf("To = %q, want the site's CONTACT_TO", m.To)
 	}
 	if m.ReplyTo != "erika@example.test" {
 		t.Errorf("ReplyTo = %q, want the visitor's address", m.ReplyTo)

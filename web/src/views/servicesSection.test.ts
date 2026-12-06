@@ -7,11 +7,14 @@ import { createAppI18n } from '../i18n'
 import type { Locale } from '../i18n'
 import de from '../i18n/locales/de.json'
 import en from '../i18n/locales/en.json'
+import { setOperatorForTest } from '../lib/operator'
+import { requiredOperator } from '../lib/operatorFixture'
 import HomeView from './HomeView.vue'
 
 const catalogues = { de, en }
 
 async function renderServices(locale: Locale) {
+  setOperatorForTest(requiredOperator)
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -84,7 +87,7 @@ describe('the Leistungen section', () => {
         expect(levels).toEqual([2, 3, 4, 4, 4, 4, 4, 4, 3])
         const groups = Array.from(section.querySelectorAll('h3'), (h) => h.textContent.trim())
         expect(groups).toEqual([texts.panelTechnology, texts.panelAreas])
-        expect(section.querySelector('a[href="mailto:simon@ostendorf.tech"]')).toHaveTextContent(
+        expect(section.querySelector('a[href="mailto:contact@example.test"]')).toHaveTextContent(
           texts.more,
         )
       })
