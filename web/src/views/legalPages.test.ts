@@ -54,14 +54,14 @@ describe('legal pages', () => {
         '12345 Exampletown',
         'Exampleland',
         '+00 123 4567890',
-        'contact@example.test',
+        'contact@example.org',
         'XX123456789',
         'Example Editor',
       ]) {
         expect(text).toContain(fact)
       }
       expect(container.querySelector('a[href="tel:+001234567890"]')).not.toBeNull()
-      expect(container.querySelector('a[href="mailto:contact@example.test"]')).not.toBeNull()
+      expect(container.querySelector('a[href="mailto:contact@example.org"]')).not.toBeNull()
     })
 
     it('leaves the lines of a missing optional value out of the imprint', async () => {
@@ -70,7 +70,7 @@ describe('legal pages', () => {
       const text = container.textContent ?? ''
 
       expect(text).toContain('Example Operator')
-      expect(text).toContain('contact@example.test')
+      expect(text).toContain('contact@example.org')
       expect(text).not.toMatch(/Telefon:|Phone:/)
       expect(text).not.toMatch(/Umsatzsteuer-ID|VAT ID/)
       expect(container.querySelector('a[href^="tel:"]')).toBeNull()
@@ -85,7 +85,7 @@ describe('legal pages', () => {
       expect(text).toContain('Example Street 1')
       expect(text).toContain('12345 Exampletown')
       expect(text).toContain('+00 123 4567890')
-      expect(text).toContain('contact@example.test')
+      expect(text).toContain('contact@example.org')
     })
 
     it('prints no operator fact before the operator is loaded', async () => {
@@ -94,6 +94,28 @@ describe('legal pages', () => {
 
       expect(container.textContent).not.toContain('Example')
       expect(container.querySelector('a[href^="mailto:"]')).toBeNull()
+    })
+
+    it('shows a visible status line and names nobody while the operator is missing', async () => {
+      setOperatorForTest(null)
+      const { container } = await renderPage(locale, 'imprint')
+
+      const status = screen.getByRole('status')
+      expect(status.textContent).toContain(
+        locale === 'de'
+          ? 'Die Angaben zum Betreiber dieser Website'
+          : 'The details of the operator of this website',
+      )
+      expect(status.textContent).toContain('JavaScript')
+      expect(container.querySelectorAll('[role="status"]')).toHaveLength(1)
+      expect(container.querySelector('a[href^="mailto:"]')).toBeNull()
+    })
+
+    it('shows no status line once the operator is loaded', async () => {
+      setOperatorForTest(requiredOperator)
+      const { container } = await renderPage(locale, 'imprint')
+
+      expect(container.querySelector('[role="status"]')).toBeNull()
     })
 
     it('escapes an operator value instead of rendering it as markup', async () => {

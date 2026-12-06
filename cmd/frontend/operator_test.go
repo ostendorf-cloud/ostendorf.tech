@@ -221,7 +221,7 @@ func TestNewServerRefusesWithoutAnOperator(t *testing.T) {
 // rate limit page is HTML escaped like any configured value.
 func TestRateLimitPageEscapesTheOperatorAddress(t *testing.T) {
 	h := server(t, map[string]string{
-		"OPERATOR_EMAIL":   `a&b"<x>@example.test`,
+		"OPERATOR_EMAIL":   `a&b"<x>@example.org`,
 		"RATE_LIMIT_BURST": "1",
 		"RATE_LIMIT_PER":   "1m",
 	}, options{}).Handler()
@@ -230,7 +230,7 @@ func TestRateLimitPageEscapesTheOperatorAddress(t *testing.T) {
 	if strings.Contains(body, "<x>") || strings.Contains(body, `b"<`) {
 		t.Errorf("the rate limit page carries the address unescaped: %s", body)
 	}
-	if !strings.Contains(body, "a&amp;b&#34;&lt;x&gt;@example.test") {
+	if !strings.Contains(body, "a&amp;b&#34;&lt;x&gt;@example.org") {
 		t.Errorf("the rate limit page lacks the escaped address: %s", body)
 	}
 }

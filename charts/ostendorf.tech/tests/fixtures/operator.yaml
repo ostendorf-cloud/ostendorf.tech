@@ -4,10 +4,10 @@
 # config.contactTo, the API's required recipient, on the reserved domain example.test. The same
 # values serve scripts/validate-chart.sh.
 operator:
-  name: Fixture Operator GmbH
-  street: Fixture Street 1
+  name: Example Operator
+  street: Example Street 1
   postalCode: "12345"
-  city: Fixtureville
-  email: operator@fixture.test
+  city: Exampletown
+  email: contact@example.org
 config:
   contactTo: inbox@example.test

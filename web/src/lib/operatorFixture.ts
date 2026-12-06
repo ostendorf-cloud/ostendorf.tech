@@ -8,7 +8,7 @@ export const requiredOperator: Operator = {
   street: 'Example Street 1',
   postalCode: '12345',
   city: 'Exampletown',
-  email: 'contact@example.test',
+  email: 'contact@example.org',
   country: '',
   phone: '',
   representative: '',
@@ -27,5 +27,5 @@ export const fullOperator: Operator = {
   register: 'Example Register 1',
   vatId: 'XX123456789',
   contentResponsible: 'Example Editor',
-  dataProtection: 'privacy@example.test',
+  dataProtection: 'privacy@example.org',
 }

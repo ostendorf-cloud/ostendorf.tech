@@ -13,12 +13,12 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: OPERATOR_NAME
-            value: Fixture Operator GmbH
+            value: Example Operator
       - contains:
           path: spec.template.spec.containers[0].env
           content:
             name: OPERATOR_STREET
-            value: Fixture Street 1
+            value: Example Street 1
       - contains:
           path: spec.template.spec.containers[0].env
           content:
@@ -28,12 +28,12 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: OPERATOR_CITY
-            value: Fixtureville
+            value: Exampletown
       - contains:
           path: spec.template.spec.containers[0].env
           content:
             name: OPERATOR_EMAIL
-            value: operator@fixture.test
+            value: contact@example.org
       - notContains:
           path: spec.template.spec.containers[0].env
           content:
@@ -43,13 +43,13 @@ tests:
   - it: wires each optional value that is set
     set:
       operator:
-        country: Fixtureland
+        country: Exampleland
         phone: "+00 123 456789"
-        representative: Fixture Representative
-        register: Fixture Register 1
+        representative: Example Representative
+        register: Example Register 1
         vatId: XX123456789
-        contentResponsible: Fixture Editor
-        dataProtection: privacy@fixture.test
+        contentResponsible: Example Editor
+        dataProtection: privacy@example.org
     asserts:
       - lengthEqual:
           path: spec.template.spec.containers[0].env
@@ -58,7 +58,7 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: OPERATOR_COUNTRY
-            value: Fixtureland
+            value: Exampleland
       - contains:
           path: spec.template.spec.containers[0].env
           content:
@@ -68,12 +68,12 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: OPERATOR_REPRESENTATIVE
-            value: Fixture Representative
+            value: Example Representative
       - contains:
           path: spec.template.spec.containers[0].env
           content:
             name: OPERATOR_REGISTER
-            value: Fixture Register 1
+            value: Example Register 1
       - contains:
           path: spec.template.spec.containers[0].env
           content:
@@ -83,12 +83,12 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: OPERATOR_CONTENT_RESPONSIBLE
-            value: Fixture Editor
+            value: Example Editor
       - contains:
           path: spec.template.spec.containers[0].env
           content:
             name: OPERATOR_DATA_PROTECTION
-            value: privacy@fixture.test
+            value: privacy@example.org
 
   - it: fails the render and names every empty required value
     set:
@@ -199,7 +199,7 @@ tests:
   - it: rejects a value with a control character
     set:
       operator:
-        name: "Fixture\nOperator"
+        name: "Example\nOperator"
     asserts:
       - failedTemplate: {}
 

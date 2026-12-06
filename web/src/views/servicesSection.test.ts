@@ -87,7 +87,7 @@ describe('the Leistungen section', () => {
         expect(levels).toEqual([2, 3, 4, 4, 4, 4, 4, 4, 3])
         const groups = Array.from(section.querySelectorAll('h3'), (h) => h.textContent.trim())
         expect(groups).toEqual([texts.panelTechnology, texts.panelAreas])
-        expect(section.querySelector('a[href="mailto:contact@example.test"]')).toHaveTextContent(
+        expect(section.querySelector('a[href="mailto:contact@example.org"]')).toHaveTextContent(
           texts.more,
         )
       })
