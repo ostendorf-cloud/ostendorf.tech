@@ -84,6 +84,14 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end -}}
 
 {{/*
+The label only a metrics Service carries. The ServiceMonitor selects on it next to the
+part's selector labels, so a selector never matches the main Service of a part.
+*/}}
+{{- define "ostendorf-tech.metrics.label" -}}
+ostendorf.tech/service: metrics
+{{- end -}}
+
+{{/*
 API ServiceAccount name.
 */}}
 {{- define "ostendorf-tech.api.serviceAccountName" -}}

@@ -120,8 +120,9 @@ np_valid="${np_valid},frontend.networkPolicy.scraper.from[0].podSelector.matchLa
 np_valid="${np_valid},config.umamiUrl=http://umami.umami.svc.cluster.local:3000,config.umamiWebsiteId=0f1e2d3c-4b5a-4968-8776-655443322110"
 np_valid="${np_valid},frontend.networkPolicy.umami.namespaceSelector.kubernetes\.io/metadata\.name=umami,frontend.networkPolicy.umami.port=3000"
 np_valid="${np_valid},${feed_valid}"
+np_valid="${np_valid},feed.networkPolicy.scraper.from[0].podSelector.matchLabels.app\.kubernetes\.io/name=prometheus"
 
-# The ServiceMonitors of the API and the frontend, with an interval and an extra label. They
+# The ServiceMonitors of the API, the frontend and the feed (np_valid enables it), with an interval and an extra label. They
 # need the ServiceMonitor CRD of the Prometheus Operator only while the switch is on.
 metrics_valid="metrics.serviceMonitor.enabled=true,metrics.serviceMonitor.interval=30s,metrics.serviceMonitor.labels.release=prometheus"
 
@@ -248,6 +249,7 @@ if [ "$mode" = "lint" ]; then
     "existingSecret.challengeKeyPreviousKey set without challengeKeyKey"
     "networkPolicy.enabled true with networkPolicy.scraper.from removed"
     "frontend.networkPolicy.enabled true with frontend.networkPolicy.scraper.from removed"
+    "feed.networkPolicy.enabled true with feed.networkPolicy.scraper.from removed"
     "metrics.serviceMonitor.interval that is no Prometheus duration"
     "removed networkPolicy.metrics value"
     "removed frontend.networkPolicy.metrics value"
@@ -304,6 +306,7 @@ if [ "$mode" = "lint" ]; then
     "${baseline},existingSecret.challengeKeyPreviousKey=CHALLENGE_KEY_PREVIOUS"
     "${baseline},${np_valid},networkPolicy.scraper.from=null"
     "${baseline},${np_valid},frontend.networkPolicy.scraper.from=null"
+    "${baseline},${np_valid},feed.networkPolicy.scraper.from=null"
     "${baseline},metrics.serviceMonitor.enabled=true,metrics.serviceMonitor.interval=soon"
     "${baseline},networkPolicy.metrics.podSelector.app\.kubernetes\.io/name=prometheus"
     "${baseline},frontend.networkPolicy.metrics.podSelector.app\.kubernetes\.io/name=prometheus"
@@ -358,6 +361,7 @@ if [ "$mode" = "lint" ]; then
     "networkPolicy.smtp.cidr is required when networkPolicy.enabled and config.smtpHost are set"
     "frontend.networkPolicy.umami needs a cidr, a namespaceSelector or a podSelector when frontend.networkPolicy.enabled and config.umamiUrl are set"
     "existingSecret.challengeKeyPreviousKey needs existingSecret.challengeKeyKey"
+    "networkPolicy.scraper.from must name the scraper: a rule with no peer would admit the admin port from every source."
     "networkPolicy.scraper.from must name the scraper: a rule with no peer would admit the admin port from every source."
     "networkPolicy.scraper.from must name the scraper: a rule with no peer would admit the admin port from every source."
     "at '/metrics/serviceMonitor/interval'"

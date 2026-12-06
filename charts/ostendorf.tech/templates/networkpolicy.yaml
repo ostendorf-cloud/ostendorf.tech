@@ -1,4 +1,5 @@
 {{- if and .Values.feed.enabled .Values.feed.networkPolicy.enabled -}}
+{{- $np := .Values.feed.networkPolicy -}}
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -36,6 +37,10 @@ spec:
       ports:
         - protocol: TCP
           port: {{ .Values.feed.service.port }}
+    # The metrics port (health, readiness, metrics) from the metrics scraper
+    # only, named by feed.networkPolicy.scraper.from. The helper fails the
+    # render on an empty list: a rule with no peer would admit every source.
+    - {{- include "ostendorf-netpol.scraperRule" (dict "from" ($np.scraper).from "port" .Values.feed.service.metricsPort) | nindent 6 }}
   egress:
     # Of the three rules below, DNS and OpenBao are scoped by destination as
     # well as by port, through feed.networkPolicy.dns and

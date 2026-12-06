@@ -33,10 +33,10 @@ spec:
       ports:
         - protocol: TCP
           port: {{ .Values.frontend.service.port }}
-    # The admin port (health, readiness, metrics) from the metrics scraper
+    # The metrics port (health, readiness, metrics) from the metrics scraper
     # only, named by frontend.networkPolicy.scraper.from. The helper fails the
     # render on an empty list: a rule with no peer would admit every source.
-    - {{- include "ostendorf-netpol.scraperRule" (dict "from" ($np.scraper).from "port" .Values.frontend.service.adminPort) | nindent 6 }}
+    - {{- include "ostendorf-netpol.scraperRule" (dict "from" ($np.scraper).from "port" .Values.frontend.service.metricsPort) | nindent 6 }}
   egress:
     # DNS, scoped like the feed's own DNS rule; see
     # frontend.networkPolicy.dns in values.yaml.

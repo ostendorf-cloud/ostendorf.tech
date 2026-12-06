@@ -1,0 +1,32 @@
+{{- /*
+One metrics Service per workload, carrying only the port named metrics: health, readiness
+and /metrics, never routed. The type is fixed to ClusterIP and has no value, so the port
+stays in-cluster. The extra label tells it from the main Service of its part, which the
+ServiceMonitor must never select. The feed's Service renders only while the feed is on.
+*/}}
+{{- $root := . }}
+{{- $parts := list
+      (dict "part" "api" "port" .Values.service.metricsPort)
+      (dict "part" "frontend" "port" .Values.frontend.service.metricsPort) }}
+{{- if .Values.feed.enabled }}
+{{- $parts = append $parts (dict "part" "feed" "port" .Values.feed.service.metricsPort) }}
+{{- end }}
+{{- range $p := $parts }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include (printf "ostendorf-tech.%s.fullname" $p.part) $root }}-metrics
+  labels:
+    {{- include (printf "ostendorf-tech.%s.labels" $p.part) $root | nindent 4 }}
+    {{- include "ostendorf-tech.metrics.label" $root | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - port: {{ $p.port }}
+      targetPort: metrics
+      protocol: TCP
+      name: metrics
+  selector:
+    {{- include (printf "ostendorf-tech.%s.selectorLabels" $p.part) $root | nindent 4 }}
+{{- end }}

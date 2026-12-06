@@ -75,14 +75,15 @@ service:
   # only API port the chart's own Ingress or HTTPRoute ever routes to (the
   # /api path).
   port: 8080
-  # govue's admin listener: health, readiness and metrics, never routed by
-  # this chart's own Ingress or HTTPRoute (templates/ingress.yaml and
-  # templates/httproute.yaml only ever reference service.port above).
-  # Reached only from inside the cluster, by a kubelet's probe or a
-  # Prometheus, see metrics.serviceMonitor below. Must
-  # match the port encoded in config.adminListenAddr (default ":8081" for
-  # both).
-  adminPort: 8081
+  # The metrics listener (govue's admin listener): health, readiness and
+  # metrics, never routed by this chart's own Ingress or HTTPRoute
+  # (templates/ingress.yaml and templates/httproute.yaml only ever reference
+  # service.port above). It has its own ClusterIP Service
+  # (templates/service-metrics.yaml), not configurable, and is reached only
+  # from inside the cluster, by a kubelet's probe or a Prometheus, see
+  # metrics.serviceMonitor below. Must match the port encoded in
+  # config.metricsListenAddr (default ":8081" for both).
+  metricsPort: 8081
 
 # Ingress and httpRoute below are two ways to reach this chart's own Services
 # externally, chosen by their own enabled flag. Mutually exclusive (see
@@ -92,7 +93,7 @@ service:
 #
 # The routing is fixed, for every host: /api goes to the API's Service,
 # everything else (/) to the frontend's Service, both on their http port. An
-# admin port is never routed. Breaking: hosts[].paths is gone, since a
+# metrics port is never routed. Breaking: hosts[].paths is gone, since a
 # values-driven path could send / to the API.
 ingress:
   enabled: false
@@ -138,13 +139,13 @@ httpRoute:
     # listeners.
     sectionName: ""
 
-# A ServiceMonitor of the Prometheus Operator for the admin port of the API and
-# the frontend, one object each (templates/servicemonitor.yaml). Off by
-# default, because the CRD must exist on the cluster. The endpoint is fixed:
-# the Service port named admin, path /metrics. The feed serves the same admin
-# listener, but its ServiceMonitor and scraper rule come with issue #218. The
-# NetworkPolicy of each part admits the scraper through
-# networkPolicy.scraper.from.
+# A ServiceMonitor of the Prometheus Operator for the metrics Service of the
+# API, the frontend and the feed (while feed.enabled), one object each
+# (templates/servicemonitor.yaml). Off by default, because the CRD must exist
+# on the cluster. The endpoint is fixed: the Service port named metrics, path
+# /metrics. The NetworkPolicy of each part admits the scraper through its
+# scraper.from: networkPolicy.scraper.from, frontend.networkPolicy.scraper.from
+# and feed.networkPolicy.scraper.from.
 metrics:
   serviceMonitor:
     enabled: false
@@ -223,12 +224,12 @@ networkPolicy:
   ingressController:
     namespaceSelector: {}
     podSelector: {}
-  # Who may scrape the admin port (health, readiness, metrics): a raw
+  # Who may scrape the metrics port (health, readiness, metrics): a raw
   # NetworkPolicy peer list, read by the ostendorf-netpol.scraperRule helper.
   # The default is every pod of the namespace monitoring, which is not
   # verified against the cluster's collector. A list replaces the default
-  # whole. An empty list fails the render: the admin port would open to every
-  # source.
+  # whole. An empty list fails the render: the metrics port would open to
+  # every source.
   scraper:
     from:
       - namespaceSelector:
@@ -253,10 +254,11 @@ networkPolicy:
 # section for what each one does.
 config:
   listenAddr: ":8080"
-  # govue's admin listener (ADMIN_ADDR): health, readiness and metrics,
-  # served separately from listenAddr above; see service.adminPort and
-  # templates/deployment.yaml's second container port and probes.
-  adminListenAddr: ":8081"
+  # The metrics listener, rendered into govue's ADMIN_ADDR: health, readiness
+  # and metrics, served separately from listenAddr above; see
+  # service.metricsPort and templates/deployment.yaml's second container port
+  # and probes.
+  metricsListenAddr: ":8081"
   siteUrl: "https://ostendorf.tech"
   logLevel: "info"
   # Required once ingress.enabled or httpRoute.enabled is true: left empty
@@ -450,9 +452,10 @@ frontend:
     # config.listenAddr (default ":8080"); the frontend reads the shared
     # config block.
     port: 8080
-    # Admin listener: health, readiness and metrics, never routed. Must match
-    # config.adminListenAddr (default ":8081").
-    adminPort: 8081
+    # Metrics listener: health, readiness and metrics, never routed, with its
+    # own ClusterIP Service. Must match config.metricsListenAddr (default
+    # ":8081").
+    metricsPort: 8081
 
   # The frontend's NetworkPolicy; see templates/networkpolicy-frontend.yaml.
   # Defaults to false for the reason given at the API's networkPolicy above,
@@ -596,12 +599,12 @@ feed:
     # internal/feedconfig.DefaultListenAddr. This listener serves the posts
     # API, health and readiness.
     port: 8080
-    # The admin container port and the Service port named admin: health,
-    # readiness and metrics, used by the probes and by Prometheus, never by
-    # the API. Must match the port encoded in feed.config.adminListenAddr
-    # (default ":8081" for both), matching
+    # The container port named metrics and the port of the feed's own ClusterIP
+    # metrics Service: health, readiness and metrics, used by the probes and by
+    # Prometheus, never by the API. Must match the port encoded in
+    # feed.config.metricsListenAddr (default ":8081" for both), matching
     # internal/feedconfig.DefaultAdminListenAddr.
-    adminPort: 8081
+    metricsPort: 8081
 
   # Restricts this workload's own ingress and egress traffic at the cluster
   # level; see templates/networkpolicy.yaml. Defaults to true, since this
@@ -612,6 +615,14 @@ feed:
   # actually enforces NetworkPolicy before relying on it. See README.md.
   networkPolicy:
     enabled: true
+    # Who may scrape the metrics port: same shape, same default and same
+    # empty list failure as networkPolicy.scraper above. The http port stays
+    # open to the API only.
+    scraper:
+      from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
     # OpenBao/Vault's conventional API port. Kept as its own value rather
     # than parsed out of feed.config.openBaoAddr's URL; see
     # templates/networkpolicy.yaml's own comment for why. Keep this in sync
@@ -762,9 +773,9 @@ feed:
   # service can be given through the chart is the OpenBao token above.
   config:
     listenAddr: ":8080"
-    # The admin listener (ADMIN_ADDR): health, readiness and metrics. See
-    # service.adminPort above.
-    adminListenAddr: ":8081"
+    # The metrics listener, rendered into govue's ADMIN_ADDR: health,
+    # readiness and metrics. See service.metricsPort above.
+    metricsListenAddr: ":8081"
     logLevel: "info"
     # How the feed service logs in to OpenBao: "kubernetes" (the default,
     # the method for a cluster, with the projected ServiceAccount token

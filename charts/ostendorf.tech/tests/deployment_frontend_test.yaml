@@ -74,7 +74,7 @@ tests:
           path: spec.replicas
           value: 3
 
-  - it: exposes the http and the admin container port
+  - it: exposes the http and the metrics container port
     template: templates/deployment-frontend.yaml
     asserts:
       - equal:
@@ -83,27 +83,27 @@ tests:
             - name: http
               containerPort: 8080
               protocol: TCP
-            - name: admin
+            - name: metrics
               containerPort: 8081
               protocol: TCP
 
-  - it: probes healthz for liveness and readyz for readiness on the admin port, never the public one
+  - it: probes healthz for liveness and readyz for readiness on the metrics port, never the public one
     template: templates/deployment-frontend.yaml
     asserts:
       - equal:
           path: spec.template.spec.containers[0].livenessProbe.httpGet
           value:
             path: /healthz
-            port: admin
+            port: metrics
       - equal:
           path: spec.template.spec.containers[0].readinessProbe.httpGet
           value:
             path: /readyz
-            port: admin
+            port: metrics
       - isNull:
           path: spec.template.spec.containers[0].startupProbe
 
-  - it: probes healthz for startup on the admin port when enabled
+  - it: probes healthz for startup on the metrics port when enabled
     template: templates/deployment-frontend.yaml
     set:
       frontend:
@@ -114,7 +114,7 @@ tests:
           path: spec.template.spec.containers[0].startupProbe.httpGet
           value:
             path: /healthz
-            port: admin
+            port: metrics
 
   - it: wires the shared config block into the environment
     template: templates/deployment-frontend.yaml
@@ -411,7 +411,7 @@ tests:
       - failedTemplate:
           errorPattern: "frontend.goMemLimit must be below frontend.resources.limits.memory"
 
-  - it: renders a ClusterIP Service with the http and the admin port, selecting only the frontend's pods
+  - it: renders a ClusterIP Service with the http port only, selecting only the frontend's pods
     template: templates/service-frontend.yaml
     asserts:
       - equal:
@@ -426,10 +426,6 @@ tests:
             - name: http
               port: 8080
               targetPort: http
-              protocol: TCP
-            - name: admin
-              port: 8081
-              targetPort: admin
               protocol: TCP
       - equal:
           path: spec.selector["app.kubernetes.io/name"]

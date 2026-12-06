@@ -63,7 +63,8 @@ the answers to its open questions are in
 - `internal/webapp` serves pages, `/assets/`, public files, `robots.txt`, `sitemap.xml`, the API and
   the legal aliases from one mux.
 - One public listener carries govue's `DefaultSecurity`, rate limit, access log and CSRF. A second
-  admin listener carries health, readiness and metrics.
+  metrics listener (govue's admin listener) carries health, readiness and metrics. The chart
+  names its port `metrics` and gives each workload its own ClusterIP Service for it.
 - The theme boot script is inline in every prerendered page. The CSP allows it through a `sha256`
   source computed from the embedded HTML at startup, not a nonce.
 - govue's own docs state the default is a nonce injected at serve time through `themeboot`. A static

@@ -4,14 +4,19 @@
 `charts/ostendorf.tech/README.md`.
 
 - A Deployment, Service and ServiceAccount each for the frontend, the API and the feed.
+- Each part also has a metrics Service (`templates/service-metrics.yaml`): port `metrics`
+  only, `type: ClusterIP` fixed, one extra label `ostendorf.tech/service: metrics`. The main
+  Services carry only `http`. The chart has no `admin` port name. govue's `ADMIN_ADDR` is the
+  one place the old name stays, fed by `metricsListenAddr`.
 - The Ingress or HTTPRoute: `/api` to the API, `/` to the frontend.
-- One NetworkPolicy per part. The API and the frontend admit their admin port from
-  `networkPolicy.scraper.from` and `frontend.networkPolicy.scraper.from`, through the
-  `scraperRule` helper of the `ostendorf-netpol` library chart. The rule is always on while
-  the policy is on, and an empty list fails the render. The feed has an admin listener on
-  8081 too, but no scraper rule yet. Issue #218 adds it with the feed ServiceMonitor.
-- `metrics.serviceMonitor.enabled` renders a ServiceMonitor for the API and the frontend,
-  port `admin`, path `/metrics`. It is off by default.
+- One NetworkPolicy per part. All three admit their metrics port from
+  `networkPolicy.scraper.from`, `frontend.networkPolicy.scraper.from` and
+  `feed.networkPolicy.scraper.from`, through the `scraperRule` helper of the
+  `ostendorf-netpol` library chart. The rule is always on while the policy is on, and an
+  empty list fails the render.
+- `metrics.serviceMonitor.enabled` renders a ServiceMonitor for the API, the frontend and
+  the feed (while `feed.enabled`), port `metrics`, path `/metrics`, selecting the metrics
+  Services. It is off by default.
 - The library comes from ghcr. `task helm:deps` builds it into `charts/ostendorf.tech/charts/`,
   which is gitignored, and no `Chart.lock` is committed.
 - `scripts/validate-chart.sh` renders it for its default values and every documented

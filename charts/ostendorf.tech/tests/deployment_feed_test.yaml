@@ -74,7 +74,7 @@ tests:
           path: metadata.labels["app.kubernetes.io/component"]
           value: feed
 
-  - it: exposes exactly two container ports, http from feed.service.port and admin from feed.service.adminPort
+  - it: exposes exactly two container ports, http from feed.service.port and metrics from feed.service.metricsPort
     asserts:
       - equal:
           path: spec.template.spec.containers[0].ports
@@ -82,41 +82,41 @@ tests:
             - name: http
               containerPort: 8080
               protocol: TCP
-            - name: admin
+            - name: metrics
               containerPort: 8081
               protocol: TCP
 
-  - it: follows a non-default feed.service.adminPort for the admin container port
+  - it: follows a non-default feed.service.metricsPort for the metrics container port
     set:
       feed:
         service:
-          adminPort: 9000
+          metricsPort: 9000
     asserts:
       - equal:
           path: spec.template.spec.containers[0].ports[1]
           value:
-            name: admin
+            name: metrics
             containerPort: 9000
             protocol: TCP
 
-  - it: probes healthz for liveness and readyz for readiness, both on the admin port, never the reverse
+  - it: probes healthz for liveness and readyz for readiness, both on the metrics port, never the reverse
     asserts:
       - equal:
           path: spec.template.spec.containers[0].livenessProbe.httpGet.path
           value: /healthz
       - equal:
           path: spec.template.spec.containers[0].livenessProbe.httpGet.port
-          value: admin
+          value: metrics
       - equal:
           path: spec.template.spec.containers[0].readinessProbe.httpGet.path
           value: /readyz
       - equal:
           path: spec.template.spec.containers[0].readinessProbe.httpGet.port
-          value: admin
+          value: metrics
       - isNull:
           path: spec.template.spec.containers[0].startupProbe
 
-  - it: probes healthz for startup on the admin port when enabled
+  - it: probes healthz for startup on the metrics port when enabled
     set:
       feed:
         startupProbe:
@@ -127,7 +127,7 @@ tests:
           value: /healthz
       - equal:
           path: spec.template.spec.containers[0].startupProbe.httpGet.port
-          value: admin
+          value: metrics
 
   - it: wires every plain env var with its documented defaults
     asserts:

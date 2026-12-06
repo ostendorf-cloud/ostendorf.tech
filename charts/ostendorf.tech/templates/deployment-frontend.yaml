@@ -67,8 +67,8 @@ spec:
             - name: http
               containerPort: {{ .Values.frontend.service.port }}
               protocol: TCP
-            - name: admin
-              containerPort: {{ .Values.frontend.service.adminPort }}
+            - name: metrics
+              containerPort: {{ .Values.frontend.service.metricsPort }}
               protocol: TCP
           env:
             {{- with .Values.frontend.goMemLimit }}
@@ -119,7 +119,7 @@ spec:
               value: {{ .Values.operator.dataProtection | quote }}
             {{- end }}
             - name: ADMIN_ADDR
-              value: {{ .Values.config.adminListenAddr | quote }}
+              value: {{ .Values.config.metricsListenAddr | quote }}
             - name: SITE_URL
               value: {{ .Values.config.siteUrl | quote }}
             - name: LOG_LEVEL
@@ -155,7 +155,7 @@ spec:
           startupProbe:
             httpGet:
               path: /healthz
-              port: admin
+              port: metrics
             initialDelaySeconds: {{ .Values.frontend.startupProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.frontend.startupProbe.periodSeconds }}
             failureThreshold: {{ .Values.frontend.startupProbe.failureThreshold }}
@@ -163,14 +163,14 @@ spec:
           livenessProbe:
             httpGet:
               path: /healthz
-              port: admin
+              port: metrics
             initialDelaySeconds: {{ .Values.frontend.livenessProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.frontend.livenessProbe.periodSeconds }}
             failureThreshold: {{ .Values.frontend.livenessProbe.failureThreshold }}
           readinessProbe:
             httpGet:
               path: /readyz
-              port: admin
+              port: metrics
             initialDelaySeconds: {{ .Values.frontend.readinessProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.frontend.readinessProbe.periodSeconds }}
             failureThreshold: {{ .Values.frontend.readinessProbe.failureThreshold }}
