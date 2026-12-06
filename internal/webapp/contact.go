@@ -77,8 +77,10 @@ func truncateRunes(s string, n int) string {
 // buildContact builds govue's contact handlers from cfg. Missing keys or a
 // missing SMTP host are not an error: both routes then answer 503
 // not_configured and the site still starts. sender, when not nil, replaces
-// the SMTP sender, for a test.
-func (a *App) buildContact(cfg config.Config, sender mail.Sender, now func() time.Time) error {
+// the SMTP sender, for a test. countMail wraps the sender that results, so
+// mail_messages_total counts every contact mail; it is not called without a
+// sender.
+func (a *App) buildContact(cfg config.Config, sender mail.Sender, countMail func(mail.Sender) mail.Sender, now func() time.Time) error {
 	var service *pow.Service
 	keys := make([][]byte, 0, 2)
 	if len(cfg.ChallengeKey) > 0 {
@@ -106,6 +108,9 @@ func (a *App) buildContact(cfg config.Config, sender mail.Sender, now func() tim
 			return fmt.Errorf("contact smtp: %w", err)
 		}
 		sender = smtp
+	}
+	if sender != nil {
+		sender = countMail(sender)
 	}
 
 	// The site's own origin, taken from SITE_URL, is trusted explicitly, so
