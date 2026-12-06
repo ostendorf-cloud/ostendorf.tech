@@ -124,8 +124,10 @@ FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c
 
 COPY --from=build-feed /out/feed /usr/local/bin/feed
 
-# Matches feedconfig.DefaultListenAddr (":8081"). The feed serves /healthz,
-# /readyz and its API routes on this one port.
+# Matches feedconfig.DefaultListenAddr (":8080") and DefaultAdminListenAddr
+# (":8081"). The feed serves its API routes, /healthz and /readyz on the first,
+# and /healthz, /readyz and /metrics on the admin listener.
+EXPOSE 8080
 EXPOSE 8081
 
 # Numeric, not "nonroot:nonroot": the uid/gid the base image's own nonroot
