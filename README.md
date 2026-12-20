@@ -13,7 +13,7 @@
 The site shows services, bands and contact of an event technology business, in German and English. It runs as three images:
 
 - `frontend`: the prerendered pages, served by `static-server`. Not in this repository yet.
-- `api`: the contact form and the proxy for the Instagram posts. Not in this repository yet.
+- `api`: the contact form, the proxy for the Instagram posts and the facts of the operator, under `/v1`. It runs as one replica.
 - `feed`: keeps the latest Instagram posts and their pictures in memory and serves them to the API. Visitors never connect to Instagram or Meta until they click a link.
 
 ## 🚀 Run it locally
@@ -24,6 +24,39 @@ task dev
 ```
 
 `task up` builds the images and runs them through Compose. [CONTRIBUTING.md](CONTRIBUTING.md) lists the ports and the checks.
+
+## ⚙️ Configuration of the API image
+
+A variable marked with `_FILE` also reads its value from the file named in `<NAME>_FILE`. The API refuses to start when a required variable is missing and names every problem it finds.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `LISTEN_ADDR` | `:8080` | Address of the public listener. |
+| `ADMIN_ADDR` | `:8081` | Address of `/healthz`, `/readyz` and `/metrics`. Must differ from `LISTEN_ADDR`. |
+| `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error`. |
+| `SITE_URL` | `https://ostendorf.tech` | Public address of the site. Its origin is the only origin that may send the contact form, and its host binds the proofs of work. |
+| `TRUSTED_PROXIES` | none | Comma separated addresses or CIDR ranges of the proxies in front of the API. Only their `X-Forwarded-For` is believed. |
+| `FEED_URL` | none | Address of the feed service. Without it `/v1/instagram` is always empty. |
+| `FEED_REFRESH_INTERVAL` | `5m` | How often the posts are loaded again, 1 minute to 24 hours. |
+| `SMTP_HOST` | none | Mail server. Without it the contact form answers 503 `not_configured`. |
+| `SMTP_PORT` | `587` | Port 465 uses TLS from the first byte. Any other port must offer STARTTLS. |
+| `SMTP_USERNAME`, `SMTP_USERNAME_FILE` | none | User name of the mail server. Set with the password or not at all. |
+| `SMTP_PASSWORD`, `SMTP_PASSWORD_FILE` | none | Password of the mail server. The only secret of the API. |
+| `SMTP_PLAIN` | `false` | Sends without TLS. Only for the local mail catcher. Refused with a user name or password. |
+| `CONTACT_TO` | none, required | Address that receives the messages. |
+| `CONTACT_FROM` | `ostendorf.tech <no-reply@ostendorf.cloud>` | Sender of the messages. |
+| `CONTACT_RATE_LIMIT_BURST` | `5` | Submissions one client address may send within `CONTACT_RATE_LIMIT_PER`, 1 to 100000. |
+| `CONTACT_RATE_LIMIT_PER` | `10m` | The period of that limit, 1 second to 24 hours. |
+| `OPERATOR_NAME` | none, required | Name of the business. |
+| `OPERATOR_CITY` | none, required | City of the business. |
+| `OPERATOR_EMAIL` | none, required | Contact address of the business. |
+| `OPERATOR_PHONE` | none | Phone number. Left out of the answer when empty. |
+
+The API also limits `GET /v1/contact/challenge` to 10 requests per 20 seconds per client address and the whole process to 50 mails per hour. These two limits are not configurable.
+
+`api version` and `api --version` print the version. `api healthcheck` is the container health check.
+
+To see a contact mail locally, run `task dev` or `task up`, open `http://127.0.0.1:8025` and send the form through the frontend. Every mail the API sends shows there. A request by hand needs a solved challenge: `GET /v1/contact/challenge`, then the number whose SHA-256 of `salt` followed by the number equals `challenge`, sent as `pow` after three seconds.
 
 ## ⚙️ Configuration of the feed image
 
