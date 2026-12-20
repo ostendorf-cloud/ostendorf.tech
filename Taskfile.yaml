@@ -13,7 +13,9 @@ tasks:
     deps:
       - check:commit-signatures
       - check:commit-signoff
+      - check:api-lint
       - check:commit-subjects
+      - check:generate
       - check:gitignore
       - check:go-lint
       - check:go-test
@@ -23,6 +25,11 @@ tasks:
       - check:scripts-test
       - check:spelling
       - check:wording
+
+  check:api-lint:
+    desc: Lint of the OpenAPI file
+    cmds:
+      - vacuum lint -d api/openapi.yaml
 
   check:commit-signatures:
     desc: GitHub reports every commit of the pull request as verified. Skipped outside a pull request
@@ -44,6 +51,12 @@ tasks:
       HEAD: '{{.HEAD | default "HEAD"}}'
     cmds:
       - python scripts/check_commits.py subjects "{{.BASE}}" "{{.HEAD}}"
+
+  check:generate:
+    desc: The generated code matches api/openapi.yaml. Generates again and fails on a difference
+    cmds:
+      - task: generate
+      - git diff --exit-code -- internal/apigen
 
   check:gitignore:
     desc: The .gitignore matches the stacks of its managed region
@@ -104,11 +117,22 @@ tasks:
     cmds:
       - gitignore-sync sync
 
+  generate:
+    desc: Generate the server code from api/openapi.yaml
+    cmds:
+      - oapi-codegen -config api/oapi-codegen.yaml api/openapi.yaml
+
   build:
     desc: Build every component
     deps:
+      - build:api
       - build:feed
       - build:fakefeed
+
+  build:api:
+    desc: Build the API binary into bin/
+    cmds:
+      - go build -trimpath -ldflags "-X main.version={{.VERSION}} -X main.revision={{.REVISION}}" -o bin/api ./cmd/api
 
   build:feed:
     desc: Build the feed binary into bin/
@@ -125,24 +149,35 @@ tasks:
     cmds:
       - "{{.COMPOSE}} --profile app build"
 
+  image:api:
+    desc: Build the image of the API
+    cmds:
+      - "{{.COMPOSE}} --profile app build api"
+
   image:feed:
     desc: Build the image of the feed service
     cmds:
       - "{{.COMPOSE}} --profile app build feed"
 
   dev:
-    desc: OpenBao with a fake token and the fake feed service through Compose, the feed on the host
+    desc: The mail catcher and the fake feed service through Compose, the API on the host. Mails show at http://127.0.0.1:8025
     env:
-      OPENBAO_ADDR: http://127.0.0.1:8200
-      OPENBAO_AUTH_METHOD: token
-      OPENBAO_TOKEN: local-dev-token
-      LISTEN_ADDR: 127.0.0.1:8080
-      ADMIN_ADDR: 127.0.0.1:8081
+      LISTEN_ADDR: 127.0.0.1:8082
+      ADMIN_ADDR: 127.0.0.1:8083
       LOG_LEVEL: debug
+      SITE_URL: http://localhost:3000
+      FEED_URL: http://127.0.0.1:9081
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORT: "1025"
+      SMTP_PLAIN: "true"
+      CONTACT_TO: inbox@example.org
+      OPERATOR_NAME: Muster Veranstaltungstechnik
+      OPERATOR_CITY: Musterstadt
+      OPERATOR_EMAIL: kontakt@example.org
+      OPERATOR_PHONE: "+49 123 456789"
     cmds:
-      - "{{.COMPOSE}} up --detach --build --wait openbao fakefeed"
-      - "{{.COMPOSE}} run --rm openbao-seed"
-      - go run ./cmd/feed
+      - "{{.COMPOSE}} up --detach --build --wait mailpit fakefeed"
+      - go run ./cmd/api
 
   up:
     desc: Build the images and run everything through Compose
