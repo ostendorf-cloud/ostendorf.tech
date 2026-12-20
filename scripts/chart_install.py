@@ -183,7 +183,7 @@ def policy_text() -> str:
 
 
 def bao_commands(token: str, refreshed_at: str) -> list[tuple[list[str], str | None]]:
-    """The setup of OpenBao: the audit device, the login, the role, the policy and the secret.
+    """The setup of OpenBao: the login, the role, the policy and the secret.
     Each entry is the arguments of `bao` and the text for its standard input."""
     return [
         (["auth", "enable", "kubernetes"], None),
