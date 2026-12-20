@@ -168,11 +168,55 @@ class Commands(unittest.TestCase):
         values = (chart_install.CHART / "ci" / "install-values.yaml").read_text()
         self.assertIn("syncInterval: 1m", values)
 
-    def test_the_image_is_built_from_the_containerfile_of_the_feed(self) -> None:
-        (command,) = chart_install.build_commands("podman")
-        self.assertIn("build/feed/Containerfile", command)
-        self.assertIn(chart_install.FEED, command)
-        self.assertEqual(command[-1], ".")
+    def test_the_install_uses_the_local_images_of_the_api_and_the_frontend(self) -> None:
+        command = chart_install.install_command()
+        for component in ("api", "frontend"):
+            self.assertIn(f"{component}.imagePullPolicy=Never", command)
+            self.assertIn(f"{component}.imageTag=local", command)
+            self.assertIn(
+                f"{component}.imageRepository=localhost/ostendorf-tech-{component}", command
+            )
+            self.assertIn(f"{component}.networkPolicyEnabled=true", command)
+
+    def test_every_image_is_built_from_its_containerfile(self) -> None:
+        commands = chart_install.build_commands("podman")
+        built = {
+            command[command.index("-f") + 1]: command[command.index("-t") + 1]
+            for command in commands
+        }
+        self.assertEqual(
+            built,
+            {
+                "build/feed/Containerfile": chart_install.FEED,
+                "build/api/Containerfile": chart_install.API,
+                "build/web/Containerfile": chart_install.FRONTEND,
+            },
+        )
+        for command in commands:
+            self.assertEqual(command[-1], ".")
+
+    def test_the_install_values_admit_one_namespace_for_the_api_and_the_frontend(self) -> None:
+        values = (chart_install.CHART / "ci" / "install-values.yaml").read_text()
+        namespace = f"kubernetes.io/metadata.name: {chart_install.INGRESS_NAMESPACE}"
+        self.assertEqual(values.count(namespace), 2)
+        self.assertNotIn(chart_install.OTHER_NAMESPACE, values)
+
+    def test_the_names_are_the_names_the_chart_gives_the_services(self) -> None:
+        self.assertEqual(chart_install.API_NAME, "site-ostendorf-tech-api")
+        self.assertEqual(chart_install.FRONTEND_NAME, "site-ostendorf-tech-frontend")
+
+    def test_the_served_requests_are_those_of_the_test_pods(self) -> None:
+        urls = [url for url, _, _ in chart_install.served_requests()]
+        self.assertEqual(
+            urls,
+            [
+                f"http://{chart_install.API_HOST}:8080/v1/operator",
+                f"http://{chart_install.FRONTEND_HOST}:3000/",
+                f"http://{chart_install.FRONTEND_HOST}:3000/config.json",
+            ],
+        )
+        pod = (chart_install.CHART / "templates" / "tests" / "test-api.yaml").read_text()
+        self.assertIn("/v1/operator", pod)
 
     def test_a_failed_step_prints_the_pods_their_description_and_their_logs(self) -> None:
         commands = [" ".join(c) for c in chart_install.diagnostic_commands("ns")]
