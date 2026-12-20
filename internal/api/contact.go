@@ -8,6 +8,7 @@ import (
 	"io"
 	"mime"
 	"net/http"
+	"unicode/utf8"
 
 	"github.com/ostendorf-cloud/ostendorf.tech/internal/apigen"
 	"github.com/ostendorf-cloud/ostendorf.tech/internal/logging"
@@ -140,19 +141,37 @@ func powProblem(err error) *problem.Error {
 	}
 }
 
-const subjectNameRunes = 80
+const (
+	subjectPrefix    = "Kontaktanfrage von "
+	subjectEllipsis  = "…"
+	subjectNameRunes = 80
+)
+
+// subjectName cuts a name so that the whole subject fits in mail.MaxSubjectBytes, on a rune
+// boundary, and in subjectNameRunes runes.
+func subjectName(name string) string {
+	if utf8.RuneCountInString(name) <= subjectNameRunes && len(subjectPrefix)+len(name) <= mail.MaxSubjectBytes {
+		return name
+	}
+	budget := mail.MaxSubjectBytes - len(subjectPrefix) - len(subjectEllipsis)
+	var out []rune
+	size := 0
+	for _, r := range name {
+		if len(out) >= subjectNameRunes || size+utf8.RuneLen(r) > budget {
+			break
+		}
+		out = append(out, r)
+		size += utf8.RuneLen(r)
+	}
+	return string(out) + subjectEllipsis
+}
 
 func (s *Server) message(f contactFields) mail.Message {
-	name := []rune(f.name)
-	subjectName := f.name
-	if len(name) > subjectNameRunes {
-		subjectName = string(name[:subjectNameRunes]) + "…"
-	}
 	return mail.Message{
 		From:    s.cfg.ContactFrom,
 		To:      []string{s.cfg.ContactTo},
 		ReplyTo: f.email,
-		Subject: "Kontaktanfrage von " + subjectName,
+		Subject: subjectPrefix + subjectName(f.name),
 		Body: "Neue Kontaktanfrage über das Formular auf ostendorf.tech\n\n" +
 			"Name: " + f.name + "\n" +
 			"E-Mail: " + f.email + "\n\n" +

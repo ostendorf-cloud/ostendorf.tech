@@ -592,3 +592,33 @@ func TestSecurityHeaders(t *testing.T) {
 		}
 	}
 }
+
+func TestContactMailBuildsForLongMultiByteNames(t *testing.T) {
+	t.Parallel()
+	names := map[string]string{
+		"cjk":       strings.Repeat("中", 200),
+		"emoji":     strings.Repeat("😀", 200),
+		"ascii":     strings.Repeat("n", 200),
+		"mixed":     strings.Repeat("aä中😀", 50),
+		"short cjk": strings.Repeat("中", 79),
+	}
+	for name, value := range names {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			e := newEnv(t)
+			b := validBody(e.solvedPow(t))
+			b["name"] = value
+			rec := e.do(t, http.MethodPost, "/v1/contact", jsonOf(t, b), jsonHeaders)
+			if rec.Code != 204 || e.sender.count() != 1 {
+				t.Fatalf("%d %s", rec.Code, rec.Body.String())
+			}
+			m := e.sender.sent[0]
+			if _, err := mail.Build(m); err != nil {
+				t.Errorf("the sent message does not build: %v", err)
+			}
+			if !strings.Contains(m.Body, "Name: "+value) {
+				t.Error("the body lost the full name")
+			}
+		})
+	}
+}
