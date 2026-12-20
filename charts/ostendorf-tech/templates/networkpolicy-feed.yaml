@@ -1,0 +1,62 @@
+{{- if .Values.feed.networkPolicyEnabled }}
+{{- $ctx := dict "root" . "component" "feed" }}
+{{- $feed := .Values.feed }}
+{{- if not $feed.networkPolicyScraperFrom }}
+{{- fail "feed.networkPolicyScraperFrom must name the scraper: a rule without a source would admit every pod" }}
+{{- end }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "ostendorf-tech.componentName" $ctx }}
+  labels:
+    {{- include "ostendorf-tech.labels" $ctx | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "ostendorf-tech.selectorLabels" $ctx | nindent 6 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  # The kubelet probes need no rule: the traffic of the node of a pod is always allowed.
+  ingress:
+    # The posts port: only the pods of the component api of this release, in this namespace.
+    # A podSelector without a namespaceSelector means the namespace of the policy.
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "ostendorf-tech.selectorLabels" (dict "root" . "component" "api") | nindent 14 }}
+      ports:
+        - protocol: TCP
+          port: 8080
+    # The admin port with health, readiness and metrics: only the scraper.
+    - from:
+        {{- toYaml $feed.networkPolicyScraperFrom | nindent 8 }}
+      ports:
+        - protocol: TCP
+          port: 8081
+  egress:
+    # DNS, scoped by destination when networkPolicyDns names one.
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+      {{- with $feed.networkPolicyDns }}
+      to:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    # OpenBao, scoped by destination when networkPolicyOpenBao names one.
+    - ports:
+        - protocol: TCP
+          port: {{ $feed.openBaoPort }}
+      {{- with $feed.networkPolicyOpenBao }}
+      to:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    # Meta's Graph API over HTTPS. This rule is scoped by port only, on purpose: Meta serves it
+    # from a CDN without a fixed range of addresses, so a destination would go stale. Of the three
+    # rules it is the one that admits any destination on its port.
+    - ports:
+        - protocol: TCP
+          port: 443
+{{- end }}

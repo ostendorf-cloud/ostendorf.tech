@@ -1,0 +1,82 @@
+{{- $ctx := dict "root" . "component" "feed" }}
+{{- $feed := .Values.feed }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ostendorf-tech.componentName" $ctx }}
+  labels:
+    {{- include "ostendorf-tech.labels" $ctx | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "ostendorf-tech.selectorLabels" $ctx | nindent 6 }}
+  template:
+    metadata:
+      {{- with $feed.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "ostendorf-tech.labels" $ctx | nindent 8 }}
+        {{- with $feed.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "ostendorf-tech.componentName" $ctx }}
+      automountServiceAccountToken: true
+      {{- with include "ostendorf-tech.podSecurityContext" $feed }}
+      securityContext:
+        {{- . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: feed
+          image: {{ include "ostendorf-tech.image" (dict "root" . "values" $feed) | quote }}
+          imagePullPolicy: {{ $feed.imagePullPolicy }}
+          {{- with include "ostendorf-tech.securityContext" $feed }}
+          securityContext:
+            {{- . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: admin
+              containerPort: 8081
+              protocol: TCP
+          env:
+            {{- include "ostendorf-tech.feedEnv" . | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: admin
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: {{ $feed.readinessProbePath }}
+              port: admin
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          {{- with $feed.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- with $feed.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $feed.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $feed.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

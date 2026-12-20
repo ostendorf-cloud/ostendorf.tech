@@ -1,0 +1,251 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "nameOverride": {
+      "type": "string"
+    },
+    "fullnameOverride": {
+      "type": "string"
+    },
+    "imagePullSecrets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "testImage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "tag",
+        "digest"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tag": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^$|^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "feed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "imageRepository",
+        "imageTag",
+        "imageDigest",
+        "imagePullPolicy",
+        "hardeningEnabled",
+        "podSecurityContext",
+        "securityContext",
+        "resources",
+        "goMemLimit",
+        "logLevel",
+        "postCount",
+        "postsPerRequest",
+        "syncInterval",
+        "tokenRefreshAge",
+        "apiVersion",
+        "openBaoAddr",
+        "openBaoAuthPath",
+        "openBaoRole",
+        "openBaoSecretPath",
+        "openBaoSecretKeyAccessToken",
+        "openBaoSecretKeyRefreshedAt",
+        "readinessProbePath",
+        "extraEnv",
+        "networkPolicyEnabled",
+        "networkPolicyScraperFrom",
+        "networkPolicyDns",
+        "networkPolicyOpenBao",
+        "openBaoPort",
+        "podAnnotations",
+        "podLabels",
+        "nodeSelector",
+        "tolerations",
+        "affinity"
+      ],
+      "properties": {
+        "imageRepository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "imageTag": {
+          "type": "string"
+        },
+        "imageDigest": {
+          "type": "string",
+          "pattern": "^$|^sha256:[0-9a-f]{64}$"
+        },
+        "imagePullPolicy": {
+          "enum": [
+            "Always",
+            "IfNotPresent",
+            "Never"
+          ]
+        },
+        "hardeningEnabled": {
+          "type": "boolean"
+        },
+        "podSecurityContext": {
+          "type": "object"
+        },
+        "securityContext": {
+          "type": "object"
+        },
+        "resources": {
+          "type": "object"
+        },
+        "goMemLimit": {
+          "type": "string",
+          "pattern": "^$|^[0-9]+(B|KiB|MiB|GiB|TiB)?$"
+        },
+        "logLevel": {
+          "enum": [
+            "debug",
+            "info",
+            "warn",
+            "error"
+          ]
+        },
+        "postCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "postsPerRequest": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "syncInterval": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tokenRefreshAge": {
+          "type": "string",
+          "minLength": 1
+        },
+        "apiVersion": {
+          "type": "string",
+          "pattern": "^v[0-9]+\\.[0-9]+$"
+        },
+        "openBaoAddr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "openBaoAuthPath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "openBaoRole": {
+          "type": "string",
+          "minLength": 1
+        },
+        "openBaoSecretPath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "openBaoSecretKeyAccessToken": {
+          "type": "string",
+          "minLength": 1
+        },
+        "openBaoSecretKeyRefreshedAt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "readinessProbePath": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "extraEnv": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "networkPolicyEnabled": {
+          "type": "boolean"
+        },
+        "networkPolicyScraperFrom": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "networkPolicyDns": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "networkPolicyOpenBao": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "openBaoPort": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "podAnnotations": {
+          "type": "object"
+        },
+        "podLabels": {
+          "type": "object"
+        },
+        "nodeSelector": {
+          "type": "object"
+        },
+        "tolerations": {
+          "type": "array"
+        },
+        "affinity": {
+          "type": "object"
+        }
+      },
+      "if": {
+        "properties": {
+          "hardeningEnabled": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "podSecurityContext": {
+            "maxProperties": 0
+          },
+          "securityContext": {
+            "maxProperties": 0
+          }
+        }
+      }
+    }
+  }
+}

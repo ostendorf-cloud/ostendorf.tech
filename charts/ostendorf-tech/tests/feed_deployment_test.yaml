@@ -1,0 +1,250 @@
+suite: the Deployment of the feed
+templates:
+  - deployment-feed.yaml
+values:
+  - ../ci/minimal-values.yaml
+tests:
+  - it: runs one replica with the labels of its component
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 1
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-ostendorf-tech-feed
+      - equal:
+          path: spec.template.spec.serviceAccountName
+          value: RELEASE-NAME-ostendorf-tech-feed
+      - equal:
+          path: spec.template.spec.automountServiceAccountToken
+          value: true
+
+  - it: sets the environment from the defaults
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env
+          value:
+            - { name: LOG_LEVEL, value: info }
+            - { name: POST_COUNT, value: "200" }
+            - { name: POSTS_PER_REQUEST, value: "50" }
+            - { name: SYNC_INTERVAL, value: 1h }
+            - { name: TOKEN_REFRESH_AGE, value: 7d }
+            - { name: API_VERSION, value: v23.0 }
+            - { name: OPENBAO_ADDR, value: "https://openbao.openbao.svc:8200" }
+            - { name: OPENBAO_AUTH_METHOD, value: kubernetes }
+            - { name: OPENBAO_AUTH_PATH, value: kubernetes }
+            - { name: OPENBAO_ROLE, value: feed }
+            - { name: OPENBAO_JWT_FILE, value: /var/run/secrets/kubernetes.io/serviceaccount/token }
+            - { name: OPENBAO_SECRET_PATH, value: instagram.com/api-tokens/data/simonostendorf.vtech }
+            - { name: OPENBAO_SECRET_KEY_ACCESS_TOKEN, value: access_token }
+            - { name: OPENBAO_SECRET_KEY_REFRESHED_AT, value: refreshed_at }
+            - { name: GOMEMLIMIT, value: 230MiB }
+
+  - it: takes every setting from its value
+    set:
+      feed.logLevel: debug
+      feed.postCount: 0
+      feed.postsPerRequest: 100
+      feed.syncInterval: 5m
+      feed.tokenRefreshAge: 30d
+      feed.apiVersion: v24.0
+      feed.openBaoAuthPath: k8s
+      feed.openBaoSecretPath: kv/data/other
+      feed.openBaoSecretKeyAccessToken: token
+      feed.openBaoSecretKeyRefreshedAt: time
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: LOG_LEVEL, value: debug }
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: POST_COUNT, value: "0" }
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: POSTS_PER_REQUEST, value: "100" }
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: SYNC_INTERVAL, value: 5m }
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: TOKEN_REFRESH_AGE, value: 30d }
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: API_VERSION, value: v24.0 }
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: OPENBAO_AUTH_PATH, value: k8s }
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: OPENBAO_SECRET_PATH, value: kv/data/other }
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: OPENBAO_SECRET_KEY_ACCESS_TOKEN, value: token }
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: OPENBAO_SECRET_KEY_REFRESHED_AT, value: time }
+
+  - it: sets no listen address, so the defaults 8080 and 8081 apply
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content: { name: LISTEN_ADDR, value: ":8080" }
+      - equal:
+          path: spec.template.spec.containers[0].ports
+          value:
+            - { name: http, containerPort: 8080, protocol: TCP }
+            - { name: admin, containerPort: 8081, protocol: TCP }
+
+  - it: sets GOMEMLIMIT from its value
+    set:
+      feed.goMemLimit: 900MiB
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: GOMEMLIMIT, value: 900MiB }
+
+  - it: omits GOMEMLIMIT when its value is empty
+    set:
+      feed.goMemLimit: ""
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content: { name: GOMEMLIMIT, value: "" }
+      - notExists:
+          path: spec.template.spec.containers[0].env[?(@.name == "GOMEMLIMIT")]
+
+  - it: probes health for liveness and readiness on the admin port
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet
+          value: { path: /healthz, port: admin }
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet
+          value: { path: /readyz, port: admin }
+
+  - it: takes the path of the readiness probe from its value
+    set:
+      feed.readinessProbePath: /healthz
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.path
+          value: /healthz
+
+  - it: takes the image tag from appVersion
+    chart:
+      appVersion: "4.5.6"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/ostendorf-cloud/ostendorf-tech-feed:4.5.6
+
+  - it: takes the image tag from its value
+    set:
+      feed.imageTag: "1.2.3"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/ostendorf-cloud/ostendorf-tech-feed:1.2.3
+
+  - it: lets the digest win over the tag
+    set:
+      feed.imageTag: "1.2.3"
+      feed.imageDigest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/ostendorf-cloud/ostendorf-tech-feed@sha256:0000000000000000000000000000000000000000000000000000000000000000
+
+  - it: sets no resources by default and takes them from its value
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].resources
+  - it: takes resources from its value
+    set:
+      feed.resources:
+        limits:
+          memory: 256Mi
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources.limits.memory
+          value: 256Mi
+
+  - it: fails without the address of OpenBao
+    set:
+      feed.openBaoAddr: ""
+    asserts:
+      - failedTemplate: {}
+
+  - it: fails without the role
+    set:
+      feed.openBaoRole: ""
+    asserts:
+      - failedTemplate: {}
+
+  - it: adds extra variables in the order of their names
+    set:
+      feed.extraEnv:
+        TZ: UTC
+        HTTPS_PROXY: http://proxy.example.com:3128
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[15]
+          value: { name: HTTPS_PROXY, value: "http://proxy.example.com:3128" }
+      - equal:
+          path: spec.template.spec.containers[0].env[16]
+          value: { name: TZ, value: UTC }
+
+  - it: rejects an extra variable that the chart sets itself
+    set:
+      feed.extraEnv:
+        OPENBAO_AUTH_METHOD: token
+    asserts:
+      - failedTemplate:
+          errorPattern: OPENBAO_AUTH_METHOD is set by the chart
+
+  - it: rejects the listen addresses as extra variables
+    set:
+      feed.extraEnv:
+        LISTEN_ADDR: ":9000"
+    asserts:
+      - failedTemplate: {}
+
+  - it: rejects an unknown value
+    set:
+      feed.replicas: 2
+    asserts:
+      - failedTemplate: {}
+
+  - it: takes pod metadata and scheduling from its values
+    set:
+      feed.podAnnotations: { example.com/a: b }
+      feed.podLabels: { example.com/team: web }
+      feed.nodeSelector: { kubernetes.io/os: linux }
+      feed.tolerations:
+        - { key: dedicated, operator: Exists }
+      feed.affinity:
+        podAntiAffinity: {}
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["example.com/a"]
+          value: b
+      - equal:
+          path: spec.template.metadata.labels["example.com/team"]
+          value: web
+      - equal:
+          path: spec.template.spec.nodeSelector["kubernetes.io/os"]
+          value: linux
+      - equal:
+          path: spec.template.spec.tolerations[0].key
+          value: dedicated
+      - exists:
+          path: spec.template.spec.affinity.podAntiAffinity
+
+  - it: passes the pull secrets
+    set:
+      imagePullSecrets:
+        - name: registry
+    asserts:
+      - equal:
+          path: spec.template.spec.imagePullSecrets[0].name
+          value: registry

@@ -1,0 +1,126 @@
+suite: the NetworkPolicy of the feed
+templates:
+  - networkpolicy-feed.yaml
+values:
+  - ../ci/minimal-values.yaml
+tests:
+  - it: selects the pods of the feed and restricts both directions
+    asserts:
+      - equal:
+          path: spec.podSelector.matchLabels
+          value:
+            app.kubernetes.io/name: ostendorf-tech
+            app.kubernetes.io/instance: RELEASE-NAME
+            app.kubernetes.io/component: feed
+      - equal:
+          path: spec.policyTypes
+          value: [Ingress, Egress]
+
+  - it: admits only the component api on the posts port
+    asserts:
+      - equal:
+          path: spec.ingress[0]
+          value:
+            from:
+              - podSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: ostendorf-tech
+                    app.kubernetes.io/instance: RELEASE-NAME
+                    app.kubernetes.io/component: api
+            ports:
+              - { protocol: TCP, port: 8080 }
+
+  - it: admits the scraper on the admin port
+    asserts:
+      - equal:
+          path: spec.ingress[1]
+          value:
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: monitoring
+            ports:
+              - { protocol: TCP, port: 8081 }
+      - lengthEqual:
+          path: spec.ingress
+          count: 2
+
+  - it: takes the scraper from its value
+    set:
+      feed.networkPolicyScraperFrom:
+        - podSelector:
+            matchLabels:
+              app: prometheus
+    asserts:
+      - equal:
+          path: spec.ingress[1].from
+          value:
+            - podSelector:
+                matchLabels:
+                  app: prometheus
+
+  - it: fails with an empty list of scrapers
+    set:
+      feed.networkPolicyScraperFrom: []
+    asserts:
+      - failedTemplate:
+          errorPattern: networkPolicyScraperFrom
+
+  - it: allows DNS, OpenBao and Meta
+    asserts:
+      - equal:
+          path: spec.egress[0]
+          value:
+            ports:
+              - { protocol: UDP, port: 53 }
+              - { protocol: TCP, port: 53 }
+            to:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: kube-system
+                podSelector:
+                  matchLabels:
+                    k8s-app: kube-dns
+      - equal:
+          path: spec.egress[1]
+          value:
+            ports:
+              - { protocol: TCP, port: 8200 }
+            to:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: openbao
+      - equal:
+          path: spec.egress[2]
+          value:
+            ports:
+              - { protocol: TCP, port: 443 }
+      - lengthEqual:
+          path: spec.egress
+          count: 3
+
+  - it: takes the port of OpenBao and the destinations from the values
+    set:
+      feed.openBaoPort: 8443
+      feed.networkPolicyDns: []
+      feed.networkPolicyOpenBao:
+        - ipBlock:
+            cidr: 10.0.0.0/24
+    asserts:
+      - notExists:
+          path: spec.egress[0].to
+      - equal:
+          path: spec.egress[1]
+          value:
+            ports:
+              - { protocol: TCP, port: 8443 }
+            to:
+              - ipBlock:
+                  cidr: 10.0.0.0/24
+
+  - it: renders nothing when the policy is off
+    set:
+      feed.networkPolicyEnabled: false
+    asserts:
+      - hasDocuments:
+          count: 0

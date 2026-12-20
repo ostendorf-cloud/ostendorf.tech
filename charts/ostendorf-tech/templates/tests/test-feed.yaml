@@ -1,0 +1,51 @@
+{{- /*
+The test pod requests the posts of the feed through its Service, so a Service without endpoints
+fails the test. It carries the labels of the component api, which the NetworkPolicy of the feed
+admits on port 8080. Any HTTP status passes, because a feed without a successful sync answers 503.
+*/}}
+{{- $ctx := dict "root" . "component" "api" }}
+{{- $feed := .Values.feed }}
+{{- $service := include "ostendorf-tech.componentName" (dict "root" . "component" "feed") }}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "ostendorf-tech.componentName" (dict "root" . "component" "test-feed") }}
+  labels:
+    {{- include "ostendorf-tech.labels" $ctx | nindent 4 }}
+    ostendorf-tech-role: test
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  {{- with .Values.imagePullSecrets }}
+  imagePullSecrets:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with include "ostendorf-tech.podSecurityContext" $feed }}
+  securityContext:
+    {{- . | nindent 4 }}
+  {{- end }}
+  containers:
+    - name: check
+      image: {{ include "ostendorf-tech.testImage" .Values.testImage | quote }}
+      imagePullPolicy: IfNotPresent
+      {{- with include "ostendorf-tech.securityContext" $feed }}
+      securityContext:
+        {{- . | nindent 8 }}
+      {{- end }}
+      command: ["/bin/sh", "-ec"]
+      args:
+        - |
+          url={{ printf "http://%s:8080/api/v1/posts" $service | quote }}
+          # The Service takes a moment to route to the pod.
+          for attempt in $(seq 1 30); do
+            status=$(curl --silent --output /dev/null --max-time 5 --write-out '%{http_code}' "$url" || true)
+            case "$status" in
+              [1-5][0-9][0-9]) echo "GET $url: $status"; exit 0 ;;
+            esac
+            sleep 2
+          done
+          echo "GET $url: no HTTP answer"
+          exit 1

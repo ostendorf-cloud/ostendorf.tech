@@ -25,6 +25,20 @@ task dev
 
 `task up` builds the images and runs them through Compose. [CONTRIBUTING.md](CONTRIBUTING.md) lists the ports and the checks.
 
+## ☸️ Install on Kubernetes
+
+The chart is published as an OCI artifact. It holds only the feed for now. The API and the frontend come into it when their images exist.
+
+```sh
+helm install ostendorf-tech oci://ghcr.io/ostendorf-cloud/charts/ostendorf-tech \
+  --version <version> \
+  --namespace ostendorf-tech --create-namespace \
+  --set feed.openBaoAddr=https://openbao.openbao.svc:8200 \
+  --set feed.openBaoRole=ostendorf-tech-feed
+```
+
+The feed has no public route. [charts/ostendorf-tech/README.md](charts/ostendorf-tech/README.md) lists every value and the role and policy that the feed needs in OpenBao.
+
 ## 🌐 The web image
 
 `web/` is a Nuxt 4 site on the shared `@ostendorf-cloud/ui` layer. `nuxt generate` prerenders `/de/`, `/en/`, `/de/terms/` and `/en/terms/`, and the image copies the files onto `static-server` (`build/web/Containerfile`). It listens on port 3000. `task dev` starts the Nuxt dev server on `127.0.0.1:3000`, `task build:web` writes `web/.output/public` and `task image:web` builds the image.

@@ -1,0 +1,94 @@
+# -- Override of the chart name.
+nameOverride: ""
+# -- Override of the base name of the resources.
+fullnameOverride: ""
+# -- Secrets for pulling the images, as a list of `{name: secret}`.
+imagePullSecrets: []
+
+testImage:
+  # -- Repository of the image of `helm test`, a small image with `curl`. The test pod requests the Service of the feed with it.
+  repository: curlimages/curl
+  # -- Tag of the test image.
+  tag: "8.24.0"
+  # -- Digest of the test image. The default pins the tag. Renovate keeps all three values current.
+  digest: "sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c"
+
+feed:
+  # -- Image repository.
+  imageRepository: "ghcr.io/ostendorf-cloud/ostendorf-tech-feed"
+  # -- Image tag. Empty means the `appVersion` of the chart.
+  imageTag: ""
+  # -- Image digest, for example `sha256:...`. It wins over the tag.
+  imageDigest: ""
+  # -- Image pull policy.
+  imagePullPolicy: IfNotPresent
+  # -- Container hardening: user 65532 that is not root, read-only root file system, no capabilities, no privilege escalation and seccomp `RuntimeDefault`. Turn it off only when your platform needs other settings, for example a user that it assigns. With it off the chart sets no security context of its own and `podSecurityContext` and `securityContext` apply. With it on they must be empty, and the schema rejects any other value.
+  hardeningEnabled: true
+  # -- Security context of the pod. It applies only when `hardeningEnabled` is `false`.
+  podSecurityContext: {}
+  # -- Security context of the container. It applies only when `hardeningEnabled` is `false`.
+  securityContext: {}
+  # -- Resources of the container. Empty means none are set. For example `{requests: {cpu: 10m, memory: 128Mi}, limits: {memory: 256Mi}}`, which fits the default of 200 posts.
+  resources: {}
+  # -- Memory limit of the Go runtime, written as `GOMEMLIMIT`, for example `230MiB`. Keep it at about 90 % of `resources.limits.memory`, so the runtime collects garbage before the kernel ends the pod, and raise it with `postCount`: every post costs the bytes of its picture. The default fits a limit of `256Mi` and the default 200 posts. Empty sets no variable.
+  goMemLimit: "230MiB"
+  # -- Log level: `debug`, `info`, `warn` or `error`.
+  logLevel: "info"
+  # -- Most posts that the feed keeps, `0` for the maximum of 10000. Scale `goMemLimit` with it.
+  postCount: 200
+  # -- Posts per call to Meta, 1 to 100.
+  postsPerRequest: 50
+  # -- How often the posts are loaded again, 1 minute to 24 hours, for example `1h`.
+  syncInterval: "1h"
+  # -- Age at which the access token is refreshed, 1 to 50 days, for example `7d`.
+  tokenRefreshAge: "7d"
+  # -- Version of Meta's Graph API.
+  apiVersion: "v23.0"
+  # -- Address of OpenBao, for example `https://openbao.openbao.svc:8200`. Required.
+  openBaoAddr: ""
+  # -- Mount of the Kubernetes login in OpenBao.
+  openBaoAuthPath: "kubernetes"
+  # -- Role of the Kubernetes login. It must be bound to the service account of the feed. Required.
+  openBaoRole: ""
+  # -- KV v2 data path of the secret with the Instagram token.
+  openBaoSecretPath: "instagram.com/api-tokens/data/simonostendorf.vtech"
+  # -- Key of the access token inside the secret.
+  openBaoSecretKeyAccessToken: "access_token"
+  # -- Key of the refresh time inside the secret.
+  openBaoSecretKeyRefreshedAt: "refreshed_at"
+  # -- Path of the readiness probe on the admin port. `/readyz` is ready only after a successful sync with Meta. Change it only for a test that has no valid token.
+  readinessProbePath: "/readyz"
+  # -- Extra environment variables as a map of name to value. A name that the chart sets itself fails the install.
+  extraEnv: {}
+  # -- Create a NetworkPolicy for the feed. It admits the API on the posts port, the scraper on the admin port, and allows DNS, OpenBao and Meta.
+  networkPolicyEnabled: true
+  # -- Sources that may reach the admin port, as a list of NetworkPolicy peers. It must not be empty while the policy is on. The default is every pod of the namespace `monitoring`.
+  networkPolicyScraperFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: monitoring
+  # -- Destinations of the DNS rule on port 53, as a list of NetworkPolicy peers. Empty allows any destination on that port. The default is the DNS pods of `kube-system`.
+  networkPolicyDns:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+  # -- Destinations of the OpenBao rule, as a list of NetworkPolicy peers. Empty allows any destination on `openBaoPort`. The default is every pod of the namespace `openbao`.
+  networkPolicyOpenBao:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: openbao
+  # -- Port of OpenBao for the egress rule. Keep it equal to the port in `openBaoAddr`.
+  openBaoPort: 8200
+  # -- Annotations of the pod.
+  podAnnotations: {}
+  # -- Labels of the pod.
+  podLabels: {}
+  # -- Node selector.
+  nodeSelector: {}
+  # -- Tolerations.
+  tolerations: []
+  # -- Affinity.
+  affinity: {}

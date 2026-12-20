@@ -1,0 +1,84 @@
+suite: the labels of every resource
+templates:
+  - serviceaccount-feed.yaml
+  - service-feed.yaml
+  - deployment-feed.yaml
+  - networkpolicy-feed.yaml
+  - templates/tests/test-feed.yaml
+values:
+  - ../ci/minimal-values.yaml
+chart:
+  version: 1.2.3+build
+  appVersion: "1.2.3"
+tests:
+  - it: carries the standard labels
+    asserts:
+      - equal:
+          path: metadata.labels["helm.sh/chart"]
+          value: ostendorf-tech-1.2.3_build
+      - equal:
+          path: metadata.labels["app.kubernetes.io/name"]
+          value: ostendorf-tech
+      - equal:
+          path: metadata.labels["app.kubernetes.io/instance"]
+          value: RELEASE-NAME
+      - equal:
+          path: metadata.labels["app.kubernetes.io/version"]
+          value: "1.2.3"
+      - equal:
+          path: metadata.labels["app.kubernetes.io/managed-by"]
+          value: Helm
+
+  - it: labels the resources of the feed with its component
+    template: service-feed.yaml
+    asserts:
+      - equal:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: feed
+
+  - it: selects with name, instance and component only
+    template: service-feed.yaml
+    asserts:
+      - equal:
+          path: spec.selector
+          value:
+            app.kubernetes.io/name: ostendorf-tech
+            app.kubernetes.io/instance: RELEASE-NAME
+            app.kubernetes.io/component: feed
+
+  - it: selects the pods of the Deployment with name, instance and component only
+    template: deployment-feed.yaml
+    asserts:
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: ostendorf-tech
+            app.kubernetes.io/instance: RELEASE-NAME
+            app.kubernetes.io/component: feed
+      - equal:
+          path: spec.template.metadata.labels["app.kubernetes.io/component"]
+          value: feed
+      - equal:
+          path: spec.template.metadata.labels["helm.sh/chart"]
+          value: ostendorf-tech-1.2.3_build
+
+  - it: lets the name override change the names and the name label
+    set:
+      nameOverride: site
+    template: deployment-feed.yaml
+    asserts:
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-site-feed
+      - equal:
+          path: metadata.labels["app.kubernetes.io/name"]
+          value: site
+
+  - it: lets the full name override replace the base of the names
+    set:
+      fullnameOverride: shop
+    template: service-feed.yaml
+    asserts:
+      - equal:
+          path: metadata.name
+          value: shop-feed
