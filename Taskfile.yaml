@@ -11,6 +11,8 @@ tasks:
   check:
     desc: Every check, in parallel
     deps:
+      - check:api-client
+      - check:api-lint
       - check:commit-signatures
       - check:commit-signoff
       - check:commit-subjects
@@ -22,7 +24,24 @@ tasks:
       - check:scripts-lint
       - check:scripts-test
       - check:spelling
+      - check:web-contrast
+      - check:web-i18n
+      - check:web-lint
+      - check:web-prerender
+      - check:web-test
+      - check:web-types
       - check:wording
+
+  check:api-client:
+    desc: The generated API client types match api/openapi.yaml
+    deps: [install:node]
+    cmds:
+      - pnpm --dir packages/api-client exec tsx scripts/generate.ts --check
+
+  check:api-lint:
+    desc: Lint of the OpenAPI file
+    cmds:
+      - vacuum lint --errors api/openapi.yaml
 
   check:commit-signatures:
     desc: GitHub reports every commit of the pull request as verified. Skipped outside a pull request
@@ -92,12 +111,84 @@ tasks:
     cmds:
       - python scripts/check_wording.py
 
+  check:web-contrast:
+    desc: Every text and control pair of the tokens in app.css has the contrast the skill theming asks for
+    cmds:
+      - python scripts/check_web_contrast.py
+
+  check:web-i18n:
+    desc: Both locale files have the same keys, no key is unused or missing, and no visible text is fixed in a component
+    cmds:
+      - python scripts/check_web_i18n.py
+
+  check:web-lint:
+    desc: ESLint and the format check of the web app and the API client
+    deps: [prepare:web]
+    cmds:
+      - pnpm --dir web exec eslint .
+      - pnpm exec prettier --check web packages
+
+  check:web-prerender:
+    desc: Builds the site and checks the prerendered pages, the redirect pages, the 404 page and the sitemap
+    deps: [build:web]
+    cmds:
+      - python scripts/check_web_prerender.py web/.output/public
+
+  check:web-test:
+    desc: Vitest component and unit tests of the web app
+    deps: [prepare:web]
+    cmds:
+      - pnpm --dir web exec vitest run
+
+  check:web-types:
+    desc: Types of the web app and the API client
+    deps: [prepare:web]
+    cmds:
+      - pnpm --dir web exec vue-tsc --noEmit
+      - pnpm --dir packages/api-client exec tsc --noEmit
+
+  install:node:
+    desc: Install the Node dependencies from the lockfile
+    sources:
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - web/package.json
+      - packages/api-client/package.json
+    cmds:
+      - pnpm install --frozen-lockfile
+
+  prepare:web:
+    desc: Generate the Nuxt types and the configuration of the tools
+    deps: [install:node]
+    cmds:
+      - pnpm --dir web exec nuxt prepare
+
+  generate:
+    desc: Generate every generated file
+    deps:
+      - generate:api-client
+
+  generate:api-client:
+    desc: Write the types of the API client from api/openapi.yaml
+    deps: [install:node]
+    cmds:
+      - pnpm --dir packages/api-client exec tsx scripts/generate.ts
+
   fmt:
-    desc: Format the Go code and the Python scripts
+    desc: Format the Go code, the Python scripts and the web app
     cmds:
       - golangci-lint fmt ./...
       - ruff format .
       - ruff check --fix .
+      - task: fmt:web
+
+  fmt:web:
+    desc: Format the web app and fix what ESLint can fix
+    deps: [prepare:web]
+    cmds:
+      - pnpm exec prettier --write web packages
+      - pnpm --dir web exec eslint --fix .
 
   gitignore:sync:
     desc: Render the managed region of the .gitignore again
@@ -109,11 +200,18 @@ tasks:
     deps:
       - build:feed
       - build:fakefeed
+      - build:web
 
   build:feed:
     desc: Build the feed binary into bin/
     cmds:
       - go build -trimpath -ldflags "-X main.version={{.VERSION}} -X main.revision={{.REVISION}}" -o bin/feed ./cmd/feed
+
+  build:web:
+    desc: Generate the prerendered site into web/.output/public
+    deps: [install:node]
+    cmds:
+      - pnpm --dir web exec nuxt generate
 
   build:fakefeed:
     desc: Build the fake feed service into bin/. It never ships
@@ -130,7 +228,18 @@ tasks:
     cmds:
       - "{{.COMPOSE}} --profile app build feed"
 
+  image:web:
+    desc: Build the image of the web site
+    cmds:
+      - "{{.COMPOSE}} --profile app build web"
+
   dev:
+    desc: The backing services through Compose, the feed on the host and the Nuxt dev server with reload
+    deps:
+      - dev:feed
+      - dev:web
+
+  dev:feed:
     desc: OpenBao with a fake token and the fake feed service through Compose, the feed on the host
     env:
       OPENBAO_ADDR: http://127.0.0.1:8200
@@ -143,6 +252,12 @@ tasks:
       - "{{.COMPOSE}} up --detach --build --wait openbao fakefeed"
       - "{{.COMPOSE}} run --rm openbao-seed"
       - go run ./cmd/feed
+
+  dev:web:
+    desc: The Nuxt dev server on 127.0.0.1:3000. The API is not proxied here, so the data sections stay empty
+    deps: [prepare:web]
+    cmds:
+      - pnpm --dir web exec nuxt dev
 
   up:
     desc: Build the images and run everything through Compose
@@ -162,7 +277,7 @@ tasks:
   clean:
     desc: Remove build output
     cmds:
-      - rm -rf bin .tmp
+      - rm -rf bin .tmp web/.output web/.nuxt
 
   release:next:
     desc: Show the next version and the changelog that the commits since the last tag demand. Writes nothing
