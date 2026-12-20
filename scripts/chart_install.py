@@ -3,9 +3,9 @@
 It builds the feed image, starts k3s in a privileged container with its NetworkPolicy controller
 on, imports the image, and runs OpenBao in development mode in the namespace `openbao`, behind a
 NetworkPolicy that admits only the namespace of the chart. OpenBao gets a file audit device on
-stdout, the Kubernetes login at `kubernetes`, a role bound to the service account of the feed, a
-policy for the secret and a generated fake token. The chart is installed with the NetworkPolicy
-on, and the script waits until the pods are ready.
+stdout from its server configuration, the Kubernetes login at `kubernetes`, a role bound to the
+service account of the feed, a policy for the secret and a generated fake token. The chart is
+installed with the NetworkPolicy on, and the script waits until the pods are ready.
 
 The fake token is refused by Meta, and the host of Meta is not configurable, so the feed never
 turns ready. The install values therefore point the readiness probe at `/healthz`. The script
@@ -98,6 +98,12 @@ def openbao_manifest(image: str) -> str:
             ],
         },
         {
+            "apiVersion": "v1",
+            "kind": "ConfigMap",
+            "metadata": {"name": "openbao-config", "namespace": OPENBAO_NAMESPACE},
+            "data": {"audit.hcl": AUDIT_CONFIG},
+        },
+        {
             "apiVersion": "apps/v1",
             "kind": "Deployment",
             "metadata": {"name": "openbao", "namespace": OPENBAO_NAMESPACE},
@@ -108,6 +114,7 @@ def openbao_manifest(image: str) -> str:
                     "metadata": {"labels": {"app": "openbao"}},
                     "spec": {
                         "serviceAccountName": "openbao",
+                        "volumes": [{"name": "config", "configMap": {"name": "openbao-config"}}],
                         "containers": [
                             {
                                 "name": "openbao",
@@ -117,10 +124,14 @@ def openbao_manifest(image: str) -> str:
                                     "-dev",
                                     f"-dev-root-token-id={OPENBAO_ROOT_TOKEN}",
                                     f"-dev-listen-address=0.0.0.0:{OPENBAO_PORT}",
+                                    "-config=/config/audit.hcl",
                                 ],
                                 "securityContext": {"capabilities": {"add": ["IPC_LOCK"]}},
                                 "ports": [{"name": "api", "containerPort": OPENBAO_PORT}],
                                 "readinessProbe": {"tcpSocket": {"port": "api"}},
+                                "volumeMounts": [
+                                    {"name": "config", "mountPath": "/config", "readOnly": True}
+                                ],
                             }
                         ],
                     },
@@ -161,6 +172,11 @@ def openbao_manifest(image: str) -> str:
     return "\n---\n".join(json.dumps(doc) for doc in docs)
 
 
+# The audit device comes from the server configuration. Since OpenBao 2.3.2 the API creates one
+# only when the server config allows it, and the development mode does not.
+AUDIT_CONFIG = 'audit "file" "stdout" {\n  options {\n    file_path = "stdout"\n  }\n}\n'
+
+
 def policy_text() -> str:
     """The policy that the feed needs: read the secret and write it back when it refreshes."""
     return f'path "{SECRET_PATH}" {{\n  capabilities = ["read", "create", "update"]\n}}\n'
@@ -170,7 +186,6 @@ def bao_commands(token: str, refreshed_at: str) -> list[tuple[list[str], str | N
     """The setup of OpenBao: the audit device, the login, the role, the policy and the secret.
     Each entry is the arguments of `bao` and the text for its standard input."""
     return [
-        (["audit", "enable", "file", "file_path=stdout"], None),
         (["auth", "enable", "kubernetes"], None),
         (
             [

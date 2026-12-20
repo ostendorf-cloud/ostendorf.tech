@@ -51,15 +51,28 @@ class Manifest(unittest.TestCase):
         values = (chart_install.CHART / "values.yaml").read_text()
         self.assertIn(f"kubernetes.io/metadata.name: {chart_install.OPENBAO_NAMESPACE}", values)
 
+    def test_the_audit_device_comes_from_the_server_config_on_stdout(self) -> None:
+        docs = self.documents()
+        config = next(d for d in docs if d["kind"] == "ConfigMap")
+        self.assertIn('audit "file" "stdout"', config["data"]["audit.hcl"])
+        self.assertIn('file_path = "stdout"', config["data"]["audit.hcl"])
+        deployment = next(d for d in docs if d["kind"] == "Deployment")
+        pod = deployment["spec"]["template"]["spec"]
+        container = pod["containers"][0]
+        self.assertIn("-dev", container["args"])
+        self.assertIn("-config=/config/audit.hcl", container["args"])
+        self.assertEqual(container["volumeMounts"][0]["mountPath"], "/config")
+        self.assertEqual(pod["volumes"][0]["configMap"]["name"], config["metadata"]["name"])
+
     def test_the_service_account_may_review_tokens(self) -> None:
         binding = next(d for d in self.documents() if d["kind"] == "ClusterRoleBinding")
         self.assertEqual(binding["roleRef"]["name"], "system:auth-delegator")
 
 
 class Setup(unittest.TestCase):
-    def test_the_audit_device_goes_to_stdout_and_comes_first(self) -> None:
+    def test_the_audit_device_is_not_created_through_the_api(self) -> None:
         commands = chart_install.bao_commands("secret", "2026-01-01T00:00:00Z")
-        self.assertEqual(commands[0][0], ["audit", "enable", "file", "file_path=stdout"])
+        self.assertFalse(any(c[0] == "audit" for c, _ in commands))
 
     def test_the_role_is_bound_to_the_service_account_of_the_feed(self) -> None:
         commands = chart_install.bao_commands("secret", "2026-01-01T00:00:00Z")
