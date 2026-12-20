@@ -42,7 +42,7 @@ tasks:
   check:api-lint:
     desc: Lint of the OpenAPI file
     cmds:
-      - vacuum lint --errors api/openapi.yaml
+      - vacuum lint -d api/openapi.yaml
 
   check:commit-signatures:
     desc: GitHub reports every commit of the pull request as verified. Skipped outside a pull request
