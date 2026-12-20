@@ -1,6 +1,6 @@
 # ostendorf.tech
 
-The site of Simon Ostendorf Veranstaltungstechnik. Three images: a prerendered Nuxt frontend on `static-server` (`web/`, not built yet), a Go API (`cmd/api`, not built yet) and the Go Instagram image service `feed` (`cmd/feed`).
+The site of Simon Ostendorf Veranstaltungstechnik. Three images: a prerendered Nuxt frontend on `static-server` (`web/`), a Go API (`cmd/api`, not built yet) and the Go Instagram image service `feed` (`cmd/feed`).
 
 - The conventions are the skills of the plugin `ostendorf-cloud-skills`, enabled in `.claude/settings.json`. They win over habits.
 - Every step is a task: `task --list`. `task check` runs every check.

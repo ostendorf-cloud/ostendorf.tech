@@ -1,0 +1,54 @@
+# Notice
+
+LICENSE covers the software in this repository. This file covers everything in and around it
+that LICENSE does not, because a website is more than its code.
+
+## Third party components
+
+The software depends on components that are not covered by LICENSE and that carry their own
+terms. Nothing in LICENSE restricts them, and nothing here grants anything beyond what their
+own licenses grant.
+
+- `@ostendorf-cloud/ui`, the shared UI library: Apache License 2.0. Its components come from
+  shadcn-vue under the MIT License.
+- Nuxt, Vue, Vue Router, Vue I18n, Pinia, Pinia Colada and the Nuxt modules of the site: MIT License.
+- Tailwind CSS, Reka UI and Lucide: MIT License and ISC License.
+- `static-server`, the base of the web image: Apache License 2.0.
+
+The complete set, with transitive dependencies, is whatever `go.mod`, `go.sum` and
+`pnpm-lock.yaml` resolve to at a given commit. Those files are the authoritative list, not this one.
+
+## Brand and imagery
+
+The name Simon Ostendorf Veranstaltungstechnik, the logo, the wordmark and the photographs are
+not software and are not licensed to anyone. They identify a specific business. Reusing them
+would misidentify the source of a service even where the surrounding code was reused lawfully.
+
+`web/public/favicon.svg` is the icon source kept in this repository. The PNG files next to it,
+`favicon-32x32.png`, `apple-touch-icon.png` and `og-image.png`, belong to the brand too.
+
+`web/app/assets/bands/herrenjedeck-logo.webp` is the logo of the band Herrenjedeck. It belongs
+to the band and is shown with the band's permission, which the site owner confirmed on
+22 November 2026. No other third party logo is shipped.
+
+`web/app/assets/bands/bademeister.webp` is the profile picture of the band Bademeister. It
+belongs to the band and is shown with the band's permission, which the site owner confirmed on
+22 November 2026.
+
+`web/app/assets/bands/rubik.webp` is a photo of the band Rubik. The band is its author and it
+belongs to the band. The site owner states that the band itself allows its use here.
+
+## Page texts
+
+The German texts on the site are the copyright of Simon Ostendorf, with two exceptions worth
+naming because they are other people's words:
+
+- The band descriptions in the Bands section were written by, or about, the bands themselves
+  and are reproduced with their agreement. They describe those bands and belong to them.
+- The Kölsch quotations attributed to Herrenjedeck are that band's own wording, quoted as such.
+
+## Legal pages
+
+The general terms are a statement about this business. They are accurate for this business
+only. Copying them into another website would make false statements about that website,
+regardless of copyright.
