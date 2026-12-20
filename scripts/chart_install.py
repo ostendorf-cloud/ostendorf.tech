@@ -316,9 +316,11 @@ def diagnose() -> None:
         for command in diagnostic_commands(namespace):
             print("== diagnosis:", " ".join(command), flush=True)
             print(run(command, check=False), flush=True)
-    audit = ["kubectl", "--namespace", OPENBAO_NAMESPACE, "logs", "deployment/openbao"]
-    print("== diagnosis:", " ".join(audit), flush=True)
-    print(run(audit, check=False), flush=True)
+    # The whole log of the feed and the whole log of OpenBao, which holds the audit entries.
+    for namespace, workload in ((NAMESPACE, FEED_NAME), (OPENBAO_NAMESPACE, "openbao")):
+        logs = ["kubectl", "--namespace", namespace, "logs", f"deployment/{workload}"]
+        print("== diagnosis:", " ".join(logs), flush=True)
+        print(run(logs, check=False), flush=True)
 
 
 def run(command: Sequence[str], check: bool = True, stdin: str | None = None) -> str:
@@ -587,7 +589,11 @@ def main(argv: Sequence[str]) -> int:
             start_openbao()
             create_clients()
             install()
-            findings += check_audit()
+            audit = check_audit()
+            if audit:
+                # The release is still installed, so the logs hold the cause.
+                diagnose()
+            findings += audit
             helm_test()
             findings += check_requests()
             install()  # the upgrade
