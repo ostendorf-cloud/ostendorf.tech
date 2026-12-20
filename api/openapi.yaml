@@ -1,0 +1,383 @@
+openapi: 3.0.3
+info:
+  title: ostendorf.tech API
+  version: 1.0.0
+  description: |
+    The API of ostendorf.tech: the Instagram posts of the feed service, the contact form and the
+    facts of the operator. It serves /v1/... and does not know where it is mounted.
+
+    It runs as one replica. The rate limits and the record of used proofs of work live in memory.
+servers:
+  - url: /api
+    description: The site proxies this prefix to the service.
+tags:
+  - name: instagram
+  - name: contact
+  - name: operator
+paths:
+  /v1/instagram:
+    get:
+      operationId: listInstagramPosts
+      tags: [instagram]
+      summary: List the latest Instagram posts
+      description: |
+        The posts in the memory of the service, newest first. The list is empty when the feed
+        is unreachable, not configured or has not synced yet. An empty list is never cached.
+      responses:
+        "200":
+          description: The posts.
+          headers:
+            Cache-Control:
+              description: One week for a list with posts, no-store for an empty list.
+              schema: {type: string}
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstagramPosts"
+              example:
+                posts:
+                  - id: "17900000000000001"
+                    alt: A stage with blue light
+                    permalink: https://www.instagram.com/p/AbC123/
+  /v1/instagram/{id}:
+    get:
+      operationId: getInstagramImage
+      tags: [instagram]
+      summary: Get the picture of a post
+      description: The bytes of the picture, with its content type and ETag. A matching If-None-Match gets 304.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The id of a post from the list.
+          schema: {type: string, maxLength: 64}
+          example: "17900000000000001"
+      responses:
+        "200":
+          description: The picture.
+          headers:
+            Cache-Control:
+              schema: {type: string}
+            ETag:
+              schema: {type: string}
+          content:
+            image/jpeg:
+              schema: {type: string, format: binary}
+            image/png:
+              schema: {type: string, format: binary}
+            image/webp:
+              schema: {type: string, format: binary}
+        "304":
+          description: The picture has not changed since the ETag of If-None-Match.
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/contact/challenge:
+    get:
+      operationId: getContactChallenge
+      tags: [contact]
+      summary: Get a proof of work challenge for the contact form
+      description: |
+        A signed challenge. The browser finds the number that makes the hash of salt and number
+        equal the challenge and sends it back with the message. A challenge is valid for ten
+        minutes, not before three seconds have passed, and once.
+      responses:
+        "200":
+          description: The challenge.
+          headers:
+            Cache-Control:
+              schema: {type: string}
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Challenge"
+              example:
+                algorithm: SHA-256
+                challenge: 7aba44f65b07c73ec9341d6a55222cbbb81ba74fe9cdc999c20aec23d242875c
+                maxnumber: 300000
+                salt: 00112233445566778899aabb?expires=1790000600&issued=1790000000&
+                signature: 0e1d2c3b4a5968778695a4b3c2d1e0f00e1d2c3b4a5968778695a4b3c2d1e0f0
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /v1/contact:
+    post:
+      operationId: sendContact
+      tags: [contact]
+      summary: Send a message through the contact form
+      description: |
+        Checks, in order: origin, whether the form is configured, content type, body, honeypot,
+        the limit of the client, the fields, the proof of work, the ceiling of mails per hour.
+        A filled honeypot answers success and sends nothing.
+      requestBody:
+        required: true
+        description: The message and the solved challenge.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactRequest"
+            example:
+              name: Erika Mustermann
+              email: erika@example.com
+              message: Wir planen ein Fest im Mai.
+              pow:
+                algorithm: SHA-256
+                challenge: 7aba44f65b07c73ec9341d6a55222cbbb81ba74fe9cdc999c20aec23d242875c
+                number: 4242
+                salt: 00112233445566778899aabb?expires=1790000600&issued=1790000000&
+                signature: 0e1d2c3b4a5968778695a4b3c2d1e0f00e1d2c3b4a5968778695a4b3c2d1e0f0
+      responses:
+        "204":
+          description: The message was sent, or dropped as spam.
+        "400":
+          description: |
+            A field is wrong (code invalid_fields, with fields), the body is not a valid
+            submission (invalid_body) or the proof of work is missing or wrong (pow_required,
+            pow_invalid, pow_expired, pow_too_fast, pow_replay).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                code: invalid_fields
+                status: 400
+                title: Invalid request
+                fields: {email: invalid}
+        "403":
+          description: The request comes from another origin (code cross_origin).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "413":
+          description: The body is larger than 64 KiB (code body_too_large).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "415":
+          description: The content type is not application/json (code unsupported_media_type).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          description: |
+            The form is off (not_configured), busy (pow_busy), over its mail ceiling (mail_limit,
+            with Retry-After) or the mail could not be sent (send_failed).
+          headers:
+            Retry-After:
+              description: Seconds until the ceiling allows a mail again. Sent with mail_limit.
+              schema: {type: integer}
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /v1/operator:
+    get:
+      operationId: getOperator
+      tags: [operator]
+      summary: Get the facts of the operator of the site
+      description: The name, city, email and optional phone number of the operator, as configured.
+      responses:
+        "200":
+          description: The operator.
+          headers:
+            Cache-Control:
+              schema: {type: string}
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Operator"
+              example:
+                name: Simon Ostendorf Veranstaltungstechnik
+                city: Musterstadt
+                email: kontakt@example.org
+                phone: "+49 123 456789"
+components:
+  responses:
+    NotFound:
+      description: No such resource (code not_found).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example: {code: not_found, status: 404, title: Not found}
+    TooManyRequests:
+      description: The client is over its limit (code rate_limited).
+      headers:
+        Retry-After:
+          description: Seconds until the client may try again.
+          schema: {type: integer}
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example: {code: rate_limited, status: 429, title: Too many requests}
+    Unavailable:
+      description: The contact form is not configured (code not_configured).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example: {code: not_configured, status: 503, title: Service unavailable}
+  schemas:
+    InstagramPosts:
+      type: object
+      description: The posts in memory, newest first.
+      required: [posts]
+      properties:
+        posts:
+          type: array
+          description: The posts. Empty when there is nothing to show.
+          items:
+            $ref: "#/components/schemas/InstagramPost"
+          example:
+            - id: "17900000000000001"
+              alt: A stage with blue light
+              permalink: https://www.instagram.com/p/AbC123/
+    InstagramPost:
+      type: object
+      description: One post. The picture is at /v1/instagram/{id}.
+      required: [id, alt, permalink]
+      properties:
+        id:
+          type: string
+          description: The id to ask the picture with.
+          example: "17900000000000001"
+        alt:
+          type: string
+          description: Alternative text of the picture.
+          example: A stage with blue light
+        permalink:
+          type: string
+          format: uri
+          description: The post on Instagram.
+          example: https://www.instagram.com/p/AbC123/
+    Challenge:
+      type: object
+      description: A signed proof of work challenge.
+      required: [algorithm, challenge, maxnumber, salt, signature]
+      properties:
+        algorithm:
+          type: string
+          enum: [SHA-256]
+          description: The hash.
+          example: SHA-256
+        challenge:
+          type: string
+          description: Hex SHA-256 of the salt followed by the number.
+          example: 7aba44f65b07c73ec9341d6a55222cbbb81ba74fe9cdc999c20aec23d242875c
+        maxnumber:
+          type: integer
+          format: int64
+          description: The highest number to try.
+          example: 300000
+        salt:
+          type: string
+          description: 'A nonce with the expiry and the issue time, ending in an ampersand.'
+          example: 00112233445566778899aabb?expires=1790000600&issued=1790000000&
+        signature:
+          type: string
+          description: Hex HMAC of the challenge.
+          example: 0e1d2c3b4a5968778695a4b3c2d1e0f00e1d2c3b4a5968778695a4b3c2d1e0f0
+    Solution:
+      type: object
+      description: The challenge with the number that solves it.
+      required: [algorithm, challenge, number, salt, signature]
+      properties:
+        algorithm:
+          type: string
+          enum: [SHA-256]
+          description: The hash that was used.
+          example: SHA-256
+        challenge:
+          type: string
+          description: The challenge as received.
+          example: 7aba44f65b07c73ec9341d6a55222cbbb81ba74fe9cdc999c20aec23d242875c
+        number:
+          type: integer
+          format: int64
+          description: The number found.
+          example: 4242
+        salt:
+          type: string
+          description: The salt as received.
+          example: 00112233445566778899aabb?expires=1790000600&issued=1790000000&
+        signature:
+          type: string
+          description: The signature as received.
+          example: 0e1d2c3b4a5968778695a4b3c2d1e0f00e1d2c3b4a5968778695a4b3c2d1e0f0
+    ContactRequest:
+      type: object
+      description: A message from the contact form.
+      required: [name, email, message]
+      properties:
+        name:
+          type: string
+          description: At most 200 characters.
+          example: Erika Mustermann
+        email:
+          type: string
+          description: 'At most 254 characters, ASCII only.'
+          example: erika@example.com
+        message:
+          type: string
+          description: At most 5000 characters.
+          example: Wir planen ein Fest im Mai.
+        website:
+          type: string
+          description: Honeypot. Humans leave it empty.
+          example: ""
+        pow:
+          $ref: "#/components/schemas/Solution"
+    Operator:
+      type: object
+      description: The operator of the site.
+      required: [name, city, email]
+      properties:
+        name:
+          type: string
+          description: Name of the business.
+          example: Simon Ostendorf Veranstaltungstechnik
+        city:
+          type: string
+          description: City of the business.
+          example: Musterstadt
+        email:
+          type: string
+          description: Contact address.
+          example: kontakt@example.org
+        phone:
+          type: string
+          description: Phone number. Left out when none is configured.
+          example: "+49 123 456789"
+    Problem:
+      type: object
+      description: An error in the shape of RFC 9457.
+      required: [code, status, title]
+      properties:
+        code:
+          type: string
+          description: A stable code for programs.
+          example: invalid_fields
+        status:
+          type: integer
+          description: The HTTP status.
+          example: 400
+        title:
+          type: string
+          description: A short title.
+          example: Invalid request
+        detail:
+          type: string
+          description: A sentence for people.
+          example: The email address is not valid.
+        fields:
+          type: object
+          description: 'A validation code per field: required, too_long, invalid_chars, non_ascii_email or invalid.'
+          additionalProperties:
+            type: string
+          example: {email: invalid}
