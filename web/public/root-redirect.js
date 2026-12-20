@@ -2,8 +2,6 @@
 // choice first, then the language of the browser, then German.
 ;(function () {
   var LOCALES = ['de-DE', 'en-US']
-  // The first slice stored the short codes. They still count, so a stored choice survives.
-  var OLD = { de: 'de-DE', en: 'en-US' }
   // The primary subtag of a language picks the locale that starts with it (de-AT: de-DE).
   function pick(tag) {
     var primary = String(tag || '')
@@ -17,7 +15,7 @@
   var stored = ''
   var match = document.cookie.match(/(?:^|; )site-locale=([^;]*)/)
   if (match) stored = decodeURIComponent(match[1])
-  var chosen = LOCALES.indexOf(stored) >= 0 ? stored : OLD[stored] || ''
+  var chosen = LOCALES.indexOf(stored) >= 0 ? stored : ''
   if (!chosen) {
     var languages =
       navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]

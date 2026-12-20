@@ -54,7 +54,7 @@ storage:
     necessary: true
   - key: site-locale
     # Cookie, web/nuxt.config.ts i18n.detectBrowserLanguage, read by web/public/root-redirect.js.
-    # The value is the locale code, de-DE or en-US. The old values de and en still count.
+    # The value is the locale code, de-DE or en-US.
     # The lifetime is the default of @nuxtjs/i18n 10.8.0 (365 days).
     purpose: Remember the chosen language, to open the site in it
     duration: 1 year

@@ -179,7 +179,7 @@ tasks:
       - pnpm exec prettier --check web packages
 
   check:web-prerender:
-    desc: Builds the site and checks the prerendered pages, the redirect pages, the 404 page and the sitemap
+    desc: Builds the site and checks the prerendered pages, the 404 page and the sitemap
     deps: [build:web]
     cmds:
       - python scripts/check_web_prerender.py web/.output/public

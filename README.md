@@ -41,7 +41,7 @@ The feed has no public route. [charts/ostendorf-tech/README.md](charts/ostendorf
 
 ## 🌐 The web image
 
-`web/` is a Nuxt 4 site on the shared `@ostendorf-cloud/ui` layer. `nuxt generate` prerenders `/de-DE/`, `/en-US/`, `/de-DE/terms/` and `/en-US/terms/`. The old addresses (`/de/`, `/en/`, `/de/terms/`, `/en/terms/`, `/de/agb/`, `/en/agb/`, `/terms/`) are static pages in `web/public` that refresh to the new ones, and `/imprint/` and `/privacy/` go to the addresses in `/config.json`. The image copies the files onto `static-server` (`build/web/Containerfile`). It listens on port 3000. `task dev` starts the Nuxt dev server on `127.0.0.1:3000`, `task build:web` writes `web/.output/public` and `task image:web` builds the image.
+`web/` is a Nuxt 4 site on the shared `@ostendorf-cloud/ui` layer. `nuxt generate` prerenders `/de-DE/`, `/en-US/`, `/de-DE/terms/` and `/en-US/terms/`. The image copies the files onto `static-server` (`build/web/Containerfile`). It listens on port 3000. `task dev` starts the Nuxt dev server on `127.0.0.1:3000`, `task build:web` writes `web/.output/public` and `task image:web` builds the image.
 
 `api/openapi.yaml` is the contract with the API. `packages/api-client` holds the types generated from it: `task generate:api-client` writes them and `task check:api-client` fails when they are stale.
 

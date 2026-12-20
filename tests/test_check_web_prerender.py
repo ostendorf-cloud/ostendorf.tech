@@ -28,22 +28,6 @@ def page(locale: str, path: str, marker: str, title: str = "", description: str 
 </head><body><h1>Headline</h1><p>{marker}</p></body></html>"""
 
 
-def moved(target: str) -> str:
-    return (
-        '<!DOCTYPE html><html><head><meta name="robots" content="noindex">'
-        f'<meta http-equiv="refresh" content="0; url={target}">'
-        '<script src="/moved.js"></script></head></html>'
-    )
-
-
-def legal(setting: str) -> str:
-    return (
-        f'<!DOCTYPE html><html data-setting="{setting}"><head>'
-        '<meta name="robots" content="noindex">'
-        '<script src="/legal-redirect.js"></script></head></html>'
-    )
-
-
 def build(root: Path) -> None:
     markers = {
         ("de-DE", ""): 'id="services" id="contact" Leistungen',
@@ -58,12 +42,6 @@ def build(root: Path) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(page(locale, path, marker), encoding="utf-8")
         urls.append(f"{ORIGIN}/{locale}/{path}")
-    for old, target in check.MOVED.items():
-        (root / old).mkdir(parents=True, exist_ok=True)
-        (root / old / "index.html").write_text(moved(target), encoding="utf-8")
-    for old, setting in check.LEGAL.items():
-        (root / old).mkdir(parents=True)
-        (root / old / "index.html").write_text(legal(setting), encoding="utf-8")
     (root / "404.html").write_text("<html></html>", encoding="utf-8")
     (root / "index.html").write_text("<html></html>", encoding="utf-8")
     (root / "robots.txt").write_text(f"Sitemap: {ORIGIN}/sitemap_index.xml\n", encoding="utf-8")
@@ -129,40 +107,6 @@ class Site(unittest.TestCase):
             path.read_text().replace('hreflang="x-default"', 'hreflang="fr"'), encoding="utf-8"
         )
         self.assertTrue(any("alternate x-default" in f for f in check.check(self.root)))
-
-    def test_a_missing_old_page(self):
-        (self.root / "de" / "agb" / "index.html").unlink()
-        self.assertIn("de/agb/: the redirect page is missing", check.check(self.root))
-
-    def test_a_refresh_to_a_wrong_target(self):
-        path = self.root / "en" / "agb" / "index.html"
-        path.write_text(moved("/en-US/"), encoding="utf-8")
-        self.assertTrue(any("en/agb/: refresh is" in f for f in check.check(self.root)))
-
-    def test_a_refresh_page_without_noindex(self):
-        path = self.root / "terms" / "index.html"
-        path.write_text(path.read_text().replace('content="noindex"', 'content="all"'))
-        self.assertIn("terms/: the page is not noindex", check.check(self.root))
-
-    def test_a_refresh_page_without_the_script(self):
-        path = self.root / "de" / "index.html"
-        path.write_text(path.read_text().replace("/moved.js", "/other.js"))
-        self.assertIn("de/: the page does not load /moved.js", check.check(self.root))
-
-    def test_a_missing_legal_page(self):
-        (self.root / "imprint" / "index.html").unlink()
-        self.assertIn("imprint/: the legal page is missing", check.check(self.root))
-
-    def test_a_legal_page_without_its_setting(self):
-        path = self.root / "privacy" / "index.html"
-        path.write_text(path.read_text().replace(' data-setting="privacy_url"', ""))
-        findings = check.check(self.root)
-        self.assertTrue(any("privacy/: data-setting is ''" in f for f in findings))
-
-    def test_a_legal_page_without_the_script(self):
-        path = self.root / "privacy" / "index.html"
-        path.write_text(path.read_text().replace("/legal-redirect.js", "/x.js"))
-        self.assertIn("privacy/: the page does not load /legal-redirect.js", check.check(self.root))
 
     def test_a_missing_404_page(self):
         (self.root / "404.html").unlink()
