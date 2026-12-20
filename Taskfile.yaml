@@ -1,6 +1,8 @@
 version: "3"
 
 vars:
+  # The container engine of the install test and the release builds. Override it from the environment, for example ENGINE=docker.
+  ENGINE: '{{.ENGINE | default "podman"}}'
   # The Compose command. Override it from the environment, for example COMPOSE="docker compose".
   COMPOSE: '{{.COMPOSE | default "podman compose"}}'
   VERSION: '{{.VERSION | default "dev"}}'
@@ -11,6 +13,11 @@ tasks:
   check:
     desc: Every check, in parallel
     deps:
+      - check:chart-docs
+      - check:chart-install
+      - check:chart-kubeconform
+      - check:chart-lint
+      - check:chart-unittest
       - check:commit-signatures
       - check:commit-signoff
       - check:commit-subjects
@@ -23,6 +30,40 @@ tasks:
       - check:scripts-test
       - check:spelling
       - check:wording
+
+  check:chart-docs:
+    desc: Fails when the README of the chart is not the one helm-docs writes
+    vars:
+      TMP:
+        sh: mktemp -d
+    cmds:
+      - defer: rm -rf "{{.TMP}}"
+      - helm-docs --chart-search-root charts --log-level error --dry-run > "{{.TMP}}/README.md"
+      - git diff --no-index --exit-code -- charts/ostendorf-tech/README.md "{{.TMP}}/README.md"
+
+  check:chart-install:
+    desc: Installs the chart into a throwaway k3s cluster in a container, with the NetworkPolicy controller on, the feed image built from this tree and OpenBao behind a policy. Proves the Kubernetes login in the audit log, refuses a pod of another namespace, runs helm test, upgrades and tests again. Needs a container engine that can run privileged containers
+    cmds:
+      - python scripts/chart_install.py --engine {{.ENGINE}}
+
+  check:chart-kubeconform:
+    desc: The rendered chart is valid Kubernetes, with every values file in ci/
+    cmds:
+      - for: [minimal-values.yaml, full-values.yaml, hardening-off-values.yaml, network-policy-off-values.yaml, install-values.yaml]
+        cmd: helm template site charts/ostendorf-tech --values charts/ostendorf-tech/ci/{{.ITEM}} | kubeconform -strict -summary -kubernetes-version 1.33.0 -
+
+  check:chart-lint:
+    desc: Lint of the chart with every values file in ci/
+    cmds:
+      - ct lint --charts charts/ostendorf-tech --check-version-increment=false --validate-maintainers=false --validate-chart-schema=false --validate-yaml=false
+
+  check:chart-unittest:
+    desc: Unit tests of the chart templates
+    deps: [install:helm-unittest]
+    env:
+      HELM_PLUGINS: "{{.ROOT_DIR}}/.task/helm-plugins"
+    cmds:
+      - helm unittest charts/ostendorf-tech
 
   check:commit-signatures:
     desc: GitHub reports every commit of the pull request as verified. Skipped outside a pull request
@@ -163,6 +204,53 @@ tasks:
     desc: Remove build output
     cmds:
       - rm -rf bin .tmp
+
+  install:helm-unittest:
+    desc: Install the helm-unittest plugin at a pinned version into .task/helm-plugins, after a checksum check
+    run: once
+    env:
+      HELM_PLUGINS: "{{.ROOT_DIR}}/.task/helm-plugins"
+    cmds:
+      - python scripts/install_helm_plugin.py
+
+  release:verify:
+    desc: Check that RELEASE_TAG is a release tag on main and matches the version of the chart. Runs only in the release workflow
+    cmds:
+      - python scripts/release.py verify
+
+  release:image:
+    desc: Build one release image locally for amd64 and arm64 with QEMU, without pushing
+    vars:
+      NAME: '{{.NAME | default "feed"}}'
+    cmds:
+      - python scripts/release.py image {{.NAME}}
+
+  release:image-platform:
+    desc: Build one platform (linux/amd64 or linux/arm64) of a release image and push it by digest. Runs only in the release workflow, needs RELEASE_TAG and REPO_OWNER
+    vars:
+      NAME: '{{.NAME | default "feed"}}'
+      PLATFORM: '{{.PLATFORM | default "linux/amd64"}}'
+    cmds:
+      - python scripts/release.py image-platform {{.NAME}} {{.PLATFORM}}
+
+  release:image-manifest:
+    desc: Create the index of a release image from the digests of its platforms, tag it with the version and sign it. Runs only in the release workflow, needs RELEASE_TAG and REPO_OWNER
+    vars:
+      NAME: '{{.NAME | default "feed"}}'
+    cmds:
+      - python scripts/release.py image-manifest {{.NAME}}
+
+  release:chart:
+    desc: Package the chart into dist/. With PUBLISH=true push it as OCI and sign it. Needs RELEASE_TAG and REPO_OWNER
+    vars:
+      PUBLISH: '{{.PUBLISH | default "false"}}'
+    cmds:
+      - python scripts/release.py {{if eq .PUBLISH "true"}}--publish {{end}}chart
+
+  release:publish:
+    desc: Make the draft GitHub release public once the image and the chart are in the registry. Runs only in the release workflow
+    cmds:
+      - python scripts/release.py publish
 
   release:next:
     desc: Show the next version and the changelog that the commits since the last tag demand. Writes nothing

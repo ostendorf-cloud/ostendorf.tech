@@ -1,0 +1,39 @@
+# ostendorf-tech chart
+
+{{ template "chart.description" . }}
+
+The chart holds one component for now: the feed, which keeps the latest Instagram posts and their pictures in memory and serves them to the API. The API and the frontend come into the chart when their images exist. Until then the chart creates no Ingress and no HTTPRoute, because the feed is internal: only the pods of the component `api` of the same release may reach its posts port.
+
+```sh
+helm install ostendorf-tech oci://ghcr.io/ostendorf-cloud/charts/ostendorf-tech \
+  --version <version> \
+  --namespace ostendorf-tech --create-namespace \
+  --set feed.openBaoAddr=https://openbao.openbao.svc:8200 \
+  --set feed.openBaoRole=ostendorf-tech-feed
+```
+
+## What the feed needs in OpenBao
+
+The feed logs in with the token of its service account, `<release>-ostendorf-tech-feed`. Create these in OpenBao before the install, in the infrastructure code that owns OpenBao:
+
+- A Kubernetes login at the mount `feed.openBaoAuthPath` that trusts the cluster.
+- A role `feed.openBaoRole` bound to that service account and the namespace of the release.
+- A policy on the role with `read` on `feed.openBaoSecretPath`, and `create` and `update` on the same path for the refresh of the token. The default path is `instagram.com/api-tokens/data/simonostendorf.vtech`, the data path of a KV v2 mount.
+
+```hcl
+path "instagram.com/api-tokens/data/simonostendorf.vtech" {
+  capabilities = ["read", "create", "update"]
+}
+```
+
+The secret holds the keys `access_token` and `refreshed_at`. The feed stays unready until its first successful sync with Meta.
+
+## Memory
+
+The feed keeps every picture in memory. With the default 200 posts, set `feed.resources.limits.memory` to `256Mi` and leave `feed.goMemLimit` at `230MiB`. For more posts raise both, and keep `goMemLimit` at about 90 % of the limit.
+
+## Network
+
+With `feed.networkPolicyEnabled`, which is the default, the feed accepts the posts port 8080 only from pods that carry the selector labels of the component `api` of the same release in the same namespace. The admin port 8081 with health, readiness and metrics accepts only `feed.networkPolicyScraperFrom`. The feed may send DNS to `feed.networkPolicyDns`, reach OpenBao at `feed.networkPolicyOpenBao` on `feed.openBaoPort`, and reach any destination on port 443 for Meta. The rule for Meta is scoped by port only, because Meta publishes no fixed range of addresses.
+
+{{ template "chart.valuesSection" . }}

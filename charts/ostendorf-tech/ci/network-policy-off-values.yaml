@@ -1,0 +1,5 @@
+# The NetworkPolicy is off, for a cluster that does not enforce one.
+feed:
+  openBaoAddr: https://openbao.openbao.svc:8200
+  openBaoRole: feed
+  networkPolicyEnabled: false

@@ -1,0 +1,4 @@
+# The two values that have no default.
+feed:
+  openBaoAddr: https://openbao.openbao.svc:8200
+  openBaoRole: feed

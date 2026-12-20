@@ -1,0 +1,7 @@
+# Values of the install test (scripts/chart_install.py). The fake Instagram token is rejected by
+# Meta, so the feed never turns ready here. The only test-only value is the readiness path: the
+# liveness path answers once the feed runs, so the install can wait for the pod.
+feed:
+  openBaoAddr: http://openbao.openbao.svc:8200
+  openBaoRole: feed
+  readinessProbePath: /healthz

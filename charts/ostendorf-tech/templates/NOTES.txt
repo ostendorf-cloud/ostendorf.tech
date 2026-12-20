@@ -1,0 +1,9 @@
+The feed is installed as {{ include "ostendorf-tech.componentName" (dict "root" . "component" "feed") }}.
+
+It is internal: its Service answers on port 8080 for the posts and on 8081 for health, readiness and metrics, and no Ingress or HTTPRoute exposes it. Only the pods of the component api may reach port 8080.
+
+The role {{ .Values.feed.openBaoRole | quote }} must exist in OpenBao at the mount {{ .Values.feed.openBaoAuthPath | quote }}, bound to the service account {{ include "ostendorf-tech.componentName" (dict "root" . "component" "feed") }} of the namespace {{ .Release.Namespace }}, and its policy must read and update {{ .Values.feed.openBaoSecretPath | quote }}.
+
+The posts appear only after the first successful sync with Meta, so the feed stays unready until then. Watch it with:
+
+  kubectl --namespace {{ .Release.Namespace }} logs deployment/{{ include "ostendorf-tech.componentName" (dict "root" . "component" "feed") }}

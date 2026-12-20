@@ -1,0 +1,60 @@
+suite: the hardening cannot be switched off by a value
+templates:
+  - deployment-feed.yaml
+values:
+  - ../ci/minimal-values.yaml
+tests:
+  - it: renders the fixed security context of the container
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+
+  - it: renders the fixed security context of the pod
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            fsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
+
+  - it: rejects a privileged container
+    set:
+      feed.securityContext.privileged: true
+    asserts:
+      - failedTemplate: {}
+
+  - it: rejects a writable root file system
+    set:
+      feed.securityContext.readOnlyRootFilesystem: false
+    asserts:
+      - failedTemplate: {}
+
+  - it: rejects a security context of the pod
+    set:
+      feed.podSecurityContext.runAsNonRoot: false
+    asserts:
+      - failedTemplate: {}
+
+  - it: sets no security context of its own when the hardening is off and the values are empty
+    set:
+      feed.hardeningEnabled: false
+    asserts:
+      - notExists:
+          path: spec.template.spec.securityContext
+      - notExists:
+          path: spec.template.spec.containers[0].securityContext

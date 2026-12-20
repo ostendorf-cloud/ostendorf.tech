@@ -1,0 +1,30 @@
+suite: the hardening switched off
+templates:
+  - deployment-feed.yaml
+  - templates/tests/test-feed.yaml
+values:
+  - ../ci/hardening-off-values.yaml
+tests:
+  - it: takes the security contexts from the values
+    template: deployment-feed.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            fsGroup: 1000
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+
+  - it: gives the test pod the same contexts
+    template: templates/tests/test-feed.yaml
+    asserts:
+      - equal:
+          path: spec.securityContext.fsGroup
+          value: 1000
+      - equal:
+          path: spec.containers[0].securityContext.allowPrivilegeEscalation
+          value: false

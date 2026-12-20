@@ -1,0 +1,17 @@
+apiVersion: v2
+name: ostendorf-tech
+description: The website of Simon Ostendorf Veranstaltungstechnik. For now the chart holds the Instagram feed service.
+type: application
+# The release sets version and appVersion to the release version.
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.30.0-0"
+home: https://github.com/ostendorf-cloud/ostendorf.tech
+sources:
+  - https://github.com/ostendorf-cloud/ostendorf.tech
+keywords:
+  - ostendorf-tech
+  - instagram
+maintainers:
+  - name: Simon Ostendorf
+    url: https://github.com/simonostendorf
