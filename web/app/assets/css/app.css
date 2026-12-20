@@ -1,0 +1,949 @@
+/*
+ * The tokens of ostendorf.tech and the look of its sections.
+ *
+ * The palette is the one of the old site: the cyan of the logo, the purple the gradient runs out
+ * into, the violet that purple is lightened to wherever it is text, a near-black stage ground and
+ * a purple tinted ramp above it. Light mode is derived from the same palette: a white surface on
+ * a faint purple ground, with purple and violet darkened until they carry text.
+ *
+ * The names are the semantic tokens of the ui layer (background, foreground, muted, border,
+ * accent, destructive) plus the brand roles this site adds (brand, brand-text, brand-strong).
+ * No component names a color. The contrast of each pair is computed by `task check:web-contrast`.
+ */
+
+:root {
+  --radius: 1rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --background: #f6f5fd;
+  --foreground: #0f1a2e;
+  --card: #ffffff;
+  --card-foreground: #0f1a2e;
+  --popover: #ffffff;
+  --popover-foreground: #0f1a2e;
+  --primary: #7b3cf5;
+  --primary-foreground: #ffffff;
+  --secondary: #ebe9f8;
+  --secondary-foreground: #0f1a2e;
+  --muted: #ebe9f8;
+  --muted-foreground: #433f66;
+  --accent: #efecfc;
+  --accent-foreground: #0f1a2e;
+  --destructive: #962f17;
+  --destructive-foreground: #ffffff;
+  --border: #dcd8f0;
+  --input: #77749a;
+  --ring: #6a2bdc;
+
+  /* Brand roles of the site. brand is the cyan of the logo, for fills and icons. brand-text is the
+     violet that carries text. brand-strong is the purple under white text. */
+  --brand: #0a8fa3;
+  --brand-text: #6a2bdc;
+  --brand-strong: #7b3cf5;
+  --brand-subtle: #ebe4fe;
+  --card-hover: #efecfc;
+  --info-text: #0e6281;
+  --info-subtle: #d1e9f5;
+  --success-text: #126821;
+  --success-subtle: #d6f0d9;
+  --danger-text: #962f17;
+  --danger-subtle: #f8dbd8;
+  --background-raised: #ebe9f8;
+  --header-background: color-mix(in srgb, var(--background) 86%, transparent);
+
+  --glow-purple: rgb(123 60 245 / 0.45);
+  --glow-cyan: rgb(10 143 163 / 0.4);
+  --shadow-card: 0 1px 2px rgb(15 26 46 / 0.07);
+  --shadow-raised: 0 10px 30px -12px rgb(15 26 46 / 0.26), 0 2px 6px rgb(15 26 46 / 0.09);
+
+  /* The logo has its own two stops. They are the same in both modes. */
+  --logo-from: #0ff0ff;
+  --logo-to: #803cff;
+
+  --brand-gradient: linear-gradient(90deg, var(--brand), var(--brand-strong));
+  --brand-gradient-text: linear-gradient(90deg, var(--brand), var(--brand-text));
+
+  /* The hero stage. In light mode the scrim is the pale page ground. */
+  --hero-scrim-color: var(--background);
+  --hero-scrim-alpha: 0.52;
+  --hero-photo-filter: brightness(1.05) saturate(1.45);
+  --hero-title-from: #0077a0;
+  --hero-title-to: #7b3cf5;
+  --hero-title-gradient: linear-gradient(90deg, var(--hero-title-from), var(--hero-title-to));
+  --hero-title-glow: drop-shadow(0 0 0.05em color-mix(in srgb, var(--background) 40%, transparent));
+  --hero-beam-opacity: 0.95;
+  --hero-beam-blend: screen;
+  --hero-layer-stage: 0;
+  --hero-layer-content: 1;
+
+  --overlay-from: color-mix(in srgb, var(--brand) 35%, transparent);
+  --overlay-to: color-mix(in srgb, var(--brand-strong) 55%, transparent);
+
+  --header-height: 3.5625rem;
+}
+
+.dark {
+  --background: #07060f;
+  --foreground: #f2f1fb;
+  --card: #15122a;
+  --card-foreground: #f2f1fb;
+  --popover: #15122a;
+  --popover-foreground: #f2f1fb;
+  --primary: #7b3cf5;
+  --primary-foreground: #f8f7ff;
+  --secondary: #0d0b1c;
+  --secondary-foreground: #f2f1fb;
+  --muted: #0d0b1c;
+  --muted-foreground: #b5b4be;
+  --accent: #201b40;
+  --accent-foreground: #f2f1fb;
+  --destructive: #ff8fa3;
+  --destructive-foreground: #3a0f1a;
+  --border: rgb(255 255 255 / 0.09);
+  --input: #6f6d8c;
+  --ring: #1ee3f5;
+
+  --brand: #1ee3f5;
+  --brand-text: #a47cff;
+  --brand-strong: #7b3cf5;
+  --brand-subtle: #231a4d;
+  --card-hover: #201b40;
+  --info-text: #5abff2;
+  --info-subtle: #12303f;
+  --success-text: #3ee6a8;
+  --success-subtle: #0e3a30;
+  --danger-text: #ff8fa3;
+  --danger-subtle: #45182a;
+  --background-raised: #0d0b1c;
+
+  --glow-purple: rgb(123 60 245 / 0.8);
+  --glow-cyan: rgb(30 227 245 / 0.7);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.52);
+  --shadow-raised: 0 10px 30px -12px rgb(0 0 0 / 0.78), 0 2px 6px rgb(0 0 0 / 0.52);
+
+  --hero-scrim-alpha: 0.74;
+  --hero-photo-filter: brightness(1.55) saturate(1.45);
+  --hero-title-gradient: var(--brand-gradient-text);
+  --hero-title-glow: none;
+  --hero-beam-opacity: 0.75;
+}
+
+/* Before the script has run the color mode is unknown. The default is dark, as on the old site. */
+
+body {
+  transition: background-color 500ms var(--ease-out);
+}
+
+:root[data-section-bg='alt'] body {
+  background-color: var(--background-raised);
+}
+
+:root {
+  scroll-padding-top: calc(var(--header-height) + 1rem);
+}
+
+main {
+  overflow-wrap: anywhere;
+}
+
+#__nuxt {
+  overflow-x: clip;
+}
+
+/* ---- Text roles of the brand ---- */
+
+.text-brand {
+  color: var(--brand);
+}
+
+.text-brand-text {
+  color: var(--brand-text);
+}
+
+.eyebrow {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+/* ---- Buttons ---- */
+
+.btn-gradient,
+.btn-ghost {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-inline: 1.5rem;
+  border-radius: 999px;
+  color: var(--foreground);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+
+.btn-gradient {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    var(--brand-gradient) border-box;
+  box-shadow:
+    0 10px 34px -14px var(--glow-purple),
+    0 0 26px -12px var(--glow-cyan);
+}
+
+.btn-gradient:is(:hover, :focus-visible) {
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 40px -12px var(--glow-purple),
+    0 0 32px -8px var(--glow-cyan);
+}
+
+.btn-gradient:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-gradient:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-ghost {
+  border: 1.5px solid var(--input);
+  background: var(--card);
+}
+
+.btn-ghost:is(:hover, :focus-visible) {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+  background: color-mix(in srgb, var(--brand) 6%, var(--card));
+}
+
+:is(.btn-gradient, .btn-ghost):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn-gradient, .btn-ghost),
+  body {
+    transition: none;
+  }
+
+  :is(.btn-gradient, .btn-ghost):is(:hover, :focus-visible, :active) {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .btn-gradient {
+    border-color: ButtonText;
+    box-shadow: none;
+  }
+}
+
+/* ---- Sections ---- */
+
+.panel-section {
+  padding-block: clamp(2.5rem, 1.6rem + 3.6vw, 4.75rem);
+}
+
+.panel-section-header {
+  margin-bottom: clamp(1.75rem, 1.2rem + 2.2vw, 3rem);
+}
+
+/* ---- Hero ---- */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  margin-top: calc(-1 * var(--header-height));
+  margin-inline: calc(50% - 50vw);
+  padding-block: calc(var(--header-height) + clamp(3rem, 9vh, 6rem)) clamp(5rem, 13vh, 8rem);
+  padding-inline: 1rem;
+  overflow: hidden;
+  text-align: center;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: var(--hero-layer-content);
+  display: flex;
+  max-width: 48rem;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-logo,
+.hero-tagline,
+.hero-actions {
+  animation: hero-rise 800ms var(--ease-out) both;
+}
+
+.hero-logo {
+  width: clamp(5rem, 11vw, 7.25rem);
+  height: auto;
+}
+
+.hero-eyebrow {
+  margin: 1.75rem 0 0;
+  padding-left: 0.32em;
+  color: var(--foreground);
+  font-size: clamp(0.8rem, 2.4vw, 0.95rem);
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.hero-title {
+  margin: 0.75rem 0 0;
+  color: var(--brand);
+  font-size: clamp(2.3rem, 8.4vw, 6.2rem);
+  font-weight: 850;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  hyphens: auto;
+  overflow-wrap: break-word;
+  filter: var(--hero-title-glow);
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .hero-title {
+    padding: 0 0.08em 0.14em;
+    margin: 0.75rem -0.08em -0.14em;
+    background: var(--hero-title-gradient);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+@media (forced-colors: active) {
+  .hero-title {
+    background: none;
+    filter: none;
+    -webkit-text-fill-color: currentcolor;
+    color: canvastext;
+  }
+}
+
+.hero-tagline {
+  display: flex;
+  max-width: 47.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem 0.75rem;
+  margin: 1.625rem 0 0;
+  color: var(--foreground);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: clamp(0.78rem, 2.2vw, 0.95rem);
+}
+
+.hero-separator {
+  color: var(--brand);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 2.375rem;
+}
+
+.hero-cue {
+  position: absolute;
+  z-index: var(--hero-layer-content);
+  bottom: 1.25rem;
+  left: 50%;
+  width: 2.75rem;
+  height: 3.25rem;
+  margin-left: -1.375rem;
+}
+
+.hero-cue::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.625rem;
+  height: 2.625rem;
+  margin: -1.3125rem 0 0 -0.8125rem;
+  box-sizing: border-box;
+  border: 2px solid var(--brand);
+  border-radius: 0.875rem;
+}
+
+.hero-cue::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.25rem;
+  height: 0.5rem;
+  margin: -0.875rem 0 0 -0.125rem;
+  border-radius: 0.125rem;
+  background: var(--brand);
+  animation: hero-roll 1.8s ease-in-out 2;
+}
+
+.hero-motion {
+  position: absolute;
+  z-index: var(--hero-layer-content);
+  right: 1rem;
+  bottom: 1.25rem;
+}
+
+@media (max-height: 40rem) {
+  .hero-cue {
+    display: none;
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.875rem);
+  }
+}
+
+@keyframes hero-roll {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  70% {
+    transform: translateY(0.875rem);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+
+.hero-motion-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: 0.875rem;
+  border: 1px solid var(--input);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hero-motion-toggle:hover {
+  background: var(--card-hover);
+}
+
+@media (width < 40rem) {
+  .hero-motion-toggle {
+    justify-content: center;
+    width: 2.75rem;
+    padding-inline: 0;
+  }
+
+  .hero-motion-toggle span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The stage behind the hero text: photograph, haze, beams, and one scrim over them all. */
+
+.hero-stage {
+  position: absolute;
+  z-index: var(--hero-layer-stage);
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  filter: var(--hero-photo-filter);
+}
+
+.hero-haze {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: var(--hero-beam-blend);
+  background:
+    radial-gradient(
+      ellipse 90% 45% at 50% 105%,
+      color-mix(in srgb, var(--brand-text) 36%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 60% 30% at 50% 100%,
+      color-mix(in srgb, var(--brand) 18%, transparent),
+      transparent 70%
+    );
+}
+
+.hero-beams {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-beam {
+  position: absolute;
+  top: -12%;
+  width: 36vmax;
+  height: 125%;
+  margin-left: -18vmax;
+  transform-origin: 50% 0;
+  transform: rotate(var(--from));
+  filter: blur(16px);
+  mix-blend-mode: var(--hero-beam-blend);
+  opacity: var(--hero-beam-opacity);
+  will-change: transform;
+  --sway: 12s;
+  --sway-delay: 0s;
+}
+
+/* The beams sway only once the script ran, because only then the pause button exists. */
+.hero-stage.is-live .hero-beam {
+  animation: hero-sway var(--sway) ease-in-out infinite alternate both;
+  animation-delay: var(--sway-delay);
+}
+
+.hero-stage.is-live.is-paused .hero-beam {
+  animation-play-state: paused;
+}
+
+.hero-beam::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%);
+  background: linear-gradient(to bottom, var(--beam) 0%, transparent 80%);
+}
+
+.hero-beam:nth-child(1) {
+  left: 8%;
+  --beam: color-mix(in srgb, var(--brand) 60%, transparent);
+  --from: -28deg;
+  --to: -8deg;
+}
+
+.hero-beam:nth-child(2) {
+  left: 34%;
+  --beam: color-mix(in srgb, var(--brand-text) 70%, transparent);
+  --from: 14deg;
+  --to: -10deg;
+  --sway: 15s;
+  --sway-delay: -4s;
+}
+
+.hero-beam:nth-child(3) {
+  left: 66%;
+  --beam: color-mix(in srgb, var(--brand) 50%, transparent);
+  --from: -12deg;
+  --to: 14deg;
+  --sway: 13s;
+  --sway-delay: -7s;
+}
+
+.hero-beam:nth-child(4) {
+  left: 92%;
+  --beam: color-mix(in srgb, var(--brand-text) 70%, transparent);
+  --from: 28deg;
+  --to: 8deg;
+  --sway: 17s;
+  --sway-delay: -2s;
+}
+
+@keyframes hero-sway {
+  from {
+    transform: rotate(var(--from));
+  }
+
+  to {
+    transform: rotate(var(--to));
+  }
+}
+
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--hero-scrim-color) calc(var(--hero-scrim-alpha) * 100%), transparent) 0%,
+    color-mix(in srgb, var(--hero-scrim-color) calc(var(--hero-scrim-alpha) * 100%), transparent)
+      62%,
+    var(--hero-scrim-color) 100%
+  );
+}
+
+/* The logo mark: its knobs slide once the script ran and the pause button exists. */
+
+.logo-mark-stop-start {
+  stop-color: var(--logo-from);
+}
+
+.logo-mark-stop-end {
+  stop-color: var(--logo-to);
+}
+
+.logo-mark-animated .logo-knob {
+  animation: logo-fader 4s ease-in-out infinite;
+}
+
+.logo-mark-animated.is-paused .logo-knob {
+  animation-play-state: paused;
+}
+
+.logo-mark-animated .knob-1 {
+  --travel: 5px;
+  animation-duration: 4.2s;
+  animation-delay: -0.6s;
+}
+
+.logo-mark-animated .knob-2 {
+  --travel: -6px;
+  animation-duration: 5.1s;
+  animation-delay: -2.4s;
+}
+
+.logo-mark-animated .knob-3 {
+  --travel: 6px;
+  animation-duration: 3.7s;
+  animation-delay: -1.3s;
+}
+
+.logo-mark-animated .knob-4 {
+  --travel: -5px;
+  animation-duration: 4.6s;
+  animation-delay: -3.1s;
+}
+
+@keyframes logo-fader {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(var(--travel));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-logo,
+  .hero-tagline,
+  .hero-actions,
+  .hero-cue::before,
+  .hero-stage.is-live .hero-beam,
+  .logo-mark-animated .logo-knob {
+    animation: none;
+  }
+
+  .hero-motion-toggle {
+    display: none;
+  }
+}
+
+/* ---- Services ---- */
+
+.service-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: clamp(1.25rem, 1rem + 0.9vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  transition:
+    background-color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out);
+}
+
+.service-card:hover,
+.service-card:focus-within {
+  border-color: var(--input);
+  background-color: var(--card-hover);
+}
+
+.service-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+  background: var(--brand-subtle);
+  color: var(--brand-text);
+}
+
+.area {
+  position: relative;
+  padding-left: 1.25rem;
+  line-height: 1.5;
+}
+
+.area::before {
+  content: '';
+  position: absolute;
+  top: 0.6em;
+  left: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--brand);
+}
+
+.areas-link {
+  border-radius: 0.25rem;
+  color: var(--brand-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.areas-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ---- Instagram tiles ---- */
+
+.insta-tile {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.insta-tile img {
+  transition: transform 600ms var(--ease-out);
+}
+
+.insta-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--overlay-from), var(--overlay-to));
+  color: var(--primary-foreground);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 250ms ease;
+}
+
+.insta-overlay svg {
+  width: 34px;
+  height: 34px;
+}
+
+.insta-tile:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.insta-tile:focus-visible img {
+  transform: scale(1.06);
+}
+
+.insta-tile:focus-visible .insta-overlay {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .insta-tile:hover img {
+    transform: scale(1.06);
+  }
+
+  .insta-tile:hover .insta-overlay {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insta-tile img,
+  .insta-overlay {
+    transition: none;
+  }
+
+  .insta-tile:hover img,
+  .insta-tile:focus-visible img {
+    transform: none;
+  }
+}
+
+/* ---- Bands ---- */
+
+.band-card {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  padding: clamp(1.25rem, 0.95rem + 1.2vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: clamp(var(--radius), 0.8rem + 0.8vw, 1.375rem);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.band-card::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: clamp(1.25rem, 0.95rem + 1.2vw, 2rem);
+  left: clamp(1.25rem, 0.95rem + 1.2vw, 2rem);
+  height: 3px;
+  background: var(--band-text);
+}
+
+.band-accent-accent {
+  --band-text: var(--brand-text);
+  --band-subtle: var(--brand-subtle);
+}
+
+.band-accent-info {
+  --band-text: var(--info-text);
+  --band-subtle: var(--info-subtle);
+}
+
+.band-accent-success {
+  --band-text: var(--success-text);
+  --band-subtle: var(--success-subtle);
+}
+
+.band-name {
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--band-subtle);
+  color: var(--band-text);
+}
+
+.band-link {
+  color: var(--band-text);
+}
+
+.band-logo-plate {
+  align-self: flex-start;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--primary-foreground);
+}
+
+.band-logo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 5.5rem;
+  object-fit: contain;
+}
+
+.band-photo {
+  display: block;
+  align-self: flex-start;
+  width: 7rem;
+  height: 7rem;
+  margin-bottom: 0.75rem;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+/* ---- About ---- */
+
+.portrait {
+  width: 100%;
+  max-width: 28.75rem;
+  margin: 0 auto;
+  padding: 2px;
+  border-radius: 1.625rem;
+  background: var(--brand-gradient);
+  box-shadow: var(--shadow-raised);
+}
+
+.portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: 1.5rem;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+/* ---- Contact ---- */
+
+.channel-link {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--foreground);
+  text-decoration: none;
+  transition: background-color 200ms var(--ease-out);
+}
+
+.channel-link:hover {
+  background: var(--card-hover);
+}
+
+.channel-link svg {
+  color: var(--brand-text);
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 60;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--foreground);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+  outline: 2px solid var(--ring);
+}
+
+.site-header {
+  background: var(--header-background);
+}
