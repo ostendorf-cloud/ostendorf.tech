@@ -1,0 +1,59 @@
+# The privacy report of ostendorf.tech. The central privacy page reads it. It changes in the same pull request as the processing it describes.
+hosting:
+  # The operator's k3s cluster on rented Hetzner servers (repository `infrastructure`).
+  # Not confirmed: the owner confirms Hetzner as the host.
+  provider: Hetzner
+  country: DE
+logs:
+  # Sources of the fields:
+  # - The API access log (internal/httpserver/middleware.go, AccessLog) writes time, request_id,
+  #   method, route (the mux pattern, never the path), status, bytes, duration_ms and client_ip.
+  #   client_ip is the real client address, resolved through trusted proxies (internal/clientip).
+  #   The API log holds no user agent, no referrer, no body and no form content. A failed mail
+  #   send logs only the SMTP stage and the reply code.
+  # - static-server writes time, method, path, status and request_id. Not confirmed: these fields
+  #   are taken from qarr, the static-server image is not part of this repository.
+  fields: [time, request_id, method, path, route, status, bytes, duration_ms, client_ip]
+  # Not confirmed: the cluster sets the retention, not this repository.
+  retention_days: 7
+forms:
+  # The contact form (web/app/components/ContactForm.vue, internal/api/contact.go). The consent
+  # checkbox is checked in the browser only and is never sent. The honeypot field `website` is
+  # refused and not kept.
+  - fields: [name, email, message]
+    purpose: Answer the request
+    recipient: The owner, as a mail through the owner's own mail server (SMTP, internal/mail), with Reply-To set to the address of the visitor
+    retention: The API keeps nothing. The mail stays in the owner's mailbox until the owner deletes it
+  # The rate limit (internal/api/api.go, internal/ratelimit). The proof-of-work record and the
+  # mail ceiling hold no personal data and have no entry.
+  - fields: [client_address]
+    purpose: Limit challenges (10 per 20 seconds) and contact submissions (5 per 10 minutes by default) per address. For IPv6 the address is cut to its /64
+    recipient: None. The address stays in the memory of the API process and is never written to disk
+    retention: Until the bucket of the address is full again, 10 minutes after its last request at most with the default, plus up to one minute until the next sweep, and never longer than the process lives
+third_parties:
+  # The content security policy (build/web/static-server.yaml) adds no other origin.
+  - name: Cloudflare
+    purpose: Proxy and TLS in front of the site
+    data: [ip_address, request_data]
+    country: US
+    legal_basis: legitimate_interest
+    # Not confirmed in this repository: public hosts go through the Cloudflare proxy (skill cloudflare).
+  - name: Meta (Instagram Graph API, https://graph.instagram.com)
+    purpose: The feed service loads the pictures of the owner's account on the server
+    data: []
+    country: US
+    legal_basis: legitimate_interest
+    # The browser of the visitor never contacts Meta and sends no visitor data there. The pictures
+    # are served from the origin of the site.
+storage:
+  - key: ui-color-mode
+    # localStorage, web/nuxt.config.ts colorMode.storageKey.
+    purpose: Remember the color mode (light, dark or system)
+    duration: Until the visitor clears the site data
+    necessary: true
+  - key: site-locale
+    # Cookie, web/nuxt.config.ts i18n.detectBrowserLanguage, read by web/public/root-redirect.js.
+    # The lifetime is the default of @nuxtjs/i18n 10.8.0 (365 days).
+    purpose: Remember the chosen language, to open the site in it
+    duration: 1 year
+    necessary: true
