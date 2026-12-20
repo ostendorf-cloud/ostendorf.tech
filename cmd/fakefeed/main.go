@@ -9,8 +9,8 @@
 // shape the real feed guarantees, an https://www.instagram.com/ prefix; they point at
 // no real post.
 //
-// This binary is never part of the website or feed image: the Containerfile builds it as
-// its own "fakefeed" target, and no workflow publishes that target.
+// This binary is never part of the feed image: build/fakefeed/Containerfile builds it
+// as an image of its own, which only compose.yaml uses.
 package main
 
 import (

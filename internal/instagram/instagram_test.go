@@ -2,7 +2,6 @@ package instagram
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -281,24 +280,6 @@ func TestUnversionedClient(t *testing.T) {
 	}
 	if meta.lastMediaPath != "/me/media" || meta.lastLimit != "5" {
 		t.Errorf("path %s limit %s", meta.lastMediaPath, meta.lastLimit)
-	}
-}
-
-func TestRunStopsWithItsContext(t *testing.T) {
-	t.Parallel()
-
-	s := newSyncer(newFakeMeta(), io.Discard)
-	ctx, cancel := context.WithCancel(t.Context())
-	done := make(chan struct{})
-	go func() {
-		s.Run(ctx, time.Hour)
-		close(done)
-	}()
-	cancel()
-	select {
-	case <-done:
-	case <-time.After(5 * time.Second):
-		t.Fatal("Run did not return after its context was canceled")
 	}
 }
 

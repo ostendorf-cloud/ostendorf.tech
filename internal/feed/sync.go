@@ -6,11 +6,9 @@ import (
 	"time"
 )
 
-// retrySoonMax bounds how quickly the loop retries while not yet ready,
-// like a loop that retries sooner while
-// the feed is still empty; here the trigger is broader (not ready at all,
-// which also covers "OpenBao has no usable token yet"), but the shape —
-// jittered interval, capped fast retry — is the same.
+// retrySoonMax bounds how quickly the loop retries while the feed is not
+// yet ready, which also covers "OpenBao has no usable token yet". The retry
+// interval is jittered and capped at this value.
 const retrySoonMax = 5 * time.Minute
 
 // run is the background loop Start launches: sync, then wait, forever

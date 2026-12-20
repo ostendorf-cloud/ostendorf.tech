@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"math/rand/v2"
 	"regexp"
 	"strings"
 	"sync"
@@ -95,40 +94,6 @@ type Syncer struct {
 	PerRequest int
 	Feed       *Feed
 	Logger     *slog.Logger
-}
-
-// Run syncs at start and then every interval until ctx ends. Errors are
-// logged and the last good feed stays: a failing sync must never cost a
-// visitor the page, only the freshness of what the section shows.
-func (s *Syncer) Run(ctx context.Context, interval time.Duration) {
-	for {
-		if err := s.Sync(ctx); err != nil && ctx.Err() == nil {
-			s.Logger.Warn("instagram sync failed, keeping the last feed", "error", err.Error(), "posts", len(s.Feed.Posts()))
-			// Retry sooner while there is nothing to show at all.
-			if len(s.Feed.Posts()) == 0 {
-				if !sleep(ctx, min(interval, 5*time.Minute)) {
-					return
-				}
-				continue
-			}
-		}
-		// Jitter keeps a restarted pod from hitting Meta on the same
-		// schedule as the one it replaced.
-		if !sleep(ctx, interval+time.Duration(rand.Int64N(int64(interval/10)+1))) { //nolint:gosec // jitter of a retry timer, not a secret
-			return
-		}
-	}
-}
-
-func sleep(ctx context.Context, d time.Duration) bool {
-	t := time.NewTimer(d)
-	defer t.Stop()
-	select {
-	case <-ctx.Done():
-		return false
-	case <-t.C:
-		return true
-	}
 }
 
 // Sync runs one cycle: token, then every page of media, then images. A

@@ -44,8 +44,8 @@ type App struct {
 	// usable token was obtained and Meta answered. It is sticky — once
 	// ready, a later transient failure keeps serving the last good feed
 	// (Syncer.Sync's own behavior) rather than flapping readiness back to
-	// false, the same "last good feed stays" principle Syncer.Run already
-	// applies to the feed contents themselves.
+	// false, the same "last good feed stays" principle Syncer.Sync applies
+	// to the feed contents themselves.
 	ready atomic.Bool
 
 	// metrics counts the sync cycles. metricsHandler answers GET /metrics on

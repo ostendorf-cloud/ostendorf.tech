@@ -48,7 +48,7 @@ const (
 	DefaultLogLevel          = "info"
 	DefaultOpenBaoAuthMethod = AuthMethodKubernetes
 	DefaultOpenBaoAuthPath   = "kubernetes"
-	// DefaultSecretPath is the same OpenBao path old_simon-ostendorf.de used.
+	// DefaultSecretPath is the OpenBao KV v2 path of the Instagram token.
 	DefaultSecretPath = "instagram.com/api-tokens/data/simonostendorf.vtech" //nolint:gosec // an OpenBao path, not a credential
 	// DefaultSecretKeyAccessToken and DefaultSecretKeyRefreshedAt name the
 	// two keys inside that secret: the Instagram access token and the RFC

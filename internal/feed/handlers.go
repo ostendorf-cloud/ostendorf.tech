@@ -19,16 +19,14 @@ import (
 const imageMaxAge = "public, max-age=604800"
 
 // Routes are named generically, GET /api/v1/posts and
-// GET /api/v1/posts/{id}/image, not "instagram": the plan deliberately
-// named the binary and pod "feed", not "instagram", so a second source
-// later needs no rename. This HTTP surface is the pod-to-pod equivalent of
-// the API's browser-facing one, and it stays equally
-// source-agnostic.
+// GET /api/v1/posts/{id}/image, not "instagram", so a second source needs
+// no rename. This HTTP surface is the pod-to-pod equivalent of the API's
+// browser-facing one.
 //
 // Neither route authenticates its caller. This listener is ClusterIP-only
-// with a NetworkPolicy planned (a later step) admitting only the website
-// pod: a network-layer trust boundary, not an application-layer one. What
-// is served here, captions, alt text and picture bytes, is public
+// with a NetworkPolicy that admits the API alone: a network-layer trust
+// boundary, not an application-layer one. What is served here, captions,
+// alt text and picture bytes, is public
 // marketing content with no confidentiality requirement even if briefly
 // reachable inside the cluster. Adding a shared token or mTLS on top would
 // be real operational cost, distribution and rotation, for no
