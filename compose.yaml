@@ -71,6 +71,51 @@ services:
       timeout: 3s
       retries: 10
 
+  # A mail catcher: it takes every mail the API sends and shows it in a web page. Local use only.
+  mailpit:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # The API of the site. It reads the sample posts of fakefeed and sends contact mails to mailpit.
+  # One replica: the limits of the contact form live in its memory.
+  api:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: build/api/Containerfile
+    depends_on:
+      fakefeed:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    environment:
+      LOG_LEVEL: debug
+      SITE_URL: http://localhost:3000
+      FEED_URL: http://fakefeed:9081
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_PLAIN: "true"
+      CONTACT_TO: inbox@example.org
+      OPERATOR_NAME: Muster Veranstaltungstechnik
+      OPERATOR_CITY: Musterstadt
+      OPERATOR_EMAIL: kontakt@example.org
+      OPERATOR_PHONE: "+49 123 456789"
+    ports:
+      - "127.0.0.1:8082:8080"
+      - "127.0.0.1:8083:8081"
+    healthcheck:
+      test: ["CMD", "/api", "healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   # The prerendered site on static-server. The browser calls /api on its own origin; no proxy
   # for it runs in this stack yet, so Impressionen stays hidden and the operator texts neutral.
   web:
