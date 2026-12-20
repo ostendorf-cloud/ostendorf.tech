@@ -13,6 +13,7 @@ tasks:
   check:
     desc: Every check, in parallel
     deps:
+      - check:api-client
       - check:api-lint
       - check:chart-docs
       - check:chart-install
@@ -31,7 +32,19 @@ tasks:
       - check:scripts-lint
       - check:scripts-test
       - check:spelling
+      - check:web-contrast
+      - check:web-i18n
+      - check:web-lint
+      - check:web-prerender
+      - check:web-test
+      - check:web-types
       - check:wording
+
+  check:api-client:
+    desc: The generated API client types match api/openapi.yaml
+    deps: [install:node]
+    cmds:
+      - pnpm --dir packages/api-client exec tsx scripts/generate.ts --check
 
   check:chart-docs:
     desc: Fails when the README of the chart is not the one helm-docs writes
@@ -96,7 +109,7 @@ tasks:
   check:generate:
     desc: The generated code matches api/openapi.yaml. Generates again and fails on a difference
     cmds:
-      - task: generate
+      - task: generate:api
       - git diff --exit-code -- internal/apigen
 
   check:gitignore:
@@ -146,19 +159,92 @@ tasks:
     cmds:
       - python scripts/check_wording.py
 
+  check:web-contrast:
+    desc: Every text and control pair of the tokens in app.css has the contrast the skill theming asks for
+    cmds:
+      - python scripts/check_web_contrast.py
+
+  check:web-i18n:
+    desc: Both locale files have the same keys, no key is unused or missing, and no visible text is fixed in a component
+    cmds:
+      - python scripts/check_web_i18n.py
+
+  check:web-lint:
+    desc: ESLint and the format check of the web app and the API client
+    deps: [prepare:web]
+    cmds:
+      - pnpm --dir web exec eslint .
+      - pnpm exec prettier --check web packages
+
+  check:web-prerender:
+    desc: Builds the site and checks the prerendered pages, the redirect pages, the 404 page and the sitemap
+    deps: [build:web]
+    cmds:
+      - python scripts/check_web_prerender.py web/.output/public
+
+  check:web-test:
+    desc: Vitest component and unit tests of the web app
+    deps: [prepare:web]
+    cmds:
+      - pnpm --dir web exec vitest run
+
+  check:web-types:
+    desc: Types of the web app and the API client
+    deps: [prepare:web]
+    cmds:
+      - pnpm --dir web exec vue-tsc --noEmit
+      - pnpm --dir packages/api-client exec tsc --noEmit
+
+  install:node:
+    desc: Install the Node dependencies from the lockfile
+    sources:
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - web/package.json
+      - packages/api-client/package.json
+    cmds:
+      - pnpm install --frozen-lockfile
+
+  prepare:web:
+    desc: Generate the Nuxt types and the configuration of the tools
+    deps: [install:node]
+    cmds:
+      - pnpm --dir web exec nuxt prepare
+
+  generate:
+    desc: Generate every generated file
+    deps:
+      - generate:api
+      - generate:api-client
+
+  generate:api-client:
+    desc: Write the types of the API client from api/openapi.yaml
+    deps: [install:node]
+    cmds:
+      - pnpm --dir packages/api-client exec tsx scripts/generate.ts
+
   fmt:
-    desc: Format the Go code and the Python scripts
+    desc: Format the Go code, the Python scripts and the web app
     cmds:
       - golangci-lint fmt ./...
       - ruff format .
       - ruff check --fix .
+      - task: fmt:web
+
+  fmt:web:
+    desc: Format the web app and fix what ESLint can fix
+    deps: [prepare:web]
+    cmds:
+      - pnpm exec prettier --write web packages
+      - pnpm --dir web exec eslint --fix .
 
   gitignore:sync:
     desc: Render the managed region of the .gitignore again
     cmds:
       - gitignore-sync sync
 
-  generate:
+  generate:api:
     desc: Generate the server code from api/openapi.yaml
     cmds:
       - oapi-codegen -config api/oapi-codegen.yaml api/openapi.yaml
@@ -169,6 +255,7 @@ tasks:
       - build:api
       - build:feed
       - build:fakefeed
+      - build:web
 
   build:api:
     desc: Build the API binary into bin/
@@ -179,6 +266,12 @@ tasks:
     desc: Build the feed binary into bin/
     cmds:
       - go build -trimpath -ldflags "-X main.version={{.VERSION}} -X main.revision={{.REVISION}}" -o bin/feed ./cmd/feed
+
+  build:web:
+    desc: Generate the prerendered site into web/.output/public
+    deps: [install:node]
+    cmds:
+      - pnpm --dir web exec nuxt generate
 
   build:fakefeed:
     desc: Build the fake feed service into bin/. It never ships
@@ -200,7 +293,18 @@ tasks:
     cmds:
       - "{{.COMPOSE}} --profile app build feed"
 
+  image:web:
+    desc: Build the image of the web site
+    cmds:
+      - "{{.COMPOSE}} --profile app build web"
+
   dev:
+    desc: The API on the host with its backing services and the Nuxt dev server with reload
+    deps:
+      - dev:api
+      - dev:web
+
+  dev:api:
     desc: The mail catcher and the fake feed service through Compose, the API on the host. Mails show at http://127.0.0.1:8025
     env:
       LISTEN_ADDR: 127.0.0.1:8082
@@ -220,6 +324,12 @@ tasks:
       - "{{.COMPOSE}} up --detach --build --wait mailpit fakefeed"
       - go run ./cmd/api
 
+  dev:web:
+    desc: The Nuxt dev server on 127.0.0.1:3000. The API is not proxied here, so the data sections stay empty
+    deps: [prepare:web]
+    cmds:
+      - pnpm --dir web exec nuxt dev
+
   up:
     desc: Build the images and run everything through Compose
     cmds:
@@ -238,7 +348,7 @@ tasks:
   clean:
     desc: Remove build output
     cmds:
-      - rm -rf bin .tmp
+      - rm -rf bin .tmp web/.output web/.nuxt
 
   install:helm-unittest:
     desc: Install the helm-unittest plugin at a pinned version into .task/helm-plugins, after a checksum check

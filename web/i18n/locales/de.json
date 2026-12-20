@@ -1,0 +1,270 @@
+{
+  "common": {
+    "siteName": "Simon Ostendorf Veranstaltungstechnik",
+    "socialImageAlt": "Simon Ostendorf Veranstaltungstechnik: das Fader-Zeichen und der Schriftzug auf dunklem Hintergrund",
+    "skipToContent": "Zum Inhalt springen",
+    "carousel": {
+      "slide": "{n} von {total}"
+    },
+    "language": "Sprache",
+    "theme": {
+      "label": "Darstellung",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "system": "System"
+    }
+  },
+  "nav": {
+    "main": "Hauptmenü",
+    "services": "Leistungen",
+    "impressions": "Impressionen",
+    "bands": "Bands",
+    "about": "Über mich",
+    "contact": "Kontakt"
+  },
+  "footer": {
+    "copyright": "Copyright © {year}",
+    "copyrightNamed": "Copyright © {year} {name}",
+    "social": {
+      "eyebrow": "Folgen Sie mir",
+      "email": "E-Mail an {value}",
+      "phone": "Anrufen: {value}",
+      "whatsapp": "WhatsApp: {value}",
+      "instagram": "Instagram: simonostendorf.vtech",
+      "facebook": "Facebook: simonostendorf.vtech"
+    },
+    "legalLabel": "Rechtliches",
+    "imprint": "Impressum",
+    "privacy": "Datenschutz",
+    "terms": "AGB",
+    "repository": "Quelltext auf GitHub"
+  },
+  "home": {
+    "meta": {
+      "title": "Veranstaltungstechnik",
+      "description": "Simon Ostendorf, Veranstaltungstechnik aus Aachen: Full Service, Live-Sound für Bands, Ton-, Licht- und Videotechnik für Firmenevents, Konzerte und private Feiern."
+    },
+    "hero": {
+      "eyebrow": "Simon Ostendorf",
+      "title": "Veranstaltungstechnik",
+      "tagline": [
+        "Full Service",
+        "Live-Sound / Bands",
+        "Tontechnik",
+        "Lichttechnik",
+        "Videotechnik"
+      ],
+      "ctaContact": "Kontakt",
+      "ctaServices": "Leistungen",
+      "scrollCue": "Weiter zu den Leistungen",
+      "pauseMotion": "Animation pausieren",
+      "startMotion": "Animation starten"
+    },
+    "services": {
+      "eyebrow": "Was ich biete",
+      "title": "Leistungen",
+      "lead": "Von der Planung bis zum Abbau: Technik und Betreuung für Ihre Veranstaltung aus einer Hand.",
+      "panelTechnology": "Technik & Service",
+      "items": [
+        {
+          "title": "Full Service",
+          "text": "Planung, Aufbau, Betreuung, Abbau"
+        },
+        {
+          "title": "Betreuung von Bands",
+          "text": "Live-Mix, Monitoring, Tourbegleitung, Recordings"
+        },
+        {
+          "title": "Tontechnik",
+          "text": "PA-Anlagen, Funkstrecken, Mischpulte"
+        },
+        {
+          "title": "Lichttechnik",
+          "text": "Statisches & bewegtes Licht, Lichtdesign"
+        },
+        {
+          "title": "Videotechnik",
+          "text": "Aufzeichnungen, Streaming"
+        },
+        {
+          "title": "Vermietung / Dry-Hire",
+          "text": "Technik zum Selbstbetrieb"
+        }
+      ],
+      "panelAreas": "Einsatzbereiche",
+      "areas": [
+        "Bands & Live-Musik",
+        "Firmenevents & Galas",
+        "Open-Air Events & Straßenfeste",
+        "Konferenzen & Tagungen",
+        "Abschlussfeiern & Schulveranstaltungen",
+        "Geburtstage & private Feiern",
+        "Hochzeiten & freie Trauungen",
+        "Messeauftritte & Produktpräsentationen",
+        "Kulturelle Veranstaltungen & Theater",
+        "Recordings"
+      ],
+      "more": "… und vieles mehr, sprechen Sie mich gerne an!"
+    },
+    "impressions": {
+      "eyebrow": "Aus der Praxis",
+      "title": "Impressionen",
+      "lead": "Aktuelle Einsätze, direkt von Instagram.",
+      "follow": "Auf Instagram folgen",
+      "loadMore": "Mehr laden",
+      "loaded": "{n} weiteres Bild geladen | {n} weitere Bilder geladen",
+      "loading": "Impressionen werden geladen"
+    },
+    "bands": {
+      "eyebrow": "Auf der Bühne",
+      "title": "Bands",
+      "lead": "Bands und Ensembles, die ich technisch begleite.",
+      "instagramLabel": "Auf Instagram ansehen",
+      "previous": "Vorherige Bands",
+      "next": "Nächste Bands",
+      "carousel": "Karussell",
+      "slide": "Folie"
+    },
+    "about": {
+      "eyebrow": "Wer dahinter steht",
+      "title": "Über mich",
+      "paragraphs": [
+        "Seit über 10 Jahren bin ich leidenschaftlich in der Veranstaltungstechnik tätig. Dabei habe ich Erfahrung in nahezu allen Bereichen der Branche. Ob Ton, Licht, Bühne oder Video: Ich biete Ihnen Full-Service-Leistungen für Ihr Event aus einer Hand.",
+        "Hauptsächlich betreue ich Firmenveranstaltungen, Galas, Messen und Konferenzen – von der ersten Idee bis zur finalen Umsetzung. Ebenfalls unterstütze ich Bands professionell bei Konzerten, Touren oder Einzelauftritten – inklusive technischer Planung, Aufbau, Soundcheck und Live-Begleitung.",
+        "Sie planen eine Firmenfeier, ein kulturelles Event oder benötigen Unterstützung für eine Live-Produktion? Sprechen Sie mich gerne an, gemeinsam machen wir Ihre Veranstaltung zu einem Erlebnis."
+      ],
+      "facts": {
+        "years": {
+          "label": "Jahre Erfahrung"
+        },
+        "disciplines": {
+          "label": "Gewerke: Ton, Licht, Bühne, Video"
+        },
+        "contact": {
+          "label": "Ansprechpartner von der Idee bis zum Abbau"
+        }
+      },
+      "cta": "Projekt anfragen",
+      "portraitAlt": "Porträt des Betreibers",
+      "portraitAltNamed": "Porträt von {name}"
+    },
+    "contact": {
+      "eyebrow": "Anfrage",
+      "title": "Kontakt",
+      "lead": "Erzählen Sie mir von Ihrer Veranstaltung, ich melde mich schnellstmöglich bei Ihnen.",
+      "channelsLabel": "Kontaktwege",
+      "channels": {
+        "email": {
+          "label": "E-Mail"
+        },
+        "phone": {
+          "label": "Telefon"
+        },
+        "whatsapp": {
+          "label": "WhatsApp"
+        },
+        "instagram": {
+          "label": "Instagram",
+          "value": "simonostendorf.vtech"
+        },
+        "facebook": {
+          "label": "Facebook",
+          "value": "simonostendorf.vtech"
+        }
+      },
+      "formTitle": "Nachricht senden",
+      "consent": "Ich bin damit einverstanden, dass die angegebenen Daten gemäß der Datenschutzerklärung zur Bearbeitung meiner Anfrage gespeichert werden dürfen.",
+      "noscript": "Der Spamschutz dieses Formulars braucht JavaScript. Bitte aktivieren Sie JavaScript, um das Formular und die Kontaktdaten zu nutzen.",
+      "form": {
+        "name": "Name",
+        "email": "E-Mail",
+        "message": "Nachricht",
+        "submit": "Nachricht senden",
+        "sending": "Wird gesendet …",
+        "retry": "Erneut versuchen",
+        "sent": {
+          "title": "Nachricht gesendet",
+          "text": "Vielen Dank, ich melde mich schnellstmöglich bei Ihnen.",
+          "again": "Weitere Nachricht schreiben"
+        },
+        "errors": {
+          "required": "Dieses Feld ist erforderlich.",
+          "too_long": "Der Text ist zu lang.",
+          "invalid_chars": "Der Text enthält Zeichen, die nicht erlaubt sind.",
+          "non_ascii_email": "Bitte geben Sie die E-Mail-Adresse ohne Sonderzeichen ein.",
+          "invalid": "Bitte prüfen Sie diese Angabe.",
+          "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+          "consent": "Bitte stimmen Sie der Speicherung zu."
+        },
+        "rateLimited": "Zu viele Anfragen. Bitte versuchen Sie es in einigen Minuten erneut.",
+        "failed": "Die Nachricht konnte nicht gesendet werden. Ihre Eingaben sind noch da. Bitte versuchen Sie es erneut.",
+        "summary": "Bitte prüfen Sie Ihre Angaben."
+      }
+    }
+  },
+  "bands": {
+    "rubik": {
+      "name": "Rubik",
+      "photoAlt": "Foto der Band Rubik",
+      "paragraphs": [
+        "Wir covern Musik auf unsere eigene Art. Mal unplugged, mal voll auf die Zwölf. Dabei gibt's (fast) alles, was man kennt von Queen, den Beatles, Sting oder Stevie Wonder bis hin zu eher speziellen und unbekannteren Songs von Florence and the Machine oder Alicia Keys. Wer bei uns nichts gut findet, ist selbst schuld!",
+        "Mit unseren eigenen Interpretationen und Ideen geben wir den klassischen Coversongs einen ganz neuen Anstrich – bunt, anders und unerwartet. Wir mischen den fertigen Zauberwürfel also wieder wild durcheinander. Vorbeikommen, mittanzen, Spaß haben!"
+      ]
+    },
+    "bademeister": {
+      "name": "Die Bademeister",
+      "photoAlt": "Profilbild der Band Bademeister",
+      "paragraphs": [
+        "Wir sind eine Coverband aus aktuellen und ehemaligen Studierenden der FH Aachen. Unser Ursprung liegt im ersten Sommerfest des Fachbereichs Elektro- und Informationstechnik (2022). Was als einmaliger Auftritt geplant war, entwickelte sich schnell weiter: Wir proben regelmäßig und standen unter anderem beim Weihnachtsmarkt der Fachschaften des AStAs der FH Aachen auf der Bühne.",
+        "Musikalisch bieten wir eine abwechslungsreiche Mischung aus internationalen und deutschen Rock- und Popsongs, von Klassikern wie Zombie von den Cranberries bis zu Titeln von Måneskin, Kraftklub oder Alligatoah."
+      ]
+    },
+    "fourfold": {
+      "name": "Fourfold",
+      "paragraphs": [
+        "Gegründet für „Jugend jazzt“ bestreitet die junge Band Fourfold aus dem Raum Mönchengladbach seit ca. 4 Jahren regelmäßig kleinere und mittelgroße Auftritte. Ob in Kulturkirchen, Musikcafés oder Jazzkellern, die Band spielt überall, wo handgemachte Funk-, Soul- und Fusionmusik gefragt ist.",
+        "Durch die besondere Besetzung (voc/pos, voc/trp, git, dr, bs) schafft die fünfköpfige Band einen bunten Mix, von instrumentalen Jazz Standards, über Klassiker aus dem Fusion Bereich, bishin zu moderner Funk- und Jazzmusik a la Nils Landgren, Jamie Cullum oder den Heavytones. Die Band präsentiert ihre Songs, Cover und Eigenes, stets eigens arrangiert, mit frischem Sound und der nötigen Energie!"
+      ]
+    },
+    "singingLittleBigBand": {
+      "name": "Singing Little BigBand der Fachhochschule Aachen",
+      "paragraphs": [
+        "Die Singing Little BigBand gehört, wie die Full House Big Band und die Jazz Combo, zu den Jazz-Ensembles der FH Aachen. Ihr Programm ist vokal: Sie verbindet Gesang mit Big Band und spielt bekannte Songs in spannenden Arrangements. Live-Konzerte gibt sie bei Veranstaltungen der Hochschule."
+      ]
+    },
+    "bigBand": {
+      "name": "BigBand der Fachhochschule Aachen",
+      "paragraphs": [
+        "Seit 2007 spielt die Full House Big Band der FH Aachen unter der Leitung von Boris Bansbach bei internen und öffentlichen Veranstaltungen. Studierende, Ehemalige und Freunde der FH spielen darin gemeinsam und proben wöchentlich. Die Jazz Combo der FH Aachen ist ihr „kleiner Bruder“."
+      ]
+    },
+    "jazzCombo": {
+      "name": "Jazz Combo der Fachhochschule Aachen",
+      "paragraphs": [
+        "Als „kleiner Bruder“ der Big Band spielt die Jazz Combo der FH Aachen, ebenfalls unter der Leitung von Boris Bansbach, bei internen und öffentlichen Veranstaltungen. Sie entstand nach der Full House Big Band und gehört wie diese zu den Jazz-Ensembles der FH Aachen."
+      ]
+    },
+    "herrenjedeck": {
+      "name": "Herrenjedeck",
+      "logoAlt": "Logo von Herrenjedeck",
+      "paragraphs": [
+        "„Kölsche Tön met Jeschmack.“ Herrenjedeck aus Jülich spielen das Beste aus der kölschen Musik, immer met vell Hätzbloot. Von Liedern zum Schunkeln bis zur Rockversion des kölschen Klassikers.",
+        "„Herrenjedeck, dat es Hejmat, Jesellichkejt un Stimmung. Dat jilt för et Jedränk jenau esu wie för uns Kapell.“ Zu hören an Fasteloovend, auf Festen, bei Firmenfeiern und auf privaten Partys."
+      ]
+    }
+  },
+  "legal": {
+    "eyebrow": "Rechtliches",
+    "agb": {
+      "title": "Allgemeine Geschäftsbedingungen",
+      "metaDescription": "Allgemeine Geschäftsbedingungen von Simon Ostendorf Veranstaltungstechnik."
+    },
+    "bindingNotice": "Rechtlich verbindlich ist die deutsche Fassung.",
+    "viewGerman": "Zur deutschen Fassung"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "lead": "Diese Seite gibt es nicht.",
+    "backHome": "Zur Startseite"
+  }
+}

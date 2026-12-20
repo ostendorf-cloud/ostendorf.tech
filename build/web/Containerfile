@@ -1,0 +1,34 @@
+# The Node version matches mise.toml.
+FROM --platform=$BUILDPLATFORM node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS build
+
+# The pnpm version matches mise.toml.
+RUN npm install --global pnpm@12.30.1
+
+WORKDIR /src
+# The manifests first, so that the install is cached until a dependency changes.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/api-client/package.json packages/api-client/package.json
+COPY web/package.json web/package.json
+RUN pnpm install --frozen-lockfile
+
+COPY api api
+COPY packages packages
+COPY web web
+RUN pnpm --dir web exec nuxt generate
+
+FROM ghcr.io/ostendorf-cloud/static-server:0.2.0@sha256:69f3a0e6c6db4a06445c52e0c62b2e328491bbfd7e4af2a6fedc4cf519808a26
+
+ARG VERSION=dev
+ARG REVISION=unknown
+
+LABEL org.opencontainers.image.title="ostendorf.tech web" \
+      org.opencontainers.image.description="The prerendered site of ostendorf.tech" \
+      org.opencontainers.image.source="https://github.com/ostendorf-cloud/ostendorf.tech" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.revision="${REVISION}" \
+      org.opencontainers.image.licenses="LicenseRef-All-Rights-Reserved"
+
+COPY --from=build /src/web/.output/public /public
+COPY build/web/static-server.yaml /static-server.yaml
+# A broken manifest, a placeholder that is left or a source map fails the build.
+RUN ["/static-server", "check", "--deny-source-maps"]

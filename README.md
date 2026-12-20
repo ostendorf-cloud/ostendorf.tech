@@ -12,7 +12,7 @@
 
 The site shows services, bands and contact of an event technology business, in German and English. It runs as three images:
 
-- `frontend`: the prerendered pages, served by `static-server`. Not in this repository yet.
+- `web`: the prerendered pages in German and English, served by `static-server` (`web/`). The browser loads the Instagram posts, the operator and the contact form from the API on its own origin under `/api`.
 - `api`: the contact form, the proxy for the Instagram posts and the facts of the operator, under `/v1`. It runs as one replica.
 - `feed`: keeps the latest Instagram posts and their pictures in memory and serves them to the API. Visitors never connect to Instagram or Meta until they click a link.
 
@@ -38,6 +38,19 @@ helm install ostendorf-tech oci://ghcr.io/ostendorf-cloud/charts/ostendorf-tech 
 ```
 
 The feed has no public route. [charts/ostendorf-tech/README.md](charts/ostendorf-tech/README.md) lists every value and the role and policy that the feed needs in OpenBao.
+
+## 🌐 The web image
+
+`web/` is a Nuxt 4 site on the shared `@ostendorf-cloud/ui` layer. `nuxt generate` prerenders `/de/`, `/en/`, `/de/terms/` and `/en/terms/`, and the image copies the files onto `static-server` (`build/web/Containerfile`). It listens on port 3000. `task dev` starts the Nuxt dev server on `127.0.0.1:3000`, `task build:web` writes `web/.output/public` and `task image:web` builds the image.
+
+`api/openapi.yaml` is the contract with the API. `packages/api-client` holds the types generated from it: `task generate:api-client` writes them and `task check:api-client` fails when they are stale.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `STATIC_SERVER_VAR_IMPRINT_URL` | none | Address of the imprint on the central legal site. Without it the footer has no imprint link. |
+| `STATIC_SERVER_VAR_PRIVACY_URL` | none | Address of the privacy page. Without it the footer has no privacy link. |
+
+The values reach the browser through `/config.json`. The site does not know the name of the legal site.
 
 ## ⚙️ Configuration of the API image
 
