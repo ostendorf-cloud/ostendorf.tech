@@ -1,0 +1,9 @@
+{
+  "name": "ostendorf-tech",
+  "private": true,
+  "type": "module",
+  "description": "Workspace root of ostendorf.tech. Every entry point is a task of the Taskfile.",
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}
