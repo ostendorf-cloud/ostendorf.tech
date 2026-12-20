@@ -11,9 +11,9 @@ tasks:
   check:
     desc: Every check, in parallel
     deps:
+      - check:api-lint
       - check:commit-signatures
       - check:commit-signoff
-      - check:api-lint
       - check:commit-subjects
       - check:generate
       - check:gitignore
