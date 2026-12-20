@@ -1,0 +1,47 @@
+version: "2"
+
+run:
+  timeout: 5m
+  # The end-to-end test builds only with this tag.
+  build-tags:
+    - e2e
+
+linters:
+  default: none
+  enable:
+    - errcheck
+    - govet
+    - staticcheck
+    - revive
+    - gosec
+    - errorlint
+    - bodyclose
+    - sqlclosecheck
+    - contextcheck
+    - gocritic
+    - misspell
+    - ineffassign
+    - unused
+    - exhaustive
+    - noctx
+    - sloglint
+    - unconvert
+    - unparam
+  exclusions:
+    generated: strict
+    rules:
+      - path: _test\.go
+        linters:
+          - gosec
+        text: "G101|G204|G304|G710"
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/ostendorf-cloud/ostendorf.tech
+  exclusions:
+    generated: strict

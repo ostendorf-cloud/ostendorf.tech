@@ -1,0 +1,72 @@
+# Local environment. Backing services always start. The components carry the profile "app",
+# which "task up" turns on. Every port is bound to 127.0.0.1.
+name: ostendorf-tech
+
+services:
+  # OpenBao in development mode: in memory, unsealed, one fixed root token. Local use only.
+  openbao:
+    image: quay.io/openbao/openbao:2.7.4@sha256:6e7c059d654591ae0bc342e9d86d7f8e8c63ecc3353d1b7ea9087da302969908
+    command: ["server", "-dev", "-dev-root-token-id=local-dev-token", "-dev-listen-address=0.0.0.0:8200"]
+    cap_add: [IPC_LOCK]
+    environment:
+      BAO_ADDR: http://127.0.0.1:8200
+    ports:
+      - "127.0.0.1:8200:8200"
+    healthcheck:
+      test: ["CMD", "bao", "status"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Writes a fake Instagram token where the feed reads it. It can run twice without harm.
+  openbao-seed:
+    image: quay.io/openbao/openbao:2.7.4@sha256:6e7c059d654591ae0bc342e9d86d7f8e8c63ecc3353d1b7ea9087da302969908
+    depends_on:
+      openbao:
+        condition: service_healthy
+    environment:
+      BAO_ADDR: http://openbao:8200
+      BAO_TOKEN: local-dev-token
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        bao secrets list | grep -q '^instagram.com/api-tokens/' || bao secrets enable -path=instagram.com/api-tokens kv-v2
+        bao kv put instagram.com/api-tokens/simonostendorf.vtech access_token=fake-local-token refreshed_at=$$(date -u +%Y-%m-%dT%H:%M:%SZ)
+    restart: "no"
+
+  # The fake feed service: sample posts and drawn pictures, answers like the feed.
+  fakefeed:
+    build:
+      context: .
+      dockerfile: build/fakefeed/Containerfile
+    ports:
+      - "127.0.0.1:9081:9081"
+    healthcheck:
+      test: ["CMD", "/fakefeed", "healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # The real feed service. It calls Meta, so with the fake token it stays unready here.
+  # The API of this stack reads fakefeed.
+  feed:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: build/feed/Containerfile
+    depends_on:
+      openbao-seed:
+        condition: service_completed_successfully
+    environment:
+      OPENBAO_ADDR: http://openbao:8200
+      OPENBAO_AUTH_METHOD: token
+      OPENBAO_TOKEN: local-dev-token
+      LOG_LEVEL: debug
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8081:8081"
+    healthcheck:
+      test: ["CMD", "/feed", "healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

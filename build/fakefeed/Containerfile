@@ -1,0 +1,24 @@
+# The Go version matches mise.toml.
+FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS build
+
+ARG TARGETOS
+ARG TARGETARCH
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY cmd/fakefeed cmd/fakefeed
+COPY internal internal
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath \
+    -ldflags="-s -w" -o /out/fakefeed ./cmd/fakefeed
+
+FROM scratch
+
+LABEL org.opencontainers.image.title="ostendorf.tech fakefeed (development only)" \
+      org.opencontainers.image.description="A fake feed service with sample posts, for local runs and tests. Never published"
+
+COPY --from=build /out/fakefeed /fakefeed
+
+EXPOSE 9081
+USER 65532:65532
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 CMD ["/fakefeed", "healthcheck"]
+ENTRYPOINT ["/fakefeed"]
