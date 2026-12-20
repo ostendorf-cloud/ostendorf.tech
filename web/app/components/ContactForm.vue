@@ -59,6 +59,11 @@ async function submit(): Promise<void> {
           mapped[field] = messageFor(code)
         }
       }
+      if (Object.keys(mapped).length === 0) {
+        // No field of the form is named, so the visitor gets the general failure with a retry.
+        status.value = 'failed'
+        return
+      }
       errors.value = mapped
       status.value = 'idle'
       await nextTick()
@@ -75,6 +80,7 @@ function writeAnother(): void {
   values.name = ''
   values.email = ''
   values.message = ''
+  values.website = ''
   consent.value = false
   errors.value = {}
   status.value = 'idle'

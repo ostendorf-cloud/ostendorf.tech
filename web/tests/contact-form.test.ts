@@ -105,6 +105,20 @@ describe('ContactForm', () => {
     expect((field(wrapper, 'Name').element as HTMLInputElement).value).toBe('Erika Mustermann')
   })
 
+  it('shows the general failure when a 400 names no field of the form', async () => {
+    fake.current.state.contactProblem = {
+      code: 'invalid_fields',
+      status: 400,
+      title: 'Invalid request',
+      fields: { website: 'invalid' },
+    }
+    const wrapper = await mountSuspended(ContactForm)
+    await fill(wrapper)
+    await submit(wrapper)
+    expect(wrapper.text()).toContain('The message could not be sent.')
+    expect(wrapper.find('button[type="submit"]').text()).toBe('Try again')
+  })
+
   it('shows the rate limit text on a 429', async () => {
     fake.current.state.contactProblem = {
       code: 'rate_limited',
