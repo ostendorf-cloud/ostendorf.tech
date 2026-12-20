@@ -1,14 +1,13 @@
 #
 # release-me opens and updates the release pull request. The merge of that pull request is the
 # approval: this workflow then tags the commit and creates the release as a draft. It builds,
-# signs and publishes the feed image with its SBOM and provenance, and the chart. Only when both
-# are there does it make the release public. Nobody runs a release by hand.
+# signs and publishes the images of the feed, the API and the frontend with their SBOM and
+# provenance, and the chart. Only when all are there does it make the release public. Nobody
+# runs a release by hand.
 #
 # Each image is built per platform, at the same time, on a runner of that platform: amd64 on
 # ubuntu-latest and arm64 on ubuntu-24.04-arm, without QEMU. A merge job per image then creates
 # the index from the digests, tags it with the version and signs it. The chart waits for them.
-# The images api and frontend join the matrices of image-platform and image-manifest when they
-# exist.
 #
 # A manual run with a tag repeats the publish for that existing tag, for example after a failure.
 # It works only on the default branch, and the tag must be on the default branch and have a
@@ -20,9 +19,9 @@
 # GitHub App that is installed on this repository with write access to contents, pull requests
 # and issues. Set them on the organization, or on this repository to override the organization.
 #
-# After the first release the packages ostendorf-tech-feed and charts/ostendorf-tech must be made
-# public in the settings of GitHub, so that the images and the chart can be pulled without a pull
-# secret.
+# After the first release the packages ostendorf-tech-feed, ostendorf-tech-api,
+# ostendorf-tech-frontend and charts/ostendorf-tech must be made public in the settings of GitHub,
+# so that the images and the chart can be pulled without a pull secret.
 name: release
 
 on:
@@ -137,7 +136,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [feed]
+        name: [feed, api, frontend]
         arch: [amd64, arm64]
         include:
           - { arch: amd64, platform: linux/amd64, runner: ubuntu-latest }
@@ -170,7 +169,7 @@ jobs:
       - name: Take the build recipe from the commit of the run
         run: |
           git fetch --depth=1 origin "$GITHUB_SHA"
-          git checkout "$GITHUB_SHA" -- build/feed/Containerfile
+          git checkout "$GITHUB_SHA" -- build/feed/Containerfile build/api/Containerfile build/web/Containerfile
       - run: task release:image-platform NAME=${{ matrix.name }} PLATFORM=${{ matrix.platform }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -194,7 +193,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [feed]
+        name: [feed, api, frontend]
     permissions:
       contents: read
       packages: write

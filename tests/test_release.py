@@ -195,6 +195,18 @@ class Build(unittest.TestCase):
         self.assertIn("ghcr.io/owner/ostendorf-tech-feed:1.2.3", command)
         self.assertIn("build/feed/Containerfile", command)
 
+    def test_every_component_of_the_chart_has_its_own_image(self) -> None:
+        self.assertEqual(
+            release.IMAGES,
+            {
+                "feed": ("build/feed/Containerfile", "ostendorf-tech-feed"),
+                "api": ("build/api/Containerfile", "ostendorf-tech-api"),
+                "frontend": ("build/web/Containerfile", "ostendorf-tech-frontend"),
+            },
+        )
+        for name in release.IMAGES:
+            self.assertTrue((ROOT / release.IMAGES[name][0]).is_file(), name)
+
     def test_the_base_of_the_containerfile_is_not_overridden(self) -> None:
         command = release.build_command("feed", "1.2.3", REVISION, "Owner", "now")
         self.assertFalse(any(part.startswith("BASE=") for part in command))
