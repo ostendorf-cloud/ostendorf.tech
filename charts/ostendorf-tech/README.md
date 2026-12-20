@@ -14,7 +14,7 @@ helm install ostendorf-tech oci://ghcr.io/ostendorf-cloud/charts/ostendorf-tech 
 
 ## What the feed needs in OpenBao
 
-The feed logs in with the token of its service account, `<release>-ostendorf-tech-feed`. Create these in OpenBao before the install, in the infrastructure code that owns OpenBao:
+The feed logs in with the token of its service account, `<fullname>-feed`. The fullname is the release name followed by `ostendorf-tech`, or the release name alone when it already contains `ostendorf-tech`, so the install above gives `ostendorf-tech-feed`. `NOTES.txt` prints the real name after the install. Create these in OpenBao before the install, in the infrastructure code that owns OpenBao:
 
 - A Kubernetes login at the mount `feed.openBaoAuthPath` that trusts the cluster.
 - A role `feed.openBaoRole` bound to that service account and the namespace of the release.
