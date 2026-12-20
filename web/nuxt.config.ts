@@ -50,7 +50,6 @@ export default defineNuxtConfig({
   robots: { sitemap: [`${SITE_URL}/sitemap_index.xml`] },
 
   // The sitemap module cuts one sitemap per locale from the i18n setup and links them from an index.
-  // The redirect pages of the old addresses are static files in public/ and in no sitemap.
 
   linkChecker: { failOnError: true, skipInspections: ['no-uppercase-chars'] },
 
