@@ -1,7 +1,10 @@
 # Values of the install test (scripts/chart_install.py). The fake Instagram token is rejected by
 # Meta, so the feed never turns ready here. The only test-only value is the readiness path: the
-# liveness path answers once the feed runs, so the install can wait for the pod.
+# liveness path answers once the feed runs, so the install can wait for the pod. The feed syncs once
+# at start. The network policy controller of k3s takes a while to admit a new pod, so that first
+# login can be refused. The shortest sync interval makes the feed try again within a minute.
 feed:
   openBaoAddr: http://openbao.openbao.svc:8200
   openBaoRole: feed
   readinessProbePath: /healthz
+  syncInterval: 1m

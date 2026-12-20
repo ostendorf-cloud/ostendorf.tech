@@ -550,7 +550,7 @@ def check_requests() -> list[str]:
 def check_audit() -> list[str]:
     """The Kubernetes login and the read of the secret appear in the audit log of OpenBao."""
     command = ["kubectl", "--namespace", OPENBAO_NAMESPACE, "logs", "deployment/openbao"]
-    deadline = time.monotonic() + 120
+    deadline = time.monotonic() + 300
     while True:
         findings = audit_findings(run(command))
         if not findings or time.monotonic() > deadline:

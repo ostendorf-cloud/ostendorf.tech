@@ -164,6 +164,10 @@ class Commands(unittest.TestCase):
         values = (chart_install.CHART / "ci" / "install-values.yaml").read_text()
         self.assertIn("readinessProbePath: /healthz", values)
 
+    def test_the_feed_retries_within_a_minute_after_a_refused_first_login(self) -> None:
+        values = (chart_install.CHART / "ci" / "install-values.yaml").read_text()
+        self.assertIn("syncInterval: 1m", values)
+
     def test_the_image_is_built_from_the_containerfile_of_the_feed(self) -> None:
         (command,) = chart_install.build_commands("podman")
         self.assertIn("build/feed/Containerfile", command)
