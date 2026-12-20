@@ -1,9 +1,36 @@
-The feed is installed as {{ include "ostendorf-tech.componentName" (dict "root" . "component" "feed") }}.
+ostendorf-tech is installed with three components:
 
-It is internal: its Service answers on port 8080 for the posts and on 8081 for health, readiness and metrics, and no Ingress or HTTPRoute exposes it. Only the pods of the component api may reach port 8080.
+  feed      {{ include "ostendorf-tech.componentName" (dict "root" . "component" "feed") }}, port 8080 for the posts and 8081 for health, readiness and metrics
+  api       {{ include "ostendorf-tech.componentName" (dict "root" . "component" "api") }}, port 8080 for /v1/... and 8081 for health, readiness and metrics
+  frontend  {{ include "ostendorf-tech.componentName" (dict "root" . "component" "frontend") }}, port 3000
+
+The feed is internal: no Ingress or HTTPRoute exposes it, and only the pods of the component api may reach its port 8080.
 
 The role {{ .Values.feed.openBaoRole | quote }} must exist in OpenBao at the mount {{ .Values.feed.openBaoAuthPath | quote }}, bound to the service account {{ include "ostendorf-tech.componentName" (dict "root" . "component" "feed") }} of the namespace {{ .Release.Namespace }}, and its policy must read and update {{ .Values.feed.openBaoSecretPath | quote }}.
 
 The posts appear only after the first successful sync with Meta, so the feed stays unready until then. Watch it with:
 
   kubectl --namespace {{ .Release.Namespace }} logs deployment/{{ include "ostendorf-tech.componentName" (dict "root" . "component" "feed") }}
+{{- if not .Values.api.smtpHost }}
+
+The contact form is off: api.smtpHost is empty.
+{{- end }}
+{{- if not (or .Values.ingressEnabled .Values.httpRouteEnabled) }}
+
+No Ingress and no HTTPRoute were created. To reach the site from your machine:
+
+  kubectl --namespace {{ .Release.Namespace }} port-forward service/{{ include "ostendorf-tech.componentName" (dict "root" . "component" "frontend") }} 8080:3000
+{{- end }}
+{{- range $component := list "frontend" "api" }}
+{{- $values := index $.Values $component }}
+{{- if $values.ingressHost }}
+{{- if or $.Values.ingressEnabled $.Values.httpRouteEnabled }}
+
+{{ $component }}: routed at {{ $values.ingressHost }}{{ include "ostendorf-tech.rulePath" $values.ingressPath }}{{ if $.Values.ingressEnabled }} (Ingress){{ end }}{{ if $.Values.httpRouteEnabled }} (HTTPRoute){{ end }}.
+{{- end }}
+{{- end }}
+{{- end }}
+{{- if and .Values.ingressEnabled .Values.api.ingressHost }}
+
+The API serves /v1/... and the browser calls /api/v1/.... An Ingress has no portable rewrite, so set the rewrite annotation of your controller in api.ingressAnnotations, or the API answers 404 on every call. The HTTPRoute removes the prefix on its own.
+{{- end }}

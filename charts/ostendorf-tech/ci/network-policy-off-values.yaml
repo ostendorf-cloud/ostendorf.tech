@@ -3,3 +3,13 @@ feed:
   openBaoAddr: https://openbao.openbao.svc:8200
   openBaoRole: feed
   networkPolicyEnabled: false
+api:
+  contactTo: inbox@example.org
+  operatorName: Example Operator
+  operatorCity: Example City
+  operatorEmail: operator@example.org
+  networkPolicyEnabled: false
+frontend:
+  imprintUrl: https://example.org/imprint
+  privacyUrl: https://example.org/privacy
+  networkPolicyEnabled: false

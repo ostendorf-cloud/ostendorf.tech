@@ -4,7 +4,17 @@ templates:
   - service-feed.yaml
   - deployment-feed.yaml
   - networkpolicy-feed.yaml
+  - serviceaccount-api.yaml
+  - service-api.yaml
+  - deployment-api.yaml
+  - networkpolicy-api.yaml
+  - serviceaccount-frontend.yaml
+  - service-frontend.yaml
+  - deployment-frontend.yaml
+  - networkpolicy-frontend.yaml
   - templates/tests/test-feed.yaml
+  - templates/tests/test-api.yaml
+  - templates/tests/test-frontend.yaml
 values:
   - ../ci/minimal-values.yaml
 chart:
@@ -82,3 +92,99 @@ tests:
       - equal:
           path: metadata.name
           value: shop-feed
+
+  - it: labels the resources of the api with its component
+    templates:
+      - serviceaccount-api.yaml
+      - service-api.yaml
+      - deployment-api.yaml
+      - networkpolicy-api.yaml
+    asserts:
+      - equal:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: api
+      - equal:
+          path: metadata.labels["helm.sh/chart"]
+          value: ostendorf-tech-1.2.3_build
+
+  - it: selects the Service and the pods of the api with name, instance and component only
+    templates:
+      - service-api.yaml
+      - deployment-api.yaml
+      - networkpolicy-api.yaml
+    asserts:
+      - equal:
+          path: spec.selector
+          value:
+            app.kubernetes.io/name: ostendorf-tech
+            app.kubernetes.io/instance: RELEASE-NAME
+            app.kubernetes.io/component: api
+        template: service-api.yaml
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: ostendorf-tech
+            app.kubernetes.io/instance: RELEASE-NAME
+            app.kubernetes.io/component: api
+        template: deployment-api.yaml
+      - equal:
+          path: spec.podSelector.matchLabels
+          value:
+            app.kubernetes.io/name: ostendorf-tech
+            app.kubernetes.io/instance: RELEASE-NAME
+            app.kubernetes.io/component: api
+        template: networkpolicy-api.yaml
+
+  - it: labels the resources of the frontend with its component
+    templates:
+      - serviceaccount-frontend.yaml
+      - service-frontend.yaml
+      - deployment-frontend.yaml
+      - networkpolicy-frontend.yaml
+    asserts:
+      - equal:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: frontend
+      - equal:
+          path: metadata.labels["helm.sh/chart"]
+          value: ostendorf-tech-1.2.3_build
+
+  - it: selects the Service and the pods of the frontend with name, instance and component only
+    templates:
+      - service-frontend.yaml
+      - deployment-frontend.yaml
+      - networkpolicy-frontend.yaml
+    asserts:
+      - equal:
+          path: spec.selector
+          value:
+            app.kubernetes.io/name: ostendorf-tech
+            app.kubernetes.io/instance: RELEASE-NAME
+            app.kubernetes.io/component: frontend
+        template: service-frontend.yaml
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: ostendorf-tech
+            app.kubernetes.io/instance: RELEASE-NAME
+            app.kubernetes.io/component: frontend
+        template: deployment-frontend.yaml
+      - equal:
+          path: spec.podSelector.matchLabels
+          value:
+            app.kubernetes.io/name: ostendorf-tech
+            app.kubernetes.io/instance: RELEASE-NAME
+            app.kubernetes.io/component: frontend
+        template: networkpolicy-frontend.yaml
+
+  - it: labels the test pods of the API and the frontend with the component test and their role
+    templates:
+      - templates/tests/test-api.yaml
+      - templates/tests/test-frontend.yaml
+    asserts:
+      - equal:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: test
+      - equal:
+          path: metadata.labels["ostendorf-tech-role"]
+          value: test

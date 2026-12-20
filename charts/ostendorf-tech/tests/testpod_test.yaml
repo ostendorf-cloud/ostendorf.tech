@@ -85,3 +85,83 @@ tests:
       - equal:
           path: spec.imagePullSecrets[0].name
           value: registry
+---
+suite: the test pods of the API and the frontend
+templates:
+  - templates/tests/test-api.yaml
+  - templates/tests/test-frontend.yaml
+values:
+  - ../ci/minimal-values.yaml
+tests:
+  - it: are hooks of helm test that run once
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: test
+      - equal:
+          path: spec.restartPolicy
+          value: Never
+      - equal:
+          path: spec.automountServiceAccountToken
+          value: false
+
+  - it: are named after their component
+    asserts:
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-ostendorf-tech-test-api
+        template: templates/tests/test-api.yaml
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-ostendorf-tech-test-frontend
+        template: templates/tests/test-frontend.yaml
+
+  - it: carry the labels of the component test and of their role
+    asserts:
+      - equal:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: test
+      - equal:
+          path: metadata.labels["ostendorf-tech-role"]
+          value: test
+      - equal:
+          path: metadata.labels["app.kubernetes.io/instance"]
+          value: RELEASE-NAME
+
+  - it: use the test image of the values
+    asserts:
+      - equal:
+          path: spec.containers[0].image
+          value: curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+
+  - it: request the operator facts of the API and expect 200
+    template: templates/tests/test-api.yaml
+    asserts:
+      - matchRegex:
+          path: spec.containers[0].args[0]
+          pattern: 'get "http://RELEASE-NAME-ostendorf-tech-api:8080/v1/operator" 200'
+
+  - it: request the start page and the runtime configuration of the frontend
+    template: templates/tests/test-frontend.yaml
+    asserts:
+      - matchRegex:
+          path: spec.containers[0].args[0]
+          pattern: 'base="http://RELEASE-NAME-ostendorf-tech-frontend:3000"'
+      - matchRegex:
+          path: spec.containers[0].args[0]
+          pattern: 'get "\$base/" 200'
+      - matchRegex:
+          path: spec.containers[0].args[0]
+          pattern: 'text/html'
+      - matchRegex:
+          path: spec.containers[0].args[0]
+          pattern: 'get "\$base/config.json" 200'
+
+  - it: pass the pull secrets
+    set:
+      imagePullSecrets:
+        - name: registry
+    asserts:
+      - equal:
+          path: spec.imagePullSecrets[0].name
+          value: registry

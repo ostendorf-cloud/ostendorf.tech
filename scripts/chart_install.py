@@ -1,11 +1,12 @@
-"""Installs the chart into a throwaway k3s cluster with the feed image built from this tree.
+"""Installs the chart into a throwaway k3s cluster with the images built from this tree.
 
-It builds the feed image, starts k3s in a privileged container with its NetworkPolicy controller
-on, imports the image, and runs OpenBao in development mode in the namespace `openbao`, behind a
-NetworkPolicy that admits only the namespace of the chart. OpenBao gets a file audit device on
-stdout from its server configuration, the Kubernetes login at `kubernetes`, a role bound to the
-service account of the feed, a policy for the secret and a generated fake token. The chart is
-installed with the NetworkPolicy on, and the script waits until the pods are ready.
+It builds the images of the feed, the API and the frontend, starts k3s in a privileged container
+with its NetworkPolicy controller on, imports the images, and runs OpenBao in development mode in
+the namespace `openbao`, behind a NetworkPolicy that admits only the namespace of the chart. OpenBao
+gets a file audit device on stdout from its server configuration, the Kubernetes login at
+`kubernetes`, a role bound to the service account of the feed, a policy for the secret and a
+generated fake token. The chart is installed with the NetworkPolicy on, and the script waits until
+the pods are ready.
 
 The fake token is refused by Meta, and the host of Meta is not configurable, so the feed never
 turns ready. The install values therefore point the readiness probe at `/healthz`. The script
@@ -16,9 +17,16 @@ proves what a ready feed would need instead:
   the policy;
 - `/readyz` on the admin port answers 503 to a pod of the namespace of the scraper;
 - a pod of another namespace cannot reach the posts port of the feed or OpenBao, and a pod of the
-  scraper namespace cannot reach the posts port either.
+  scraper namespace cannot reach the posts port either;
+- a pod of the namespace that the install values admit for the API and the frontend, which stands
+  for the ingress controller, gets `/v1/operator` from the API and `/` and `/config.json` from the
+  frontend, the same requests as the test pods; a pod of another namespace cannot reach the API
+  on its public or admin port or the frontend.
 
-`helm test` runs, the release is upgraded, and `helm test` and the requests run again. The
+The API has no mail server in the test, so its contact form is off and it needs no SMTP settings.
+
+`helm test` runs the test pods of all three components, the release is upgraded, and `helm test` and
+the requests run again. The
 cluster is deleted at the end, also after a failure.
 
 Usage:
@@ -47,6 +55,8 @@ CLUSTER = "ostendorf-tech-ci"
 NAMESPACE = "ostendorf-tech"
 RELEASE = "site"
 FEED = "localhost/ostendorf-tech-feed:local"
+API = "localhost/ostendorf-tech-api:local"
+FRONTEND = "localhost/ostendorf-tech-frontend:local"
 K3S_IMAGE = "docker.io/rancher/k3s:v1.37.3-k3s1@sha256:80bfd663457d6bab8f12c97a6023bd681ceca2a3e9de8279e995665a33a2b956"  # noqa: E501
 OPENBAO_NAMESPACE = "openbao"
 OPENBAO_PORT = 8200
@@ -54,6 +64,9 @@ OPENBAO_ROOT_TOKEN = "ci-root-token"  # noqa: S105 - the token of a throwaway de
 # The default scraper namespace of the chart, a pod of another namespace, and the role of OpenBao.
 SCRAPER_NAMESPACE = "monitoring"
 OTHER_NAMESPACE = "ostendorf-other"
+# The namespace that the install values admit for the API and the frontend. It stands for the
+# ingress controller.
+INGRESS_NAMESPACE = "ostendorf-ingress"
 ROLE = "feed"
 POLICY = "feed"
 SECRET_MOUNT = "instagram.com/api-tokens"
@@ -61,6 +74,8 @@ SECRET_NAME = "simonostendorf.vtech"
 SECRET_PATH = f"{SECRET_MOUNT}/data/{SECRET_NAME}"
 # The names that the chart gives the feed for the release RELEASE.
 FEED_NAME = f"{RELEASE}-ostendorf-tech-feed"
+API_NAME = f"{RELEASE}-ostendorf-tech-api"
+FRONTEND_NAME = f"{RELEASE}-ostendorf-tech-frontend"
 
 
 def openbao_image(compose: str) -> str:
@@ -278,22 +293,33 @@ def audit_findings(log: str) -> list[str]:
 
 
 def build_commands(engine: str) -> list[list[str]]:
-    """The build of the feed image."""
-    return [[engine, "build", "-f", "build/feed/Containerfile", "-t", FEED, "."]]
+    """The builds of the images of the feed, the API and the frontend. The directory of the
+    frontend is called web."""
+    return [
+        [engine, "build", "-f", f"build/{directory}/Containerfile", "-t", image, "."]
+        for directory, image in (("feed", FEED), ("api", API), ("web", FRONTEND))
+    ]
 
 
 def install_command(values_file: str = "install-values.yaml") -> list[str]:
-    """The helm install, with the local image and no pull."""
-    repository, _, tag = FEED.rpartition(":")
+    """The helm install, with the local images and no pull."""
+    sets: list[str] = []
+    for component, image in (("feed", FEED), ("api", API), ("frontend", FRONTEND)):
+        repository, _, tag = image.rpartition(":")
+        sets += [
+            "--set", f"{component}.imageRepository={repository}",
+            "--set", f"{component}.imageTag={tag}",
+            "--set", f"{component}.imagePullPolicy=Never",
+        ]  # fmt: skip
     return [
         "helm", "upgrade", "--install", RELEASE, str(CHART), "--namespace", NAMESPACE,
         "--create-namespace", "--wait", "--wait-for-jobs", "--rollback-on-failure",
         "--timeout", "180s",
         "--values", str(CHART / "ci" / values_file),
-        "--set", f"feed.imageRepository={repository}",
-        "--set", f"feed.imageTag={tag}",
-        "--set", "feed.imagePullPolicy=Never",
+        *sets,
         "--set", "feed.networkPolicyEnabled=true",
+        "--set", "api.networkPolicyEnabled=true",
+        "--set", "frontend.networkPolicyEnabled=true",
     ]  # fmt: skip
 
 
@@ -317,7 +343,8 @@ def diagnose() -> None:
             print("== diagnosis:", " ".join(command), flush=True)
             print(run(command, check=False), flush=True)
     # The whole log of the feed and the whole log of OpenBao, which holds the audit entries.
-    for namespace, workload in ((NAMESPACE, FEED_NAME), (OPENBAO_NAMESPACE, "openbao")):
+    workloads = [(NAMESPACE, name) for name in (FEED_NAME, API_NAME, FRONTEND_NAME)]
+    for namespace, workload in [*workloads, (OPENBAO_NAMESPACE, "openbao")]:
         logs = ["kubectl", "--namespace", namespace, "logs", f"deployment/{workload}"]
         print("== diagnosis:", " ".join(logs), flush=True)
         print(run(logs, check=False), flush=True)
@@ -474,12 +501,14 @@ def client_pod_commands(namespace: str) -> list[list[str]]:
 
 
 def create_clients() -> None:
-    for namespace in (SCRAPER_NAMESPACE, OTHER_NAMESPACE):
+    for namespace in (SCRAPER_NAMESPACE, OTHER_NAMESPACE, INGRESS_NAMESPACE):
         for command in client_pod_commands(namespace):
             run(command)
 
 
 FEED_HOST = f"{FEED_NAME}.{NAMESPACE}.svc"
+API_HOST = f"{API_NAME}.{NAMESPACE}.svc"
+FRONTEND_HOST = f"{FRONTEND_NAME}.{NAMESPACE}.svc"
 OPENBAO_HOST = f"openbao.{OPENBAO_NAMESPACE}.svc"
 
 
@@ -516,7 +545,8 @@ def check_refused(name: str, namespace: str, url: str) -> list[str]:
 
 
 def check_requests() -> list[str]:
-    """The requests that prove the policy and the readiness of the unsynced feed."""
+    """The requests that prove the policies, the readiness of the unsynced feed and the answers of
+    the API and the frontend."""
     findings: list[str] = []
     # The feed has no valid token, so its readiness stays red. The scraper must still reach it.
     ready = retry(
@@ -543,6 +573,61 @@ def check_requests() -> list[str]:
         "a pod of another namespace on OpenBao",
         OTHER_NAMESPACE,
         f"http://{OPENBAO_HOST}:{OPENBAO_PORT}/v1/sys/health",
+    )
+    findings += check_served()
+    findings += check_refused_components()
+    return findings
+
+
+def served_requests() -> list[tuple[str, str, str | None]]:
+    """The requests of the test pods: the URL, the status they expect and the start of the content
+    type they expect, if any."""
+    return [
+        (f"http://{API_HOST}:8080/v1/operator", "200", None),
+        (f"http://{FRONTEND_HOST}:3000/", "200", "text/html"),
+        (f"http://{FRONTEND_HOST}:3000/config.json", "200", None),
+    ]
+
+
+def check_served() -> list[str]:
+    """A pod of the admitted namespace gets the answers that the test pods get. The policy
+    controller of k3s takes a moment to admit a new pod, so each request is tried again."""
+    findings: list[str] = []
+    for url, status, content_type in served_requests():
+        try:
+            retry(
+                [
+                    "kubectl", "--namespace", INGRESS_NAMESPACE, "exec", "client", "--", "curl",
+                    "--silent", "--max-time", "5", "--output", "/dev/null",
+                    "--write-out", "%{http_code} %{content_type}", url,
+                ],
+                timeout=60,
+                until=lambda out, s=status, t=content_type: out.startswith(s)
+                and (t is None or t in out),
+            )  # fmt: skip
+        except RuntimeError as error:
+            findings.append(
+                f"policy: the admitted namespace did not get {status} from {url}: {error}"
+            )
+        else:
+            print(f"GET {url}: {status}, as it must from the admitted namespace")
+    return findings
+
+
+def check_refused_components() -> list[str]:
+    """A pod outside the admitted namespaces reaches neither the API nor the frontend."""
+    findings: list[str] = []
+    for name, url in (
+        ("the API on its public port", f"http://{API_HOST}:8080/v1/operator"),
+        ("the API on its admin port", f"http://{API_HOST}:8081/healthz"),
+        ("the frontend", f"http://{FRONTEND_HOST}:3000/"),
+    ):
+        findings += check_refused(f"a pod of another namespace on {name}", OTHER_NAMESPACE, url)
+    # The scraper namespace may reach the admin port of the API, and nothing else of it.
+    findings += check_refused(
+        "a pod of the scraper namespace on the public port of the API",
+        SCRAPER_NAMESPACE,
+        f"http://{API_HOST}:8080/v1/operator",
     )
     return findings
 
@@ -585,7 +670,8 @@ def main(argv: Sequence[str]) -> int:
     try:
         with tempfile.TemporaryDirectory() as tmp:
             start_cluster(args.engine, Path(tmp) / "kubeconfig")
-            load_image(args.engine, FEED)
+            for image in (FEED, API, FRONTEND):
+                load_image(args.engine, image)
             start_openbao()
             create_clients()
             install()

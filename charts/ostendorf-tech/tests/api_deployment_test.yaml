@@ -1,0 +1,272 @@
+suite: the Deployment of the API
+templates:
+  - deployment-api.yaml
+values:
+  - ../ci/minimal-values.yaml
+tests:
+  - it: runs one replica with the strategy Recreate and has no service account token
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 1
+      - equal:
+          path: spec.strategy.type
+          value: Recreate
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-ostendorf-tech-api
+      - equal:
+          path: spec.template.spec.serviceAccountName
+          value: RELEASE-NAME-ostendorf-tech-api
+      - equal:
+          path: spec.template.spec.automountServiceAccountToken
+          value: false
+
+  - it: has no value for the replicas
+    set:
+      api.replicas: 2
+    asserts:
+      - failedTemplate: {}
+
+  - it: sets the environment from the defaults and points FEED_URL at the feed Service
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env
+          value:
+            - { name: LOG_LEVEL, value: info }
+            - { name: SITE_URL, value: "https://ostendorf.tech" }
+            - { name: FEED_URL, value: "http://RELEASE-NAME-ostendorf-tech-feed:8080" }
+            - { name: CONTACT_TO, value: inbox@example.org }
+            - { name: CONTACT_RATE_LIMIT_BURST, value: "5" }
+            - { name: CONTACT_RATE_LIMIT_PER, value: 10m }
+            - { name: OPERATOR_NAME, value: Example Operator }
+            - { name: OPERATOR_CITY, value: Example City }
+            - { name: OPERATOR_EMAIL, value: operator@example.org }
+
+  - it: takes the feed address and the optional settings from their values
+    set:
+      api.feedUrl: http://other:8080
+      api.trustedProxies: ["10.0.0.0/8", "192.168.0.0/16"]
+      api.contactFrom: Example <no-reply@example.org>
+      api.operatorPhone: "+49 1"
+      api.logLevel: debug
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: FEED_URL, value: "http://other:8080" }
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: TRUSTED_PROXIES, value: "10.0.0.0/8,192.168.0.0/16" }
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: CONTACT_FROM, value: "Example <no-reply@example.org>" }
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: OPERATOR_PHONE, value: "+49 1" }
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: LOG_LEVEL, value: debug }
+
+  - it: turns the contact form off without a mail host
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content: { name: SMTP_HOST, value: "" }
+          any: true
+      - notExists:
+          path: spec.template.spec.volumes
+      - notExists:
+          path: spec.template.spec.containers[0].volumeMounts
+
+  - it: sets the mail host and port
+    set:
+      api.smtpHost: smtp.example.org
+      api.smtpPort: 465
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: SMTP_HOST, value: smtp.example.org }
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: SMTP_PORT, value: "465" }
+
+  - it: sets SMTP_PLAIN only when asked
+    set:
+      api.smtpHost: mail.example.svc
+      api.smtpPlain: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: SMTP_PLAIN, value: "true" }
+
+  - it: mounts the credentials as files from the existing Secret and holds no password
+    set:
+      api.smtpHost: smtp.example.org
+      api.smtpExistingSecret: smtp-credentials
+      api.smtpSecretKeyUsername: user
+      api.smtpSecretKeyPassword: pass
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: SMTP_PASSWORD_FILE, value: /var/run/ostendorf-tech/smtp/password }
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: SMTP_USERNAME_FILE, value: /var/run/ostendorf-tech/smtp/username }
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content: { name: SMTP_PASSWORD }
+          any: true
+      - equal:
+          path: spec.template.spec.containers[0].volumeMounts
+          value:
+            - { name: smtp, mountPath: /var/run/ostendorf-tech/smtp, readOnly: true }
+      - equal:
+          path: spec.template.spec.volumes
+          value:
+            - name: smtp
+              secret:
+                secretName: smtp-credentials
+                defaultMode: 288
+                items:
+                  - { key: user, path: username }
+                  - { key: pass, path: password }
+
+  - it: rejects SMTP_PLAIN together with the credentials
+    set:
+      api.smtpHost: mail.example.svc
+      api.smtpPlain: true
+      api.smtpExistingSecret: smtp-credentials
+    asserts:
+      - failedTemplate: {}
+
+  - it: rejects SMTP_PLAIN together with port 465
+    set:
+      api.smtpHost: mail.example.svc
+      api.smtpPlain: true
+      api.smtpPort: 465
+    asserts:
+      - failedTemplate: {}
+
+  - it: fails without a required value
+    set:
+      api.contactTo: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: api.contactTo is required
+
+  - it: fails without the operator name
+    set:
+      api.operatorName: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: api.operatorName is required
+
+  - it: fails without the operator city
+    set:
+      api.operatorCity: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: api.operatorCity is required
+
+  - it: fails without the operator email
+    set:
+      api.operatorEmail: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: api.operatorEmail is required
+
+  - it: adds extra variables sorted by name
+    set:
+      api.extraEnv:
+        ZONE: b
+        TZ: UTC
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[9]
+          value: { name: TZ, value: UTC }
+      - equal:
+          path: spec.template.spec.containers[0].env[10]
+          value: { name: ZONE, value: b }
+
+  - it: refuses an extra variable that the chart owns
+    set:
+      api.extraEnv:
+        SMTP_PASSWORD: secret
+    asserts:
+      - failedTemplate:
+          errorPattern: SMTP_PASSWORD is set by the chart
+
+  - it: refuses an extra variable that overrides a value of the chart
+    set:
+      api.extraEnv:
+        CONTACT_TO: other@example.org
+    asserts:
+      - failedTemplate:
+          errorPattern: CONTACT_TO is set by the chart
+
+  - it: has both probes on the admin port and both ports
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet
+          value: { path: /healthz, port: admin }
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet
+          value: { path: /readyz, port: admin }
+      - equal:
+          path: spec.template.spec.containers[0].ports
+          value:
+            - { name: http, containerPort: 8080, protocol: TCP }
+            - { name: admin, containerPort: 8081, protocol: TCP }
+
+  - it: uses the image of the chart version
+    chart:
+      appVersion: "0.1.0"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/ostendorf-cloud/ostendorf-tech-api:0.1.0
+
+  - it: prefers the digest
+    set:
+      api.imageTag: "1.0.0"
+      api.imageDigest: "sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/ostendorf-cloud/ostendorf-tech-api@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+
+  - it: passes resources, scheduling and pod metadata
+    values:
+      - ../ci/full-values.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources.limits.memory
+          value: 128Mi
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value: { kubernetes.io/os: linux }
+      - equal:
+          path: spec.template.metadata.annotations["example.com/note"]
+          value: api
+      - equal:
+          path: spec.template.metadata.labels["example.com/team"]
+          value: web
+      - equal:
+          path: spec.template.spec.tolerations[0].key
+          value: dedicated
+
+  - it: holds no password in any variable of the full values
+    values:
+      - ../ci/full-values.yaml
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content: { name: SMTP_PASSWORD }
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content: { name: SMTP_USERNAME }
+          any: true
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: SMTP_PASSWORD_FILE, value: /var/run/ostendorf-tech/smtp/password }

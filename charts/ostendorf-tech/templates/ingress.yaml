@@ -1,0 +1,40 @@
+{{- if .Values.ingressEnabled }}
+{{- range $component := list "frontend" "api" }}
+{{- $values := index $.Values $component }}
+{{- if $values.ingressHost }}
+{{- $ctx := dict "root" $ "component" $component }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "ostendorf-tech.componentName" $ctx }}
+  labels:
+    {{- include "ostendorf-tech.labels" $ctx | nindent 4 }}
+  {{- with merge (dict) $values.ingressAnnotations $.Values.ingressAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with $.Values.ingressClassName }}
+  ingressClassName: {{ . | quote }}
+  {{- end }}
+  {{- with $values.ingressTlsSecret }}
+  tls:
+    - hosts:
+        - {{ $values.ingressHost | quote }}
+      secretName: {{ . | quote }}
+  {{- end }}
+  rules:
+    - host: {{ $values.ingressHost | quote }}
+      http:
+        paths:
+          - path: {{ include "ostendorf-tech.rulePath" $values.ingressPath | quote }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "ostendorf-tech.componentName" $ctx }}
+                port:
+                  name: http
+{{- end }}
+{{- end }}
+{{- end }}

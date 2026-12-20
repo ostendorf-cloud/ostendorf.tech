@@ -1,0 +1,32 @@
+{{- if .Values.frontend.networkPolicyEnabled }}
+{{- $ctx := dict "root" . "component" "frontend" }}
+{{- $frontend := .Values.frontend }}
+{{- if not $frontend.networkPolicyIngressFrom }}
+{{- fail "frontend.networkPolicyIngressFrom must name the sources of port 3000: a rule without a source would admit every pod" }}
+{{- end }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "ostendorf-tech.componentName" $ctx }}
+  labels:
+    {{- include "ostendorf-tech.labels" $ctx | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "ostendorf-tech.selectorLabels" $ctx | nindent 6 }}
+  # No egress rule: static-server calls nothing, so the policy denies all egress.
+  policyTypes:
+    - Ingress
+    - Egress
+  # The kubelet probes need no rule: the traffic of the node of a pod is always allowed.
+  ingress:
+    # The listed sources and the test pods of this release, in this namespace.
+    - from:
+        {{- toYaml $frontend.networkPolicyIngressFrom | nindent 8 }}
+        - podSelector:
+            matchLabels:
+              {{- include "ostendorf-tech.selectorLabels" (dict "root" . "component" "test") | nindent 14 }}
+      ports:
+        - protocol: TCP
+          port: 3000
+{{- end }}

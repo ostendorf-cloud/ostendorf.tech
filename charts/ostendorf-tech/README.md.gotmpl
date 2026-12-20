@@ -2,15 +2,31 @@
 
 {{ template "chart.description" . }}
 
-The chart holds one component for now: the feed, which keeps the latest Instagram posts and their pictures in memory and serves them to the API. The API and the frontend come into the chart when their images exist. Until then the chart creates no Ingress and no HTTPRoute, because the feed is internal: only the pods of the component `api` of the same release may reach its posts port.
+The chart holds three components, each with its own Deployment, Service, service account and NetworkPolicy:
+
+- `feed` keeps the latest Instagram posts and their pictures in memory and serves them to the API. It is internal: only the pods of the component `api` of the same release may reach its posts port.
+- `api` serves the posts, the contact form and the facts of the operator under `/v1/...`.
+- `frontend` serves the prerendered site on `static-server`, on port 3000.
+
+The chart creates no Ingress and no HTTPRoute until you turn them on.
 
 ```sh
 helm install ostendorf-tech oci://ghcr.io/ostendorf-cloud/charts/ostendorf-tech \
   --version <version> \
   --namespace ostendorf-tech --create-namespace \
   --set feed.openBaoAddr=https://openbao.openbao.svc:8200 \
-  --set feed.openBaoRole=ostendorf-tech-feed
+  --set feed.openBaoRole=ostendorf-tech-feed \
+  --set api.contactTo=inbox@example.org \
+  --set api.operatorName="Example Operator" \
+  --set api.operatorCity="Example City" \
+  --set api.operatorEmail=operator@example.org \
+  --set frontend.imprintUrl=https://example.org/imprint \
+  --set frontend.privacyUrl=https://example.org/privacy \
+  --set 'api.networkPolicyIngressFrom[0].namespaceSelector.matchLabels.kubernetes\.io/metadata\.name=ingress' \
+  --set 'frontend.networkPolicyIngressFrom[0].namespaceSelector.matchLabels.kubernetes\.io/metadata\.name=ingress'
 ```
+
+The values `feed.openBaoAddr`, `feed.openBaoRole`, `api.contactTo`, `api.operatorName`, `api.operatorCity`, `api.operatorEmail`, `frontend.imprintUrl` and `frontend.privacyUrl` have no default, and the install fails without them. So do `api.networkPolicyIngressFrom` and `frontend.networkPolicyIngressFrom` while their policies are on. They name the pods that may reach the two components, usually the ingress controller.
 
 ## What the feed needs in OpenBao
 
@@ -28,6 +44,25 @@ path "instagram.com/api-tokens/data/simonostendorf.vtech" {
 
 The secret holds the keys `access_token` and `refreshed_at`. The feed stays unready until its first successful sync with Meta.
 
+## Routes
+
+Both components share one host. The frontend serves `/` and the API serves `/api`, because the browser calls the API on the origin of the site, at `/api/v1/...`. The API itself serves `/v1/...`, so the prefix `/api` must be removed on the way.
+
+- With `httpRouteEnabled`, the HTTPRoute of the API carries a `URLRewrite` filter that replaces the prefix `/api` with `/`. Set `httpRouteParentRefs` to your Gateway. The chart creates no Gateway.
+- With `ingressEnabled`, an Ingress has no portable rewrite. Set the rewrite annotation of your controller in `api.ingressAnnotations`, for example `nginx.ingress.kubernetes.io/rewrite-target: /$2` with the path `/api(/|$)(.*)`.
+
+Set `frontend.ingressHost` and `api.ingressHost` to the same host. A component without a host gets no route. Set `api.trustedProxies` to the range of your ingress controller, or every visitor shares one address in the rate limit of the contact form.
+
+## Mail
+
+The contact form is off while `api.smtpHost` is empty, and the API still starts. For mail, set `api.smtpHost` and `api.smtpPort`, and create a Secret with the user name and the password in the namespace of the release. Name it in `api.smtpExistingSecret`, and name its keys in `api.smtpSecretKeyUsername` and `api.smtpSecretKeyPassword`. The chart mounts the Secret read-only and gives the API the paths of the two files. It never creates the Secret and never puts the password into an environment variable or a manifest.
+
+`api.smtpPlain` sends mail without TLS, for a mail catcher. The schema rejects it together with `api.smtpExistingSecret` or port 465.
+
+## One replica of the API
+
+The API runs as one replica with the strategy `Recreate`, and the chart has no value for the number of replicas. Its rate limits, the ceiling of 50 mails per hour and the record of used proofs of work live in memory, and it draws the key of the proofs at start. A second replica would double every limit, and an update that starts the new pod before it stops the old one would run two at once.
+
 ## Memory
 
 The feed keeps every picture in memory. With the default 200 posts, set `feed.resources.limits.memory` to `256Mi` and leave `feed.goMemLimit` at `230MiB`. For more posts raise both, and keep `goMemLimit` at about 90 % of the limit.
@@ -35,5 +70,11 @@ The feed keeps every picture in memory. With the default 200 posts, set `feed.re
 ## Network
 
 With `feed.networkPolicyEnabled`, which is the default, the feed accepts the posts port 8080 only from pods that carry the selector labels of the component `api` of the same release in the same namespace. The admin port 8081 with health, readiness and metrics accepts only `feed.networkPolicyScraperFrom`. The feed may send DNS to `feed.networkPolicyDns`, reach OpenBao at `feed.networkPolicyOpenBao` on `feed.openBaoPort`, and reach any destination on port 443 for Meta. The rule for Meta is scoped by port only, because Meta publishes no fixed range of addresses.
+
+The API accepts its public port 8080 from `api.networkPolicyIngressFrom` and from the test pods of the release, and its admin port 8081 only from `api.networkPolicyScraperFrom`. It may send DNS to `api.networkPolicyDns`, reach the feed of the release on port 8080, and, when `api.smtpHost` is set, reach `api.networkPolicySmtp` on `api.smtpPort`. Empty `api.networkPolicySmtp` allows any destination on that port.
+
+The frontend accepts port 3000 from `frontend.networkPolicyIngressFrom` and from the test pods, and may send nothing.
+
+`helm test` runs one pod for each component. The pods carry the label `app.kubernetes.io/component: test`, which the policies of the API and the frontend admit.
 
 {{ template "chart.valuesSection" . }}

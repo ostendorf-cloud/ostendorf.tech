@@ -1,0 +1,195 @@
+suite: the Ingress and the HTTPRoute
+values:
+  - ../ci/minimal-values.yaml
+tests:
+  - it: renders no Ingress by default, also with a host
+    template: ingress.yaml
+    set:
+      frontend.ingressHost: example.org
+      api.ingressHost: example.org
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders no HTTPRoute by default, also with a host
+    template: httproute.yaml
+    set:
+      frontend.ingressHost: example.org
+      api.ingressHost: example.org
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders nothing without a host, although the switches are on
+    set:
+      ingressEnabled: true
+      httpRouteEnabled: true
+    templates:
+      - ingress.yaml
+      - httproute.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders one Ingress for each component with a host, with the default paths
+    template: ingress.yaml
+    set:
+      ingressEnabled: true
+      frontend.ingressHost: example.org
+      api.ingressHost: example.org
+    asserts:
+      - hasDocuments:
+          count: 2
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-ostendorf-tech-frontend
+        documentIndex: 0
+      - equal:
+          path: spec.rules[0].http.paths[0]
+          value:
+            path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: RELEASE-NAME-ostendorf-tech-frontend
+                port:
+                  name: http
+        documentIndex: 0
+      - equal:
+          path: spec.rules[0].http.paths[0]
+          value:
+            path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: RELEASE-NAME-ostendorf-tech-api
+                port:
+                  name: http
+        documentIndex: 1
+      - equal:
+          path: spec.rules[0].host
+          value: example.org
+        documentIndex: 1
+
+  - it: renders only the component that has a host
+    template: ingress.yaml
+    set:
+      ingressEnabled: true
+      api.ingressHost: api.example.org
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: api
+
+  - it: has the TLS section only with a Secret
+    template: ingress.yaml
+    set:
+      ingressEnabled: true
+      frontend.ingressHost: example.org
+      api.ingressHost: example.org
+      api.ingressTlsSecret: example-tls
+    asserts:
+      - notExists:
+          path: spec.tls
+        documentIndex: 0
+      - equal:
+          path: spec.tls
+          value:
+            - hosts: [example.org]
+              secretName: example-tls
+        documentIndex: 1
+
+  - it: takes the class and merges the annotations, the component winning
+    template: ingress.yaml
+    set:
+      ingressEnabled: true
+      ingressClassName: nginx
+      ingressAnnotations:
+        a: global
+        b: global
+      api.ingressHost: example.org
+      api.ingressAnnotations:
+        b: api
+    asserts:
+      - equal:
+          path: spec.ingressClassName
+          value: nginx
+      - equal:
+          path: metadata.annotations
+          value:
+            a: global
+            b: api
+
+  - it: normalizes a path with a trailing slash
+    template: ingress.yaml
+    set:
+      ingressEnabled: true
+      api.ingressHost: example.org
+      api.ingressPath: /api/
+    asserts:
+      - equal:
+          path: spec.rules[0].http.paths[0].path
+          value: /api
+
+  - it: renders one HTTPRoute for each component with a host
+    template: httproute.yaml
+    set:
+      httpRouteEnabled: true
+      httpRouteParentRefs:
+        - name: gateway
+          namespace: gateways
+      frontend.ingressHost: example.org
+      api.ingressHost: example.org
+    asserts:
+      - hasDocuments:
+          count: 2
+      - equal:
+          path: spec.parentRefs
+          value:
+            - name: gateway
+              namespace: gateways
+        documentIndex: 0
+      - equal:
+          path: spec.hostnames
+          value: [example.org]
+        documentIndex: 1
+      - equal:
+          path: spec.rules[0].matches[0].path
+          value: { type: PathPrefix, value: / }
+        documentIndex: 0
+      - equal:
+          path: spec.rules[0].matches[0].path
+          value: { type: PathPrefix, value: /api }
+        documentIndex: 1
+      - equal:
+          path: spec.rules[0].backendRefs
+          value:
+            - { name: RELEASE-NAME-ostendorf-tech-frontend, port: 3000 }
+        documentIndex: 0
+      - equal:
+          path: spec.rules[0].backendRefs
+          value:
+            - { name: RELEASE-NAME-ostendorf-tech-api, port: 8080 }
+        documentIndex: 1
+
+  - it: removes the prefix of the API route and leaves the frontend route as it is
+    template: httproute.yaml
+    set:
+      httpRouteEnabled: true
+      frontend.ingressHost: example.org
+      api.ingressHost: example.org
+    asserts:
+      - equal:
+          path: spec.rules[0].filters
+          value:
+            - type: URLRewrite
+              urlRewrite:
+                path:
+                  type: ReplacePrefixMatch
+                  replacePrefixMatch: /
+        documentIndex: 1
+      - notExists:
+          path: spec.rules[0].filters
+        documentIndex: 0

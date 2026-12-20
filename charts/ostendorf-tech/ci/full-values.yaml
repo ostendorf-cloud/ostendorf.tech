@@ -3,6 +3,15 @@ nameOverride: site
 fullnameOverride: ""
 imagePullSecrets:
   - name: registry
+ingressEnabled: true
+ingressClassName: nginx
+ingressAnnotations:
+  example.com/global: "true"
+httpRouteEnabled: true
+httpRouteParentRefs:
+  - name: gateway
+    namespace: gateways
+    sectionName: https
 testImage:
   repository: registry.example.com/tools/curl
   tag: "9.0.0"
@@ -71,3 +80,119 @@ feed:
               - key: kubernetes.io/arch
                 operator: In
                 values: [arm64]
+api:
+  imageRepository: registry.example.com/ostendorf-tech-api
+  imageTag: "1.2.3"
+  imageDigest: ""
+  imagePullPolicy: Always
+  hardeningEnabled: true
+  podSecurityContext: {}
+  securityContext: {}
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+  logLevel: debug
+  siteUrl: https://example.org
+  feedUrl: http://feed.example.org:8080
+  trustedProxies:
+    - 10.0.0.0/8
+    - 192.168.0.0/16
+  contactTo: inbox@example.org
+  contactFrom: Example <no-reply@example.org>
+  contactRateLimitBurst: 3
+  contactRateLimitPer: 30m
+  operatorName: Example Operator
+  operatorCity: Example City
+  operatorEmail: operator@example.org
+  operatorPhone: "+49 000 0000000"
+  smtpHost: smtp.example.org
+  smtpPort: 465
+  smtpPlain: false
+  smtpExistingSecret: smtp-credentials
+  smtpSecretKeyUsername: user
+  smtpSecretKeyPassword: pass
+  extraEnv:
+    TZ: UTC
+  ingressHost: example.org
+  ingressPath: /api/
+  ingressTlsSecret: example-tls
+  ingressAnnotations:
+    example.com/rewrite: /$2
+  networkPolicyEnabled: true
+  networkPolicyIngressFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: ingress
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: ingress-nginx
+  networkPolicyScraperFrom:
+    - podSelector:
+        matchLabels:
+          app: prometheus
+  networkPolicyDns:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+  networkPolicySmtp:
+    - ipBlock:
+        cidr: 10.1.0.0/24
+  podAnnotations:
+    example.com/note: api
+  podLabels:
+    example.com/team: web
+  nodeSelector:
+    kubernetes.io/os: linux
+  tolerations:
+    - key: dedicated
+      operator: Exists
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 1
+          preference:
+            matchExpressions:
+              - key: kubernetes.io/arch
+                operator: In
+                values: [arm64]
+frontend:
+  imageRepository: registry.example.com/ostendorf-tech-frontend
+  imageTag: "1.2.3"
+  imageDigest: ""
+  imagePullPolicy: Always
+  hardeningEnabled: true
+  podSecurityContext: {}
+  securityContext: {}
+  resources:
+    requests:
+      cpu: 10m
+      memory: 16Mi
+    limits:
+      memory: 64Mi
+  imprintUrl: https://example.org/imprint
+  privacyUrl: https://example.org/privacy
+  extraEnv:
+    TZ: UTC
+  ingressHost: example.org
+  ingressPath: /
+  ingressTlsSecret: example-tls
+  ingressAnnotations:
+    example.com/frontend: "true"
+  networkPolicyEnabled: true
+  networkPolicyIngressFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: ingress
+  podAnnotations:
+    example.com/note: frontend
+  podLabels:
+    example.com/team: web
+  nodeSelector:
+    kubernetes.io/os: linux
+  tolerations:
+    - key: dedicated
+      operator: Exists
+  affinity: {}

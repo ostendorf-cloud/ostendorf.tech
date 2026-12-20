@@ -1,0 +1,106 @@
+{{- $ctx := dict "root" . "component" "api" }}
+{{- $api := .Values.api }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ostendorf-tech.componentName" $ctx }}
+  labels:
+    {{- include "ostendorf-tech.labels" $ctx | nindent 4 }}
+spec:
+  # One replica, and no value for it. The rate limits, the ceiling of 50 mails per hour and the
+  # record of used proofs of work live in memory, and the key of the proofs is drawn at start.
+  # A second replica doubles every limit (CLAUDE.md). Recreate stops the old pod before the new
+  # one starts, so two pods never run side by side during an update.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "ostendorf-tech.selectorLabels" $ctx | nindent 6 }}
+  template:
+    metadata:
+      {{- with $api.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "ostendorf-tech.labels" $ctx | nindent 8 }}
+        {{- with $api.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "ostendorf-tech.componentName" $ctx }}
+      automountServiceAccountToken: false
+      {{- with include "ostendorf-tech.podSecurityContext" $api }}
+      securityContext:
+        {{- . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: api
+          image: {{ include "ostendorf-tech.image" (dict "root" . "values" $api) | quote }}
+          imagePullPolicy: {{ $api.imagePullPolicy }}
+          {{- with include "ostendorf-tech.securityContext" $api }}
+          securityContext:
+            {{- . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: admin
+              containerPort: 8081
+              protocol: TCP
+          env:
+            {{- include "ostendorf-tech.apiEnv" . | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: admin
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: admin
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          {{- with $api.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- if $api.smtpExistingSecret }}
+          volumeMounts:
+            - name: smtp
+              mountPath: /var/run/ostendorf-tech/smtp
+              readOnly: true
+          {{- end }}
+      {{- if $api.smtpExistingSecret }}
+      volumes:
+        - name: smtp
+          secret:
+            secretName: {{ $api.smtpExistingSecret | quote }}
+            defaultMode: 0440
+            items:
+              - key: {{ $api.smtpSecretKeyUsername | quote }}
+                path: username
+              - key: {{ $api.smtpSecretKeyPassword | quote }}
+                path: password
+      {{- end }}
+      {{- with $api.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $api.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $api.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

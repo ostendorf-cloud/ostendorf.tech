@@ -1,7 +1,11 @@
 suite: the hardening switched off
 templates:
   - deployment-feed.yaml
+  - deployment-api.yaml
+  - deployment-frontend.yaml
   - templates/tests/test-feed.yaml
+  - templates/tests/test-api.yaml
+  - templates/tests/test-frontend.yaml
 values:
   - ../ci/hardening-off-values.yaml
 tests:
@@ -25,6 +29,54 @@ tests:
       - equal:
           path: spec.securityContext.fsGroup
           value: 1000
+      - equal:
+          path: spec.containers[0].securityContext.allowPrivilegeEscalation
+          value: false
+
+  - it: takes the security contexts of the api from its values
+    template: deployment-api.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            fsGroup: 1001
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+
+  - it: gives the test pod of the api the same contexts
+    template: templates/tests/test-api.yaml
+    asserts:
+      - equal:
+          path: spec.securityContext.fsGroup
+          value: 1001
+      - equal:
+          path: spec.containers[0].securityContext.allowPrivilegeEscalation
+          value: false
+
+  - it: takes the security contexts of the frontend from its values
+    template: deployment-frontend.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            fsGroup: 1002
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+
+  - it: gives the test pod of the frontend the same contexts
+    template: templates/tests/test-frontend.yaml
+    asserts:
+      - equal:
+          path: spec.securityContext.fsGroup
+          value: 1002
       - equal:
           path: spec.containers[0].securityContext.allowPrivilegeEscalation
           value: false

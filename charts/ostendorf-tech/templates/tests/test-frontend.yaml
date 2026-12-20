@@ -1,0 +1,59 @@
+{{- /*
+The test pod requests the start page of the frontend through its Service and the runtime
+configuration that static-server writes from the variables of the chart. It carries the labels of
+the component test, which the NetworkPolicy of the frontend admits on port 3000.
+*/}}
+{{- $ctx := dict "root" . "component" "test" }}
+{{- $values := .Values.frontend }}
+{{- $service := include "ostendorf-tech.componentName" (dict "root" . "component" "frontend") }}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "ostendorf-tech.componentName" (dict "root" . "component" "test-frontend") }}
+  labels:
+    {{- include "ostendorf-tech.labels" $ctx | nindent 4 }}
+    ostendorf-tech-role: test
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  {{- with .Values.imagePullSecrets }}
+  imagePullSecrets:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with include "ostendorf-tech.podSecurityContext" $values }}
+  securityContext:
+    {{- . | nindent 4 }}
+  {{- end }}
+  containers:
+    - name: check
+      image: {{ include "ostendorf-tech.testImage" .Values.testImage | quote }}
+      imagePullPolicy: IfNotPresent
+      {{- with include "ostendorf-tech.securityContext" $values }}
+      securityContext:
+        {{- . | nindent 8 }}
+      {{- end }}
+      command: ["/bin/sh", "-ec"]
+      args:
+        - |
+          # The Service takes a moment to route to the pod.
+          get() {
+            url="$1"; want="$2"
+            for attempt in $(seq 1 30); do
+              status=$(curl --silent --output /dev/null --max-time 5 --write-out '%{http_code}' "$url" || true)
+              if [ "$status" = "$want" ]; then echo "GET $url: $status"; return 0; fi
+              sleep 2
+            done
+            echo "GET $url: $status, want $want"
+            return 1
+          }
+          base={{ printf "http://%s:3000" $service | quote }}
+          get "$base/" 200
+          type=$(curl --silent --output /dev/null --max-time 5 --write-out '%{content_type}' "$base/")
+          case "$type" in
+            text/html*) echo "GET $base/: $type" ;;
+            *) echo "GET $base/: content type $type, want text/html"; exit 1 ;;
+          esac
+          get "$base/config.json" 200

@@ -15,17 +15,17 @@ The tag comes from RELEASE_TAG, for example `v1.2.3`. The registry owner comes
 from REPO_OWNER and is written in lower case. The revision is the full commit
 hash of the checkout. The image gets one tag: the version. No tag moves.
 
-The images are the components of the chart. Today that is the feed. A component is added to
-`IMAGES` when its image exists.
+The images are the components of the chart: the feed, the API and the frontend. A component is
+added to `IMAGES` when its image exists.
 
 A step completes what is missing and never overwrites: an image or a chart that is already
 in the registry is only signed if it has no signature.
 
 Usage:
     python scripts/release.py verify
-    python scripts/release.py image feed
-    python scripts/release.py image-platform feed linux/amd64|linux/arm64
-    python scripts/release.py image-manifest feed
+    python scripts/release.py image feed|api|frontend
+    python scripts/release.py image-platform feed|api|frontend linux/amd64|linux/arm64
+    python scripts/release.py image-manifest feed|api|frontend
     python scripts/release.py [--publish] chart
     python scripts/release.py publish
 """
@@ -51,6 +51,9 @@ CHART_FILE = Path(__file__).resolve().parent.parent / "charts" / CHART_NAME / "C
 # The images: the Containerfile and the name in the registry.
 IMAGES = {
     "feed": ("build/feed/Containerfile", "ostendorf-tech-feed"),
+    "api": ("build/api/Containerfile", "ostendorf-tech-api"),
+    # The directory keeps the name web, the component and the image are the frontend.
+    "frontend": ("build/web/Containerfile", "ostendorf-tech-frontend"),
 }
 IMAGE_PLATFORMS = ("linux/amd64", "linux/arm64")
 DIGEST_DIR = Path(__file__).resolve().parent.parent / "dist" / "digests"

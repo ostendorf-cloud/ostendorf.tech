@@ -1,0 +1,52 @@
+{{- /*
+The test pod requests the operator facts of the API through its Service, so a Service without
+endpoints fails the test. It carries the labels of the component test, which the NetworkPolicy of
+the API admits on port 8080. The operator facts need neither the feed nor a mail server.
+*/}}
+{{- $ctx := dict "root" . "component" "test" }}
+{{- $values := .Values.api }}
+{{- $service := include "ostendorf-tech.componentName" (dict "root" . "component" "api") }}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "ostendorf-tech.componentName" (dict "root" . "component" "test-api") }}
+  labels:
+    {{- include "ostendorf-tech.labels" $ctx | nindent 4 }}
+    ostendorf-tech-role: test
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  {{- with .Values.imagePullSecrets }}
+  imagePullSecrets:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with include "ostendorf-tech.podSecurityContext" $values }}
+  securityContext:
+    {{- . | nindent 4 }}
+  {{- end }}
+  containers:
+    - name: check
+      image: {{ include "ostendorf-tech.testImage" .Values.testImage | quote }}
+      imagePullPolicy: IfNotPresent
+      {{- with include "ostendorf-tech.securityContext" $values }}
+      securityContext:
+        {{- . | nindent 8 }}
+      {{- end }}
+      command: ["/bin/sh", "-ec"]
+      args:
+        - |
+          # The Service takes a moment to route to the pod.
+          get() {
+            url="$1"; want="$2"
+            for attempt in $(seq 1 30); do
+              status=$(curl --silent --output /dev/null --max-time 5 --write-out '%{http_code}' "$url" || true)
+              if [ "$status" = "$want" ]; then echo "GET $url: $status"; return 0; fi
+              sleep 2
+            done
+            echo "GET $url: $status, want $want"
+            return 1
+          }
+          get {{ printf "http://%s:8080/v1/operator" $service | quote }} 200
