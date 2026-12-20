@@ -1,7 +1,7 @@
 // Package feed builds and runs the feed service: the background loop that
 // keeps an instagram.Feed loaded from Meta using a store-backed access
 // token, and the internal HTTP handlers that serve the cached posts and
-// image bytes to the website.
+// image bytes to the API.
 //
 // This package never logs or returns the access token in any error. Every
 // path that touches a token goes through instagram.TokenStore (via
@@ -119,7 +119,7 @@ func (a *App) checkReady(context.Context) error {
 // Health is the app's readiness and liveness registry.
 func (a *App) Health() *health.Registry { return a.health }
 
-// Handler is the app's HTTP surface for the website: the posts routes and
+// Handler is the app's HTTP surface for the API: the posts routes and
 // the probes. It answers no metrics, see AdminHandler.
 func (a *App) Handler() http.Handler { return a.handler }
 

@@ -28,8 +28,7 @@ const (
 	DefaultBaseURL = "https://graph.instagram.com"
 	// DefaultVersion pins the Graph API version; Meta retires a version
 	// about two years after its release, so this is reviewed rather than
-	// left to float. internal/config's DefaultInstagramAPIVersion reads
-	// this constant, so the two can never drift.
+	// left to float.
 	DefaultVersion = "v23.0"
 
 	maxAPIBytes = 1 << 20

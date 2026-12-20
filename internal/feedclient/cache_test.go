@@ -154,14 +154,14 @@ func TestSyncEmptyStaysEmpty(t *testing.T) {
 	}
 }
 
-// TestSyncCapsPostCount proves the website bounds how many posts one cycle
+// TestSyncCapsPostCount proves the API bounds how many posts one cycle
 // ever processes on its own, independent of what the feed service sends:
 // internal/feedconfig already caps POST_COUNT to 10000, but a buggy or
 // compromised feed service ignoring that ceiling must not be able to drive
 // this process into downloading and holding images for far more posts than
 // that, inside a single-replica, Recreate-strategy pod. The alt texts have
 // the full 150 runes, so the list is also far larger than one MiB, the
-// bound the website read the list with before it took every post.
+// bound the list is read with.
 func TestSyncCapsPostCount(t *testing.T) {
 	t.Parallel()
 

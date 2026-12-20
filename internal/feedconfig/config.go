@@ -5,7 +5,7 @@
 //
 // One field is a secret: OPENBAO_TOKEN, the OpenBao token of the token auth
 // method, which also accepts an OPENBAO_TOKEN_FILE twin the same way
-// internal/config's secrets do. It is held as an openbao.Token, which never
+// other secrets do. It is held as an openbao.Token, which never
 // prints its value. The Instagram access token itself lives in OpenBao,
 // read and written through internal/openbao and internal/instagram, never
 // here. No error this package returns quotes a refused value.
@@ -71,7 +71,7 @@ const (
 
 // Sync interval and token refresh age bounds, the range SYNC_INTERVAL and
 // TOKEN_REFRESH_AGE are checked against; see the defaults above. They
-// mirror internal/config's own Instagram bounds for the same reasons: Meta
+// follow from the Graph API: Meta
 // refreshes only tokens older than 24 hours, and a long lived token expires
 // after 60 days.
 const (
@@ -80,7 +80,7 @@ const (
 	minTokenRefreshAge = 24 * time.Hour
 	maxTokenRefreshAge = 50 * 24 * time.Hour
 	// POST_COUNT is 0 (the maximum) or at most maxPostCount, the same bound
-	// internal/feedclient applies to the list the website reads.
+	// internal/feedclient applies to the list the API reads.
 	minPostCount       = 0
 	maxPostCount       = instagram.MaxPosts
 	minPostsPerRequest = 1

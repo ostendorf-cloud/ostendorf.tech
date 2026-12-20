@@ -75,10 +75,9 @@ type TokenSource interface {
 
 // Syncer asks Tokens for a usable token and reloads the feed.
 //
-// cmd/feed is this package's only caller now: internal/webapp lost its
-// own direct Meta client and in-memory token when the website moved to
-// internal/feedclient against this binary's own HTTP API instead (see
-// that package and internal/feed). Syncer therefore always defers to a
+// cmd/feed is this package's only caller; the API reads the feed through
+// internal/feedclient and never calls Meta (see that package and
+// internal/feed). Syncer therefore always defers to a
 // store-backed TokenSource such as *TokenStore (token.go), which reads,
 // refreshes and writes the token back to OpenBao itself; Syncer never
 // runs a refresh against Meta on its own, and carries no token of its

@@ -9,11 +9,10 @@ import (
 	"time"
 )
 
-// CachedPost is one post as the website serves it: its id, alt text, the
+// CachedPost is one post as the API serves it: its id, alt text, the
 // post's own Instagram permalink, and the picture bytes this server
-// downloaded from the feed service. Mirrors internal/instagram.Post's
-// shape, field order included, since internal/webapp's two handlers were
-// written against that shape and read this one the same way.
+// downloaded from the feed service. It mirrors internal/instagram.Post's
+// shape, field order included, so both read the same way.
 type CachedPost struct {
 	ID          string
 	Alt         string
@@ -66,26 +65,25 @@ func (c *Cache) Set(posts []*CachedPost) {
 //
 // Refresh strategy: Run polls on a jittered interval (the jitter keeps a
 // restarted pod from hitting the feed service on the same schedule as the
-// one it replaced, the same reasoning internal/instagram.Syncer.Run
-// applies to Meta). Polling faster than the feed service's own sync
-// against Meta (DefaultSyncInterval in internal/feedconfig, an hour)
-// cannot show a visitor anything fresher, but costs only a cheap
-// in-cluster call, so the default interval is shorter than that: see
-// internal/config.DefaultFeedRefreshInterval. A failing cycle keeps the
+// one it replaced, the same reasoning the loop in internal/feed applies
+// to Meta). Polling faster than the feed service's own sync against Meta
+// (DefaultSyncInterval in internal/feedconfig, an hour) cannot show a
+// visitor anything fresher, but costs only a cheap in-cluster call, so the
+// caller sets an interval shorter than that. A failing cycle keeps the
 // last good cache in place and logs rather than clearing it, the same
-// "last good feed stays" rule internal/instagram.Syncer.Run applies, so a
-// feed service outage costs freshness, never the section's availability.
+// "last good feed stays" rule internal/feed applies, so a feed service
+// outage costs freshness, never the section's availability.
 // After a failed cycle Run does not wait a whole interval: it retries
 // after RetryDelay (DefaultRetryDelay, five seconds, when zero), doubling
 // the delay on every further failure up to MaxRetryDelay or the interval,
 // whichever is smaller, so a feed service that starts a moment after the
-// website is picked up within seconds, while one that stays down is not
+// API is picked up within seconds, while one that stays down is not
 // hammered. One success resets the delay and returns Run to the interval.
 // Each failed attempt logs one line, so the log grows with the delay, not
 // with the clock.
 //
-// A cold start therefore never blocks the website: New builds an empty
-// Cache synchronously, Start (internal/webapp) launches Run in the
+// A cold start therefore never blocks the API: New builds an empty
+// Cache synchronously, the caller launches Run in the
 // background and returns at once, and the first page is served with no
 // Impressionen section until the first cycle actually completes.
 type Syncer struct {

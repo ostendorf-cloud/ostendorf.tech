@@ -30,7 +30,7 @@ func newServer(t *testing.T, n int) *httptest.Server {
 	return srv
 }
 
-// TestRealFeedClientAcceptsPosts runs the website's own client against the fake: the
+// TestRealFeedClientAcceptsPosts runs the API's own client against the fake: the
 // decoding and every check the client makes must pass unchanged.
 func TestRealFeedClientAcceptsPosts(t *testing.T) {
 	t.Parallel()
@@ -98,7 +98,7 @@ func TestRealFeedClientAcceptsImages(t *testing.T) {
 	}
 }
 
-// TestRealSyncerFillsCache runs the website's whole sync cycle against the fake.
+// TestRealSyncerFillsCache runs the API's whole sync cycle against the fake.
 func TestRealSyncerFillsCache(t *testing.T) {
 	t.Parallel()
 

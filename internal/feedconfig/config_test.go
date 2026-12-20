@@ -69,7 +69,7 @@ func TestLoadDefaults(t *testing.T) {
 	// The default path, spelled out rather than read back from the
 	// constant, so a changed default fails here.
 	if cfg.OpenBaoSecretPath != "instagram.com/api-tokens/data/simonostendorf.vtech" {
-		t.Errorf("OpenBaoSecretPath = %q, want the old default", cfg.OpenBaoSecretPath)
+		t.Errorf("OpenBaoSecretPath = %q, want the default", cfg.OpenBaoSecretPath)
 	}
 	if cfg.SyncInterval != DefaultSyncInterval {
 		t.Errorf("SyncInterval = %v, want %v", cfg.SyncInterval, DefaultSyncInterval)

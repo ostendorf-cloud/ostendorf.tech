@@ -1,15 +1,13 @@
-// Package feedclient is the website's only connection to the Impressionen
+// Package feedclient is the API's only connection to the Impressionen
 // section's content: it periodically asks the feed service's internal API
 // for the current post list and the picture bytes behind each one, and
 // keeps both in memory. A visitor's browser never reaches the feed
 // service, Instagram or Meta directly; it only ever talks to this site's
-// own domain. The privacy policy (web/src/views/PrivacyView.vue,
-// "Instagram-Beiträge auf dieser Website") states exactly that.
+// own domain.
 //
-// This is deliberately the website's one network dependency for that
-// section, and the only one that replaces it: the website carries no
-// Instagram or Meta credential, no OpenBao client, and makes no call to
-// Meta, ever. internal/feed, running as its own binary (cmd/feed), owns
+// This is deliberately the API's one network dependency for that
+// section: the API carries no Instagram or Meta credential, no OpenBao
+// client, and makes no call to Meta, ever. internal/feed, running as its own binary (cmd/feed), owns
 // all of that instead; see internal/instagram, which only internal/feed
 // imports now.
 package feedclient
@@ -73,7 +71,7 @@ type Post struct {
 // Client calls the feed service's internal HTTP API. Neither of its two
 // calls carries or needs any credential: the feed service's own
 // NetworkPolicy, not an application level token, is what is meant to keep
-// this surface reachable only from the website (see internal/feed's own
+// this surface reachable only from the API (see internal/feed's own
 // package doc).
 type Client struct {
 	// BaseURL is the feed service's origin, without a trailing slash.

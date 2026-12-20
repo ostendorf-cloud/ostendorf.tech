@@ -11,7 +11,7 @@ import (
 	"github.com/ostendorf-cloud/ostendorf.tech/internal/problem"
 )
 
-// imageMaxAge is how long the website may cache one post's picture. A
+// imageMaxAge is how long the API may cache one post's picture. A
 // post's picture never changes once published, and the id is part of the
 // URL, so a week costs nothing and spares this server, OpenBao and Meta
 // the repeat; see the API, which applies the same
@@ -37,10 +37,10 @@ const imageMaxAge = "public, max-age=604800"
 // public-facing handler validates it, and middleware.Recover/
 // middleware.RequestID stay in the chain.
 
-// post is one post as the website needs it: the id its picture is fetched
+// post is one post as the API needs it: the id its picture is fetched
 // by, its alt text and the post's own page on Instagram. Mirrors
 // the API's instagramPost exactly, field order
-// included, since the website decodes this response the same way.
+// included, since the API decodes this response the same way.
 type post struct {
 	ID        string `json:"id"`
 	Alt       string `json:"alt"`
@@ -55,7 +55,7 @@ type postsResponse struct {
 // handlePosts lists the posts currently held in memory. An empty list is a
 // perfectly good answer: a feed that has not synced yet, or an account
 // with nothing to show, answers exactly the same way, so neither ever
-// turns into an error the website sees.
+// turns into an error the API sees.
 func (a *App) handlePosts(w http.ResponseWriter, _ *http.Request) {
 	posts := a.feed.Posts()
 	out := make([]post, 0, len(posts))
