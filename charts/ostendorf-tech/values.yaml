@@ -4,9 +4,19 @@ nameOverride: ""
 fullnameOverride: ""
 # -- Secrets for pulling the images, as a list of `{name: secret}`.
 imagePullSecrets: []
+# -- Create an Ingress for every component that has an `ingressHost`.
+ingressEnabled: false
+# -- Ingress class name. Empty means the default class of the cluster.
+ingressClassName: ""
+# -- Annotations of every Ingress. They are merged with the annotations of the component, which win.
+ingressAnnotations: {}
+# -- Create an HTTPRoute of the Gateway API for every component that has an `ingressHost`. The chart creates no Gateway.
+httpRouteEnabled: false
+# -- Parent references of the HTTPRoutes, as a list of `{name, namespace, sectionName}`.
+httpRouteParentRefs: []
 
 testImage:
-  # -- Repository of the image of `helm test`, a small image with `curl`. The test pod requests the Service of the feed with it.
+  # -- Repository of the image of `helm test`, a small image with `curl`. The test pods request the Services of the feed, the API and the frontend with it.
   repository: curlimages/curl
   # -- Tag of the test image.
   tag: "8.24.0"
@@ -82,6 +92,145 @@ feed:
           kubernetes.io/metadata.name: openbao
   # -- Port of OpenBao for the egress rule. Keep it equal to the port in `openBaoAddr`.
   openBaoPort: 8200
+  # -- Annotations of the pod.
+  podAnnotations: {}
+  # -- Labels of the pod.
+  podLabels: {}
+  # -- Node selector.
+  nodeSelector: {}
+  # -- Tolerations.
+  tolerations: []
+  # -- Affinity.
+  affinity: {}
+
+api:
+  # -- Image repository.
+  imageRepository: "ghcr.io/ostendorf-cloud/ostendorf-tech-api"
+  # -- Image tag. Empty means the `appVersion` of the chart.
+  imageTag: ""
+  # -- Image digest, for example `sha256:...`. It wins over the tag.
+  imageDigest: ""
+  # -- Image pull policy.
+  imagePullPolicy: IfNotPresent
+  # -- Container hardening: user 65532 that is not root, read-only root file system, no capabilities, no privilege escalation and seccomp `RuntimeDefault`. Turn it off only when your platform needs other settings, for example a user that it assigns. With it off the chart sets no security context of its own and `podSecurityContext` and `securityContext` apply. With it on they must be empty, and the schema rejects any other value.
+  hardeningEnabled: true
+  # -- Security context of the pod. It applies only when `hardeningEnabled` is `false`.
+  podSecurityContext: {}
+  # -- Security context of the container. It applies only when `hardeningEnabled` is `false`.
+  securityContext: {}
+  # -- Resources of the container. Empty means none are set. For example `{requests: {cpu: 10m, memory: 32Mi}, limits: {memory: 128Mi}}`.
+  resources: {}
+  # -- Log level: `debug`, `info`, `warn` or `error`.
+  logLevel: "info"
+  # -- Public address of the site. Its host binds the proofs of work and its origin is the trusted origin of the contact form.
+  siteUrl: "https://ostendorf.tech"
+  # -- Address of the feed, for example `http://feed:8080`. Empty means the Service of the feed of this release.
+  feedUrl: ""
+  # -- Proxies whose `X-Forwarded-For` is believed, as a list of addresses or CIDR ranges. Set the range of your ingress controller, or every visitor shares one address in the rate limit.
+  trustedProxies: []
+  # -- Address that receives the mail of the contact form. Required.
+  contactTo: ""
+  # -- Sender of the mail, with or without a name. Empty means the default of the API.
+  contactFrom: ""
+  # -- Mails that one client address may send in a burst.
+  contactRateLimitBurst: 5
+  # -- Time in which the burst of one client address refills, for example `10m`.
+  contactRateLimitPer: "10m"
+  # -- Name of the operator, shown in the imprint. Required.
+  operatorName: ""
+  # -- City of the operator. Required.
+  operatorCity: ""
+  # -- Email address of the operator. Required.
+  operatorEmail: ""
+  # -- Phone number of the operator. Empty means none is shown.
+  operatorPhone: ""
+  # -- Host of the mail server. Empty turns the contact form off, and the API still starts.
+  smtpHost: ""
+  # -- Port of the mail server. Port 465 speaks TLS from the first byte, any other port uses STARTTLS.
+  smtpPort: 587
+  # -- Send mail without TLS, for a mail catcher. It cannot be combined with `smtpExistingSecret` or with port 465, and the schema rejects it.
+  smtpPlain: false
+  # -- Name of an existing Secret with the user name and the password of the mail server. The chart mounts it read-only and never creates it. The API reads the values from files, so they appear in no environment and no render.
+  smtpExistingSecret: ""
+  # -- Key of the user name in the Secret.
+  smtpSecretKeyUsername: "username"
+  # -- Key of the password in the Secret.
+  smtpSecretKeyPassword: "password"
+  # -- Extra environment variables as a map of name to value. A name that the chart sets itself fails the install.
+  extraEnv: {}
+  # -- Host of the Ingress and the HTTPRoute of the API. Empty means it has no route.
+  ingressHost: ""
+  # -- Path prefix of the API on its host. The API serves `/v1/...`, so the prefix must be removed before it reaches the API.
+  ingressPath: "/api"
+  # -- Name of the TLS Secret of the Ingress, a Secret of the type `kubernetes.io/tls`. Empty means no TLS section.
+  ingressTlsSecret: ""
+  # -- Extra annotations of the Ingress of the API. Set the rewrite annotation of your controller here: the API serves `/v1/...` and the path prefix `/api` must be removed. The HTTPRoute does it on its own.
+  ingressAnnotations: {}
+  # -- Create a NetworkPolicy for the API. It admits `networkPolicyIngressFrom` and the test pods of this release on the public port, the scraper on the admin port, and allows DNS, the feed and the mail server.
+  networkPolicyEnabled: true
+  # -- Sources that may reach the public port, as a list of NetworkPolicy peers, for example your ingress controller. It must not be empty while the policy is on, because a rule without a source would admit every pod.
+  networkPolicyIngressFrom: []
+  # -- Sources that may reach the admin port, as a list of NetworkPolicy peers. It must not be empty while the policy is on. The default is every pod of the namespace `monitoring`.
+  networkPolicyScraperFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: monitoring
+  # -- Destinations of the DNS rule on port 53, as a list of NetworkPolicy peers. Empty allows any destination on that port. The default is the DNS pods of `kube-system`.
+  networkPolicyDns:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+  # -- Destinations of the mail rule, as a list of NetworkPolicy peers. Empty allows any destination on `smtpPort`. The rule exists only when `smtpHost` is set.
+  networkPolicySmtp: []
+  # -- Annotations of the pod.
+  podAnnotations: {}
+  # -- Labels of the pod.
+  podLabels: {}
+  # -- Node selector.
+  nodeSelector: {}
+  # -- Tolerations.
+  tolerations: []
+  # -- Affinity.
+  affinity: {}
+
+frontend:
+  # -- Image repository.
+  imageRepository: "ghcr.io/ostendorf-cloud/ostendorf-tech-frontend"
+  # -- Image tag. Empty means the `appVersion` of the chart.
+  imageTag: ""
+  # -- Image digest, for example `sha256:...`. It wins over the tag.
+  imageDigest: ""
+  # -- Image pull policy.
+  imagePullPolicy: IfNotPresent
+  # -- Container hardening: user 65532 that is not root, read-only root file system, no capabilities, no privilege escalation and seccomp `RuntimeDefault`. Turn it off only when your platform needs other settings, for example a user that it assigns. With it off the chart sets no security context of its own and `podSecurityContext` and `securityContext` apply. With it on they must be empty, and the schema rejects any other value.
+  hardeningEnabled: true
+  # -- Security context of the pod. It applies only when `hardeningEnabled` is `false`.
+  podSecurityContext: {}
+  # -- Security context of the container. It applies only when `hardeningEnabled` is `false`.
+  securityContext: {}
+  # -- Resources of the container. Empty means none are set. For example `{requests: {cpu: 10m, memory: 16Mi}, limits: {memory: 64Mi}}`.
+  resources: {}
+  # -- Address of the imprint, hosted by you. The footer links it. Required.
+  imprintUrl: ""
+  # -- Address of the privacy policy, hosted by you. The footer links it. Required.
+  privacyUrl: ""
+  # -- Extra environment variables as a map of name to value. A name that the chart sets itself fails the install.
+  extraEnv: {}
+  # -- Host of the Ingress and the HTTPRoute of the frontend. Empty means it has no route.
+  ingressHost: ""
+  # -- Path prefix of the frontend on its host.
+  ingressPath: "/"
+  # -- Name of the TLS Secret of the Ingress, a Secret of the type `kubernetes.io/tls`. Empty means no TLS section.
+  ingressTlsSecret: ""
+  # -- Extra annotations of the Ingress of the frontend.
+  ingressAnnotations: {}
+  # -- Create a NetworkPolicy for the frontend. It admits `networkPolicyIngressFrom` and the test pods of this release on port 3000 and allows no egress.
+  networkPolicyEnabled: true
+  # -- Sources that may reach port 3000, as a list of NetworkPolicy peers, for example your ingress controller. It must not be empty while the policy is on, because a rule without a source would admit every pod.
+  networkPolicyIngressFrom: []
   # -- Annotations of the pod.
   podAnnotations: {}
   # -- Labels of the pod.

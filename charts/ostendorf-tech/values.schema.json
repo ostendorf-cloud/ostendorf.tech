@@ -24,6 +24,42 @@
         }
       }
     },
+    "ingressEnabled": {
+      "type": "boolean"
+    },
+    "ingressClassName": {
+      "type": "string"
+    },
+    "ingressAnnotations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "httpRouteEnabled": {
+      "type": "boolean"
+    },
+    "httpRouteParentRefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "sectionName": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "testImage": {
       "type": "object",
       "additionalProperties": false,
@@ -227,6 +263,401 @@
         },
         "affinity": {
           "type": "object"
+        }
+      },
+      "if": {
+        "properties": {
+          "hardeningEnabled": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "podSecurityContext": {
+            "maxProperties": 0
+          },
+          "securityContext": {
+            "maxProperties": 0
+          }
+        }
+      }
+    },
+    "api": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "imageTag",
+        "imageDigest",
+        "imagePullPolicy",
+        "hardeningEnabled",
+        "podSecurityContext",
+        "securityContext",
+        "resources",
+        "extraEnv",
+        "podAnnotations",
+        "podLabels",
+        "nodeSelector",
+        "tolerations",
+        "affinity",
+        "networkPolicyEnabled",
+        "imageRepository",
+        "ingressHost",
+        "ingressPath",
+        "ingressTlsSecret",
+        "ingressAnnotations",
+        "networkPolicyIngressFrom",
+        "logLevel",
+        "siteUrl",
+        "feedUrl",
+        "trustedProxies",
+        "contactTo",
+        "contactFrom",
+        "contactRateLimitBurst",
+        "contactRateLimitPer",
+        "operatorName",
+        "operatorCity",
+        "operatorEmail",
+        "operatorPhone",
+        "smtpHost",
+        "smtpPort",
+        "smtpPlain",
+        "smtpExistingSecret",
+        "smtpSecretKeyUsername",
+        "smtpSecretKeyPassword",
+        "networkPolicyScraperFrom",
+        "networkPolicyDns",
+        "networkPolicySmtp"
+      ],
+      "properties": {
+        "imageTag": {
+          "type": "string"
+        },
+        "imageDigest": {
+          "type": "string",
+          "pattern": "^$|^sha256:[0-9a-f]{64}$"
+        },
+        "imagePullPolicy": {
+          "enum": [
+            "Always",
+            "IfNotPresent",
+            "Never"
+          ]
+        },
+        "hardeningEnabled": {
+          "type": "boolean"
+        },
+        "podSecurityContext": {
+          "type": "object"
+        },
+        "securityContext": {
+          "type": "object"
+        },
+        "resources": {
+          "type": "object"
+        },
+        "extraEnv": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "podAnnotations": {
+          "type": "object"
+        },
+        "podLabels": {
+          "type": "object"
+        },
+        "nodeSelector": {
+          "type": "object"
+        },
+        "tolerations": {
+          "type": "array"
+        },
+        "affinity": {
+          "type": "object"
+        },
+        "networkPolicyEnabled": {
+          "type": "boolean"
+        },
+        "imageRepository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ingressHost": {
+          "type": "string",
+          "pattern": "^$|^[A-Za-z0-9*]([A-Za-z0-9.-]*[A-Za-z0-9])?$"
+        },
+        "ingressPath": {
+          "type": "string",
+          "pattern": "^(/[^\\s]*)?$"
+        },
+        "ingressTlsSecret": {
+          "type": "string"
+        },
+        "ingressAnnotations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "networkPolicyIngressFrom": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "logLevel": {
+          "enum": [
+            "debug",
+            "info",
+            "warn",
+            "error"
+          ]
+        },
+        "siteUrl": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "feedUrl": {
+          "type": "string",
+          "pattern": "^$|^https?://"
+        },
+        "trustedProxies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "contactTo": {
+          "type": "string"
+        },
+        "contactFrom": {
+          "type": "string"
+        },
+        "contactRateLimitBurst": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "contactRateLimitPer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operatorName": {
+          "type": "string"
+        },
+        "operatorCity": {
+          "type": "string"
+        },
+        "operatorEmail": {
+          "type": "string"
+        },
+        "operatorPhone": {
+          "type": "string"
+        },
+        "smtpHost": {
+          "type": "string"
+        },
+        "smtpPort": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "smtpPlain": {
+          "type": "boolean"
+        },
+        "smtpExistingSecret": {
+          "type": "string"
+        },
+        "smtpSecretKeyUsername": {
+          "type": "string",
+          "minLength": 1
+        },
+        "smtpSecretKeyPassword": {
+          "type": "string",
+          "minLength": 1
+        },
+        "networkPolicyScraperFrom": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "networkPolicyDns": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "networkPolicySmtp": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "hardeningEnabled": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "podSecurityContext": {
+            "maxProperties": 0
+          },
+          "securityContext": {
+            "maxProperties": 0
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "smtpPlain": {
+                "const": true
+              }
+            },
+            "required": [
+              "smtpPlain"
+            ]
+          },
+          "then": {
+            "properties": {
+              "smtpExistingSecret": {
+                "maxLength": 0
+              },
+              "smtpPort": {
+                "not": {
+                  "const": 465
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "frontend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "imageTag",
+        "imageDigest",
+        "imagePullPolicy",
+        "hardeningEnabled",
+        "podSecurityContext",
+        "securityContext",
+        "resources",
+        "extraEnv",
+        "podAnnotations",
+        "podLabels",
+        "nodeSelector",
+        "tolerations",
+        "affinity",
+        "networkPolicyEnabled",
+        "imageRepository",
+        "ingressHost",
+        "ingressPath",
+        "ingressTlsSecret",
+        "ingressAnnotations",
+        "imprintUrl",
+        "privacyUrl",
+        "networkPolicyIngressFrom"
+      ],
+      "properties": {
+        "imageTag": {
+          "type": "string"
+        },
+        "imageDigest": {
+          "type": "string",
+          "pattern": "^$|^sha256:[0-9a-f]{64}$"
+        },
+        "imagePullPolicy": {
+          "enum": [
+            "Always",
+            "IfNotPresent",
+            "Never"
+          ]
+        },
+        "hardeningEnabled": {
+          "type": "boolean"
+        },
+        "podSecurityContext": {
+          "type": "object"
+        },
+        "securityContext": {
+          "type": "object"
+        },
+        "resources": {
+          "type": "object"
+        },
+        "extraEnv": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "podAnnotations": {
+          "type": "object"
+        },
+        "podLabels": {
+          "type": "object"
+        },
+        "nodeSelector": {
+          "type": "object"
+        },
+        "tolerations": {
+          "type": "array"
+        },
+        "affinity": {
+          "type": "object"
+        },
+        "networkPolicyEnabled": {
+          "type": "boolean"
+        },
+        "imageRepository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ingressHost": {
+          "type": "string",
+          "pattern": "^$|^[A-Za-z0-9*]([A-Za-z0-9.-]*[A-Za-z0-9])?$"
+        },
+        "ingressPath": {
+          "type": "string",
+          "pattern": "^(/[^\\s]*)?$"
+        },
+        "ingressTlsSecret": {
+          "type": "string"
+        },
+        "ingressAnnotations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "imprintUrl": {
+          "type": "string"
+        },
+        "privacyUrl": {
+          "type": "string"
+        },
+        "networkPolicyIngressFrom": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
         }
       },
       "if": {

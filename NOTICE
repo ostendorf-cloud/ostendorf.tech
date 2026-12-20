@@ -24,6 +24,10 @@ The name Simon Ostendorf Veranstaltungstechnik, the logo, the wordmark and the p
 not software and are not licensed to anyone. They identify a specific business. Reusing them
 would misidentify the source of a service even where the surrounding code was reused lawfully.
 
+The brand, the imagery and the page texts come from the earlier site of the business, the
+repository `ostendorf-cloud/ostendorf.tech-old`. Its content and assets are used here with the
+same rights as there.
+
 `web/public/favicon.svg` is the icon source kept in this repository. The PNG files next to it,
 `favicon-32x32.png`, `apple-touch-icon.png` and `og-image.png`, belong to the brand too.
 

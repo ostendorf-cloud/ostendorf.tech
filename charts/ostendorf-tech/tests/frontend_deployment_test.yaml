@@ -1,0 +1,101 @@
+suite: the Deployment of the frontend
+templates:
+  - deployment-frontend.yaml
+values:
+  - ../ci/minimal-values.yaml
+tests:
+  - it: runs one replica without a service account token
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 1
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-ostendorf-tech-frontend
+      - equal:
+          path: spec.template.spec.serviceAccountName
+          value: RELEASE-NAME-ostendorf-tech-frontend
+      - equal:
+          path: spec.template.spec.automountServiceAccountToken
+          value: false
+
+  - it: sets the two legal addresses
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env
+          value:
+            - { name: STATIC_SERVER_VAR_IMPRINT_URL, value: "https://example.org/imprint" }
+            - { name: STATIC_SERVER_VAR_PRIVACY_URL, value: "https://example.org/privacy" }
+
+  - it: listens on port 3000 and probes /healthz on it
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].ports
+          value:
+            - { name: http, containerPort: 3000, protocol: TCP }
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet
+          value: { path: /healthz, port: http }
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet
+          value: { path: /healthz, port: http }
+
+  - it: mounts nothing
+    asserts:
+      - notExists:
+          path: spec.template.spec.volumes
+      - notExists:
+          path: spec.template.spec.containers[0].volumeMounts
+
+  - it: fails without the imprint address
+    set:
+      frontend.imprintUrl: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: frontend.imprintUrl is required
+
+  - it: fails without the privacy address
+    set:
+      frontend.privacyUrl: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: frontend.privacyUrl is required
+
+  - it: adds extra variables
+    set:
+      frontend.extraEnv:
+        STATIC_SERVER_VAR_X: y
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: STATIC_SERVER_VAR_X, value: y }
+
+  - it: refuses an extra variable that the chart owns
+    set:
+      frontend.extraEnv:
+        STATIC_SERVER_VAR_IMPRINT_URL: https://evil.example
+    asserts:
+      - failedTemplate:
+          errorPattern: STATIC_SERVER_VAR_IMPRINT_URL is set by the chart
+
+  - it: uses the image of the chart version
+    chart:
+      appVersion: "0.1.0"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/ostendorf-cloud/ostendorf-tech-frontend:0.1.0
+
+  - it: passes resources, scheduling and pod metadata
+    values:
+      - ../ci/full-values.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources.limits.memory
+          value: 64Mi
+      - equal:
+          path: spec.template.metadata.annotations["example.com/note"]
+          value: frontend
+      - equal:
+          path: spec.template.spec.tolerations[0].key
+          value: dedicated

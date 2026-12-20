@@ -94,19 +94,46 @@ seccompProfile:
 {{- end -}}
 {{- end }}
 
-{{/* The variables the chart sets itself. extraEnv may not name one of them. */}}
-{{- define "ostendorf-tech.ownedEnv" -}}
+{{/* The variables the chart sets itself in the feed. extraEnv may not name one of them. */}}
+{{- define "ostendorf-tech.feedOwnedEnv" -}}
 LISTEN_ADDR ADMIN_ADDR LOG_LEVEL POST_COUNT POSTS_PER_REQUEST SYNC_INTERVAL TOKEN_REFRESH_AGE API_VERSION OPENBAO_ADDR OPENBAO_AUTH_METHOD OPENBAO_AUTH_PATH OPENBAO_ROLE OPENBAO_JWT_FILE OPENBAO_TOKEN OPENBAO_TOKEN_FILE OPENBAO_SECRET_PATH OPENBAO_SECRET_KEY_ACCESS_TOKEN OPENBAO_SECRET_KEY_REFRESHED_AT GOMEMLIMIT
 {{- end }}
 
-{{/* Fails when extraEnv names a variable that the chart owns. Argument: the map. */}}
+{{/* The same for the API. */}}
+{{- define "ostendorf-tech.apiOwnedEnv" -}}
+LISTEN_ADDR ADMIN_ADDR LOG_LEVEL SITE_URL FEED_URL TRUSTED_PROXIES CONTACT_TO CONTACT_FROM CONTACT_RATE_LIMIT_BURST CONTACT_RATE_LIMIT_PER OPERATOR_NAME OPERATOR_CITY OPERATOR_EMAIL OPERATOR_PHONE SMTP_HOST SMTP_PORT SMTP_PLAIN SMTP_USERNAME SMTP_USERNAME_FILE SMTP_PASSWORD SMTP_PASSWORD_FILE
+{{- end }}
+
+{{/* The same for the frontend. */}}
+{{- define "ostendorf-tech.frontendOwnedEnv" -}}
+STATIC_SERVER_VAR_IMPRINT_URL STATIC_SERVER_VAR_PRIVACY_URL
+{{- end }}
+
+{{/* Fails when extraEnv names a variable that the chart owns. Argument: dict "env" <the map> "owned" <the names, space separated>. */}}
 {{- define "ostendorf-tech.checkExtraEnv" -}}
-{{- $owned := splitList " " (include "ostendorf-tech.ownedEnv" .) }}
-{{- range $name, $_ := . }}
+{{- $owned := splitList " " .owned }}
+{{- range $name, $_ := .env }}
 {{- if has $name $owned }}
 {{- fail (printf "extraEnv: %s is set by the chart. Use the values of the chart instead" $name) }}
 {{- end }}
 {{- end }}
+{{- end }}
+
+{{/* The extraEnv items, sorted by name. Argument: dict "env" <the map> "owned" <the names>. */}}
+{{- define "ostendorf-tech.extraEnv" -}}
+{{- with .env }}
+{{- include "ostendorf-tech.checkExtraEnv" $ }}
+{{- range $name := keys . | sortAlpha }}
+- name: {{ $name }}
+  value: {{ get $.env $name | quote }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{/* The path of a route rule: a leading slash and no trailing one. Empty and "/" mean the root. Argument: the path. */}}
+{{- define "ostendorf-tech.rulePath" -}}
+{{- $path := trimSuffix "/" (trimPrefix "/" (default "" .)) -}}
+{{- printf "/%s" $path -}}
 {{- end }}
 
 {{/* The environment of the feed container, as the items of an env list. Argument: the root context. */}}
@@ -145,11 +172,67 @@ LISTEN_ADDR ADMIN_ADDR LOG_LEVEL POST_COUNT POSTS_PER_REQUEST SYNC_INTERVAL TOKE
 - name: GOMEMLIMIT
   value: {{ . | quote }}
 {{- end }}
-{{- with $feed.extraEnv }}
-{{- include "ostendorf-tech.checkExtraEnv" . }}
-{{- range $name := keys . | sortAlpha }}
-- name: {{ $name }}
-  value: {{ get $feed.extraEnv $name | quote }}
+{{- include "ostendorf-tech.extraEnv" (dict "env" $feed.extraEnv "owned" (include "ostendorf-tech.feedOwnedEnv" .)) }}
+{{- end }}
+
+{{/* The environment of the API container. Argument: the root context. The SMTP password never appears here: it is read from a file. */}}
+{{- define "ostendorf-tech.apiEnv" -}}
+{{- $api := .Values.api -}}
+- name: LOG_LEVEL
+  value: {{ $api.logLevel | quote }}
+- name: SITE_URL
+  value: {{ $api.siteUrl | quote }}
+- name: FEED_URL
+  value: {{ default (printf "http://%s:8080" (include "ostendorf-tech.componentName" (dict "root" . "component" "feed"))) $api.feedUrl | quote }}
+{{- with $api.trustedProxies }}
+- name: TRUSTED_PROXIES
+  value: {{ join "," . | quote }}
+{{- end }}
+- name: CONTACT_TO
+  value: {{ required "api.contactTo is required" $api.contactTo | quote }}
+{{- with $api.contactFrom }}
+- name: CONTACT_FROM
+  value: {{ . | quote }}
+{{- end }}
+- name: CONTACT_RATE_LIMIT_BURST
+  value: {{ $api.contactRateLimitBurst | quote }}
+- name: CONTACT_RATE_LIMIT_PER
+  value: {{ $api.contactRateLimitPer | quote }}
+- name: OPERATOR_NAME
+  value: {{ required "api.operatorName is required" $api.operatorName | quote }}
+- name: OPERATOR_CITY
+  value: {{ required "api.operatorCity is required" $api.operatorCity | quote }}
+- name: OPERATOR_EMAIL
+  value: {{ required "api.operatorEmail is required" $api.operatorEmail | quote }}
+{{- with $api.operatorPhone }}
+- name: OPERATOR_PHONE
+  value: {{ . | quote }}
+{{- end }}
+{{- with $api.smtpHost }}
+- name: SMTP_HOST
+  value: {{ . | quote }}
+- name: SMTP_PORT
+  value: {{ $api.smtpPort | quote }}
+{{- if $api.smtpPlain }}
+- name: SMTP_PLAIN
+  value: "true"
 {{- end }}
 {{- end }}
+{{- with $api.smtpExistingSecret }}
+- name: SMTP_USERNAME_FILE
+  value: /var/run/ostendorf-tech/smtp/username
+- name: SMTP_PASSWORD_FILE
+  value: /var/run/ostendorf-tech/smtp/password
+{{- end }}
+{{- include "ostendorf-tech.extraEnv" (dict "env" $api.extraEnv "owned" (include "ostendorf-tech.apiOwnedEnv" .)) }}
+{{- end }}
+
+{{/* The environment of the frontend container. Argument: the root context. */}}
+{{- define "ostendorf-tech.frontendEnv" -}}
+{{- $frontend := .Values.frontend -}}
+- name: STATIC_SERVER_VAR_IMPRINT_URL
+  value: {{ required "frontend.imprintUrl is required" $frontend.imprintUrl | quote }}
+- name: STATIC_SERVER_VAR_PRIVACY_URL
+  value: {{ required "frontend.privacyUrl is required" $frontend.privacyUrl | quote }}
+{{- include "ostendorf-tech.extraEnv" (dict "env" $frontend.extraEnv "owned" (include "ostendorf-tech.frontendOwnedEnv" .)) }}
 {{- end }}

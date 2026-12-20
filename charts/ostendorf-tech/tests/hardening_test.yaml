@@ -1,10 +1,15 @@
 suite: the hardening cannot be switched off by a value
 templates:
   - deployment-feed.yaml
+  - deployment-api.yaml
+  - deployment-frontend.yaml
+  - templates/tests/test-api.yaml
+  - templates/tests/test-frontend.yaml
 values:
   - ../ci/minimal-values.yaml
 tests:
   - it: renders the fixed security context of the container
+    template: deployment-feed.yaml
     asserts:
       - equal:
           path: spec.template.spec.containers[0].securityContext
@@ -21,6 +26,7 @@ tests:
               type: RuntimeDefault
 
   - it: renders the fixed security context of the pod
+    template: deployment-feed.yaml
     asserts:
       - equal:
           path: spec.template.spec.securityContext
@@ -33,24 +39,28 @@ tests:
               type: RuntimeDefault
 
   - it: rejects a privileged container
+    template: deployment-feed.yaml
     set:
       feed.securityContext.privileged: true
     asserts:
       - failedTemplate: {}
 
   - it: rejects a writable root file system
+    template: deployment-feed.yaml
     set:
       feed.securityContext.readOnlyRootFilesystem: false
     asserts:
       - failedTemplate: {}
 
   - it: rejects a security context of the pod
+    template: deployment-feed.yaml
     set:
       feed.podSecurityContext.runAsNonRoot: false
     asserts:
       - failedTemplate: {}
 
   - it: sets no security context of its own when the hardening is off and the values are empty
+    template: deployment-feed.yaml
     set:
       feed.hardeningEnabled: false
     asserts:
@@ -58,3 +68,133 @@ tests:
           path: spec.template.spec.securityContext
       - notExists:
           path: spec.template.spec.containers[0].securityContext
+
+  - it: renders the fixed security contexts of the api
+    template: deployment-api.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            fsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
+
+  - it: gives the test pod of the api the fixed security contexts
+    template: templates/tests/test-api.yaml
+    asserts:
+      - equal:
+          path: spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+      - equal:
+          path: spec.securityContext.runAsUser
+          value: 65532
+
+  - it: rejects a privileged container of the api
+    template: deployment-api.yaml
+    set:
+      api.securityContext.privileged: true
+    asserts:
+      - failedTemplate: {}
+
+  - it: rejects a security context of the pod of the api
+    template: deployment-api.yaml
+    set:
+      api.podSecurityContext.runAsNonRoot: false
+    asserts:
+      - failedTemplate: {}
+
+  - it: sets no security context of its own for the api when its hardening is off and its values are empty
+    template: deployment-api.yaml
+    set:
+      api.hardeningEnabled: false
+    asserts:
+      - notExists:
+          path: spec.template.spec.securityContext
+      - notExists:
+          path: spec.template.spec.containers[0].securityContext
+
+  - it: renders the fixed security contexts of the frontend
+    template: deployment-frontend.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            fsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
+
+  - it: gives the test pod of the frontend the fixed security contexts
+    template: templates/tests/test-frontend.yaml
+    asserts:
+      - equal:
+          path: spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+      - equal:
+          path: spec.securityContext.runAsUser
+          value: 65532
+
+  - it: rejects a privileged container of the frontend
+    template: deployment-frontend.yaml
+    set:
+      frontend.securityContext.privileged: true
+    asserts:
+      - failedTemplate: {}
+
+  - it: rejects a security context of the pod of the frontend
+    template: deployment-frontend.yaml
+    set:
+      frontend.podSecurityContext.runAsNonRoot: false
+    asserts:
+      - failedTemplate: {}
+
+  - it: sets no security context of its own for the frontend when its hardening is off and its values are empty
+    template: deployment-frontend.yaml
+    set:
+      frontend.hardeningEnabled: false
+    asserts:
+      - notExists:
+          path: spec.template.spec.securityContext
+      - notExists:
+          path: spec.template.spec.containers[0].securityContext
+
+  - it: switches the hardening of each component on its own
+    template: deployment-feed.yaml
+    set:
+      api.hardeningEnabled: false
+      frontend.hardeningEnabled: false
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.runAsUser
+          value: 65532

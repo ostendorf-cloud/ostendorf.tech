@@ -124,3 +124,203 @@ tests:
     asserts:
       - hasDocuments:
           count: 0
+---
+suite: the NetworkPolicy of the API
+templates:
+  - networkpolicy-api.yaml
+values:
+  - ../ci/minimal-values.yaml
+tests:
+  - it: selects the pods of the API and restricts both directions
+    asserts:
+      - equal:
+          path: spec.podSelector.matchLabels
+          value:
+            app.kubernetes.io/name: ostendorf-tech
+            app.kubernetes.io/instance: RELEASE-NAME
+            app.kubernetes.io/component: api
+      - equal:
+          path: spec.policyTypes
+          value: [Ingress, Egress]
+
+  - it: admits the listed sources and the test pods on the public port
+    asserts:
+      - equal:
+          path: spec.ingress[0]
+          value:
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: ingress
+              - podSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: ostendorf-tech
+                    app.kubernetes.io/instance: RELEASE-NAME
+                    app.kubernetes.io/component: test
+            ports:
+              - { protocol: TCP, port: 8080 }
+
+  - it: admits the scraper on the admin port and nothing else
+    asserts:
+      - equal:
+          path: spec.ingress[1]
+          value:
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: monitoring
+            ports:
+              - { protocol: TCP, port: 8081 }
+      - lengthEqual:
+          path: spec.ingress
+          count: 2
+
+  - it: fails with an empty list of sources of the public port
+    set:
+      api.networkPolicyIngressFrom: []
+    asserts:
+      - failedTemplate:
+          errorPattern: networkPolicyIngressFrom
+
+  - it: fails with an empty list of scrapers
+    set:
+      api.networkPolicyScraperFrom: []
+    asserts:
+      - failedTemplate:
+          errorPattern: networkPolicyScraperFrom
+
+  - it: allows DNS and the feed, and no mail server without a mail host
+    asserts:
+      - equal:
+          path: spec.egress[0]
+          value:
+            ports:
+              - { protocol: UDP, port: 53 }
+              - { protocol: TCP, port: 53 }
+            to:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: kube-system
+                podSelector:
+                  matchLabels:
+                    k8s-app: kube-dns
+      - equal:
+          path: spec.egress[1]
+          value:
+            to:
+              - podSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: ostendorf-tech
+                    app.kubernetes.io/instance: RELEASE-NAME
+                    app.kubernetes.io/component: feed
+            ports:
+              - { protocol: TCP, port: 8080 }
+      - lengthEqual:
+          path: spec.egress
+          count: 2
+
+  - it: allows the mail port on any destination when a mail host is set
+    set:
+      api.smtpHost: smtp.example.org
+      api.smtpPort: 465
+    asserts:
+      - equal:
+          path: spec.egress[2]
+          value:
+            ports:
+              - { protocol: TCP, port: 465 }
+      - lengthEqual:
+          path: spec.egress
+          count: 3
+
+  - it: scopes the mail rule by the destinations of the values
+    set:
+      api.smtpHost: smtp.example.org
+      api.networkPolicySmtp:
+        - ipBlock:
+            cidr: 10.1.0.0/24
+    asserts:
+      - equal:
+          path: spec.egress[2]
+          value:
+            ports:
+              - { protocol: TCP, port: 587 }
+            to:
+              - ipBlock:
+                  cidr: 10.1.0.0/24
+
+  - it: takes the sources and the DNS destinations from the values
+    set:
+      api.networkPolicyIngressFrom:
+        - podSelector:
+            matchLabels:
+              app: ingress
+      api.networkPolicyDns: []
+    asserts:
+      - equal:
+          path: spec.ingress[0].from[0]
+          value:
+            podSelector:
+              matchLabels:
+                app: ingress
+      - notExists:
+          path: spec.egress[0].to
+
+  - it: renders nothing when the policy is off, whatever the sources
+    set:
+      api.networkPolicyEnabled: false
+      api.networkPolicyIngressFrom: []
+    asserts:
+      - hasDocuments:
+          count: 0
+---
+suite: the NetworkPolicy of the frontend
+templates:
+  - networkpolicy-frontend.yaml
+values:
+  - ../ci/minimal-values.yaml
+tests:
+  - it: selects the pods of the frontend and allows no egress
+    asserts:
+      - equal:
+          path: spec.podSelector.matchLabels
+          value:
+            app.kubernetes.io/name: ostendorf-tech
+            app.kubernetes.io/instance: RELEASE-NAME
+            app.kubernetes.io/component: frontend
+      - equal:
+          path: spec.policyTypes
+          value: [Ingress, Egress]
+      - notExists:
+          path: spec.egress
+
+  - it: admits the listed sources and the test pods on port 3000
+    asserts:
+      - equal:
+          path: spec.ingress
+          value:
+            - from:
+                - namespaceSelector:
+                    matchLabels:
+                      kubernetes.io/metadata.name: ingress
+                - podSelector:
+                    matchLabels:
+                      app.kubernetes.io/name: ostendorf-tech
+                      app.kubernetes.io/instance: RELEASE-NAME
+                      app.kubernetes.io/component: test
+              ports:
+                - { protocol: TCP, port: 3000 }
+
+  - it: fails with an empty list of sources
+    set:
+      frontend.networkPolicyIngressFrom: []
+    asserts:
+      - failedTemplate:
+          errorPattern: networkPolicyIngressFrom
+
+  - it: renders nothing when the policy is off
+    set:
+      frontend.networkPolicyEnabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
