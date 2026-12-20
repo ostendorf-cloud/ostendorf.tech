@@ -25,6 +25,20 @@ task dev
 
 `task up` builds the images and runs them through Compose. [CONTRIBUTING.md](CONTRIBUTING.md) lists the ports and the checks.
 
+## ☸️ Install on Kubernetes
+
+The chart is published as an OCI artifact. It holds only the feed for now. The API and the frontend come into it when their images exist.
+
+```sh
+helm install ostendorf-tech oci://ghcr.io/ostendorf-cloud/charts/ostendorf-tech \
+  --version <version> \
+  --namespace ostendorf-tech --create-namespace \
+  --set feed.openBaoAddr=https://openbao.openbao.svc:8200 \
+  --set feed.openBaoRole=ostendorf-tech-feed
+```
+
+The feed has no public route. [charts/ostendorf-tech/README.md](charts/ostendorf-tech/README.md) lists every value and the role and policy that the feed needs in OpenBao.
+
 ## ⚙️ Configuration of the feed image
 
 A variable marked with `_FILE` also reads its value from the file named in `<NAME>_FILE`.

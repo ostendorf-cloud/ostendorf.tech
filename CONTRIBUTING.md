@@ -37,6 +37,20 @@ task check
 
 Each check is its own task named `check:<name>`. CI runs one job per check. `check:go-test` runs with the race detector, which needs a C compiler.
 
+The chart in `charts/ostendorf-tech` has five checks:
+
+| Check | What it proves |
+| --- | --- |
+| `check:chart-lint` | `ct lint` accepts the chart with every values file in `ci/`. |
+| `check:chart-unittest` | The `helm unittest` suites in `charts/ostendorf-tech/tests` pass. The task installs the plugin at a pinned version into `.task/helm-plugins`. |
+| `check:chart-kubeconform` | The rendered chart is valid Kubernetes 1.33 for every values file in `ci/`. |
+| `check:chart-docs` | `charts/ostendorf-tech/README.md` is the file that `helm-docs` writes. Run `helm-docs --chart-search-root charts` after you change a value. |
+| `check:chart-install` | The chart installs into a throwaway k3s cluster with the feed image built from this tree and OpenBao behind a NetworkPolicy. It proves the Kubernetes login in the audit log of OpenBao, runs `helm test`, upgrades and tests again. |
+
+`check:chart-install` needs a container engine that may run a privileged container. Set `ENGINE=docker` when you use Docker. The default is Podman.
+
+`task release:image NAME=feed` builds the feed image for amd64 and arm64 with QEMU and pushes nothing. The release workflow publishes the image and the chart.
+
 ## Commits and pull requests
 
 - Conventional Commit: `type(scope): subject`, at most 72 characters.
