@@ -115,3 +115,22 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # The prerendered site on static-server. The browser calls /api on its own origin; no proxy
+  # for it runs in this stack yet, so Impressionen stays hidden and the operator texts neutral.
+  web:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: build/web/Containerfile
+    read_only: true
+    environment:
+      STATIC_SERVER_VAR_IMPRINT_URL: https://simon-ostendorf.de/imprint
+      STATIC_SERVER_VAR_PRIVACY_URL: https://simon-ostendorf.de/privacy
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "/static-server", "healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

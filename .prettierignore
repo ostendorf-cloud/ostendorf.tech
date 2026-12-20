@@ -1,0 +1,16 @@
+# Generated, built or vendored.
+**/node_modules
+web/.nuxt
+web/.output
+web/dist
+packages/api-client/src/schema.d.ts
+pnpm-lock.yaml
+# The files that other tools own.
+*.json
+*.yaml
+*.md
+*.css
+*.svg
+*.py
+*.go
+*.html

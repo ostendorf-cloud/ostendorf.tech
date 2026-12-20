@@ -4,3 +4,5 @@ bin
 node_modules
 web/.nuxt
 web/.output
+**/node_modules
+packages/*/node_modules

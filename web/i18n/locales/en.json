@@ -1,0 +1,270 @@
+{
+  "common": {
+    "siteName": "Simon Ostendorf Event Technology",
+    "socialImageAlt": "Simon Ostendorf Event Technology: the fader mark and the wordmark on a dark background",
+    "skipToContent": "Skip to content",
+    "carousel": {
+      "slide": "{n} of {total}"
+    },
+    "language": "Language",
+    "theme": {
+      "label": "Appearance",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    }
+  },
+  "nav": {
+    "main": "Main menu",
+    "services": "Services",
+    "impressions": "Impressions",
+    "bands": "Bands",
+    "about": "About me",
+    "contact": "Contact"
+  },
+  "footer": {
+    "copyright": "Copyright © {year}",
+    "copyrightNamed": "Copyright © {year} {name}",
+    "social": {
+      "eyebrow": "Follow me",
+      "email": "Email {value}",
+      "phone": "Call {value}",
+      "whatsapp": "WhatsApp {value}",
+      "instagram": "Instagram: simonostendorf.vtech",
+      "facebook": "Facebook: simonostendorf.vtech"
+    },
+    "legalLabel": "Legal",
+    "imprint": "Imprint",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "repository": "Source code on GitHub"
+  },
+  "home": {
+    "meta": {
+      "title": "Event Technology",
+      "description": "Simon Ostendorf, event technology from Aachen, Germany: full service, live sound for bands, sound, lighting and video technology for corporate events, concerts and private parties."
+    },
+    "hero": {
+      "eyebrow": "Simon Ostendorf",
+      "title": "Event Technology",
+      "tagline": [
+        "Full Service",
+        "Live Sound / Bands",
+        "Sound Engineering",
+        "Lighting",
+        "Video"
+      ],
+      "ctaContact": "Contact",
+      "ctaServices": "Services",
+      "scrollCue": "Continue to the services",
+      "pauseMotion": "Pause animation",
+      "startMotion": "Start animation"
+    },
+    "services": {
+      "eyebrow": "What I offer",
+      "title": "Services",
+      "lead": "From planning to teardown: technology and support for your event, from a single source.",
+      "panelTechnology": "Technology & Service",
+      "items": [
+        {
+          "title": "Full Service",
+          "text": "Planning, setup, on-site support, teardown"
+        },
+        {
+          "title": "Band support",
+          "text": "Live mix, monitoring, tour support, recordings"
+        },
+        {
+          "title": "Sound engineering",
+          "text": "PA systems, wireless links, mixing consoles"
+        },
+        {
+          "title": "Lighting",
+          "text": "Static and moving light, lighting design"
+        },
+        {
+          "title": "Video",
+          "text": "Recordings, streaming"
+        },
+        {
+          "title": "Rental / dry hire",
+          "text": "Equipment to run yourself"
+        }
+      ],
+      "panelAreas": "Where I work",
+      "areas": [
+        "Bands & live music",
+        "Corporate events & galas",
+        "Open-air events & street festivals",
+        "Conferences & conventions",
+        "Graduation & school events",
+        "Birthdays & private parties",
+        "Weddings & civil ceremonies",
+        "Trade show appearances & product launches",
+        "Cultural events & theater",
+        "Recordings"
+      ],
+      "more": "… and much more, just get in touch!"
+    },
+    "impressions": {
+      "eyebrow": "From the field",
+      "title": "Impressions",
+      "lead": "Recent jobs, straight from Instagram.",
+      "follow": "Follow on Instagram",
+      "loadMore": "Load more",
+      "loaded": "{n} more picture loaded | {n} more pictures loaded",
+      "loading": "Loading impressions"
+    },
+    "bands": {
+      "eyebrow": "On stage",
+      "title": "Bands",
+      "lead": "Bands and ensembles I provide technical support for.",
+      "instagramLabel": "View on Instagram",
+      "previous": "Previous bands",
+      "next": "Next bands",
+      "carousel": "carousel",
+      "slide": "slide"
+    },
+    "about": {
+      "eyebrow": "Who's behind it",
+      "title": "About me",
+      "paragraphs": [
+        "I have been passionate about event technology for more than 10 years, with experience in almost every area of the industry. Whether sound, light, stage or video: I offer full-service support for your event, from a single source.",
+        "I mainly support corporate events, galas, trade shows and conferences, from the first idea through to the final execution. I also support bands professionally at concerts, on tour or for single shows, including technical planning, setup, sound check and live support.",
+        "Planning a company party, a cultural event, or need support for a live production? Just get in touch, and together we will make your event an experience."
+      ],
+      "facts": {
+        "years": {
+          "label": "years of experience"
+        },
+        "disciplines": {
+          "label": "disciplines: sound, light, stage, video"
+        },
+        "contact": {
+          "label": "point of contact from the idea to teardown"
+        }
+      },
+      "cta": "Request a project",
+      "portraitAlt": "Portrait of the operator",
+      "portraitAltNamed": "Portrait of {name}"
+    },
+    "contact": {
+      "eyebrow": "Get in touch",
+      "title": "Contact",
+      "lead": "Tell me about your event, and I will get back to you as soon as possible.",
+      "channelsLabel": "Ways to reach me",
+      "channels": {
+        "email": {
+          "label": "Email"
+        },
+        "phone": {
+          "label": "Phone"
+        },
+        "whatsapp": {
+          "label": "WhatsApp"
+        },
+        "instagram": {
+          "label": "Instagram",
+          "value": "simonostendorf.vtech"
+        },
+        "facebook": {
+          "label": "Facebook",
+          "value": "simonostendorf.vtech"
+        }
+      },
+      "formTitle": "Send a message",
+      "consent": "I agree that the data I provide may be stored under the privacy policy to process my request.",
+      "noscript": "This form's spam protection needs JavaScript. Please enable JavaScript to use the form and the contact details.",
+      "form": {
+        "name": "Name",
+        "email": "Email",
+        "message": "Message",
+        "submit": "Send message",
+        "sending": "Sending …",
+        "retry": "Try again",
+        "sent": {
+          "title": "Message sent",
+          "text": "Thank you, I will get back to you as soon as possible.",
+          "again": "Write another message"
+        },
+        "errors": {
+          "required": "This field is required.",
+          "too_long": "The text is too long.",
+          "invalid_chars": "The text contains characters that are not allowed.",
+          "non_ascii_email": "Please enter the email address without special characters.",
+          "invalid": "Please check this entry.",
+          "email": "Please enter a valid email address.",
+          "consent": "Please agree to the storage of your data."
+        },
+        "rateLimited": "Too many requests. Please try again in a few minutes.",
+        "failed": "The message could not be sent. Your input is still here. Please try again.",
+        "summary": "Please check your entries."
+      }
+    }
+  },
+  "bands": {
+    "rubik": {
+      "name": "Rubik",
+      "photoAlt": "Photo of the band Rubik",
+      "paragraphs": [
+        "We cover music our own way. Sometimes unplugged, sometimes flat out. We play (almost) everything you know, from Queen, the Beatles, Sting and Stevie Wonder to more special, less familiar songs by Florence and the Machine or Alicia Keys. If you don't find something you like here, that's on you!",
+        "With our own interpretations and ideas we give the classic cover songs a whole new coat of paint, colorful, different and unexpected. We scramble the finished Rubik's cube again, every time. Come by, dance along, have fun!"
+      ]
+    },
+    "bademeister": {
+      "name": "Die Bademeister",
+      "photoAlt": "Profile picture of the band Bademeister",
+      "paragraphs": [
+        "We are a cover band made up of current and former students of FH Aachen. We got our start at the first summer festival of the Electrical Engineering and Information Technology department (2022). What was meant as a one-off show quickly grew into something more: we rehearse regularly and have played, among other things, the joint Christmas market of the AStA student councils at FH Aachen.",
+        "Musically we offer a varied mix of international and German rock and pop songs, from classics like Zombie by the Cranberries to tracks by Måneskin, Kraftklub and Alligatoah."
+      ]
+    },
+    "fourfold": {
+      "name": "Fourfold",
+      "paragraphs": [
+        "Founded for \"Jugend jazzt\", the young band Fourfold from the Mönchengladbach area has played regular small and medium-sized shows for about 4 years. Whether in converted churches, music cafés or jazz cellars, the band plays wherever handmade funk, soul and fusion music is in demand.",
+        "Thanks to its unusual line-up (vocals/trombone, vocals/trumpet, guitar, drums, bass), the five-piece band creates a colorful mix, from instrumental jazz standards and fusion classics to modern funk and jazz in the style of Nils Landgren, Jamie Cullum or the Heavytones. The band presents its songs, covers and originals, always arranged in house, with a fresh sound and the energy it takes."
+      ]
+    },
+    "singingLittleBigBand": {
+      "name": "Singing Little BigBand of FH Aachen",
+      "paragraphs": [
+        "The Singing Little BigBand is, like the Full House Big Band and the Jazz Combo, one of the jazz ensembles of FH Aachen. Its program is vocal: it combines singing with a big band and plays well-known songs in exciting arrangements. It gives live concerts at university events."
+      ]
+    },
+    "bigBand": {
+      "name": "BigBand of FH Aachen",
+      "paragraphs": [
+        "Since 2007 the Full House Big Band of FH Aachen has performed at internal and public events under the direction of Boris Bansbach. Students, alumni and friends of FH Aachen play in it together and rehearse weekly. The Jazz Combo of FH Aachen is its \"little brother\"."
+      ]
+    },
+    "jazzCombo": {
+      "name": "Jazz Combo of FH Aachen",
+      "paragraphs": [
+        "As the \"little brother\" of the Big Band, the Jazz Combo of FH Aachen performs at internal and public events, also under the direction of Boris Bansbach. It was formed after the Full House Big Band and, like it, is one of the jazz ensembles of FH Aachen."
+      ]
+    },
+    "herrenjedeck": {
+      "name": "Herrenjedeck",
+      "logoAlt": "Herrenjedeck logo",
+      "paragraphs": [
+        "Herrenjedeck play Cologne's carnival classics in Kölsch, the local dialect, dialect and all, since that is the whole point. Their tagline, \"Kölsche Tön met Jeschmack\" (\"Cologne tunes with taste\"), sums up a band from Jülich playing the best of Kölsch music with real heart, from singalong songs to rocked-up versions of Cologne classics.",
+        "As they put it themselves: \"Herrenjedeck, dat es Hejmat, Jesellichkejt un Stimmung. Dat jilt för et Jedränk jenau esu wie för uns Kapell.\" (\"Herrenjedeck is home, togetherness and atmosphere, true of the drinks just as much as of our band.\") Catch them at Carnival, at festivals, at corporate events and at private parties."
+      ]
+    }
+  },
+  "legal": {
+    "eyebrow": "Legal",
+    "bindingNotice": "This English text is a convenience translation. The German version is the legally binding one.",
+    "viewGerman": "View the German version",
+    "agb": {
+      "title": "Terms and Conditions",
+      "metaDescription": "Terms and conditions of Simon Ostendorf Event Technology."
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "lead": "This page does not exist.",
+    "backHome": "Back to the home page"
+  }
+}
