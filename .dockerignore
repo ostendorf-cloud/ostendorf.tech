@@ -1,0 +1,6 @@
+.git
+.tmp
+bin
+node_modules
+web/.nuxt
+web/.output

@@ -1,0 +1,171 @@
+version: "3"
+
+vars:
+  # The Compose command. Override it from the environment, for example COMPOSE="docker compose".
+  COMPOSE: '{{.COMPOSE | default "podman compose"}}'
+  VERSION: '{{.VERSION | default "dev"}}'
+  REVISION:
+    sh: git rev-parse --short=12 HEAD 2>/dev/null || echo unknown
+
+tasks:
+  check:
+    desc: Every check, in parallel
+    deps:
+      - check:commit-signatures
+      - check:commit-signoff
+      - check:commit-subjects
+      - check:gitignore
+      - check:go-lint
+      - check:go-test
+      - check:go-vuln
+      - check:image-build
+      - check:scripts-lint
+      - check:scripts-test
+      - check:spelling
+      - check:wording
+
+  check:commit-signatures:
+    desc: GitHub reports every commit of the pull request as verified. Skipped outside a pull request
+    cmds:
+      - python scripts/check_commit_signatures.py
+
+  check:commit-signoff:
+    desc: Every commit of a range has a Signed-off-by line, by default origin/main to HEAD
+    vars:
+      BASE: '{{.BASE | default "origin/main"}}'
+      HEAD: '{{.HEAD | default "HEAD"}}'
+    cmds:
+      - python scripts/check_commits.py signoff "{{.BASE}}" "{{.HEAD}}"
+
+  check:commit-subjects:
+    desc: Every commit of a range has a Conventional Commit subject, by default origin/main to HEAD
+    vars:
+      BASE: '{{.BASE | default "origin/main"}}'
+      HEAD: '{{.HEAD | default "HEAD"}}'
+    cmds:
+      - python scripts/check_commits.py subjects "{{.BASE}}" "{{.HEAD}}"
+
+  check:gitignore:
+    desc: The .gitignore matches the stacks of its managed region
+    cmds:
+      - gitignore-sync check
+
+  check:go-lint:
+    desc: Lint and format check of the Go code
+    cmds:
+      - golangci-lint run --allow-parallel-runners ./...
+      - golangci-lint fmt --diff ./...
+
+  check:go-test:
+    desc: Go tests with the race detector
+    cmds:
+      - go test -race -count=1 ./...
+
+  check:go-vuln:
+    desc: Known vulnerabilities in the Go dependencies
+    cmds:
+      - govulncheck ./...
+
+  check:image-build:
+    desc: Builds the container images
+    cmds:
+      - task: image
+
+  check:scripts-lint:
+    desc: Lint and format check of the Python scripts
+    cmds:
+      - ruff check .
+      - ruff format --check .
+
+  check:scripts-test:
+    desc: Unit tests of the Python scripts
+    cmds:
+      - python -m unittest discover -s tests -p "test_*.py"
+
+  check:spelling:
+    desc: English text uses American spelling. A line marked spelling-ok with a reason is exempt
+    cmds:
+      - python scripts/check_spelling.py
+
+  check:wording:
+    desc: Markdown and locale files have none of the patterns of generated prose that a script finds. A line with wording-ok and a reason is exempt
+    cmds:
+      - python scripts/check_wording.py
+
+  fmt:
+    desc: Format the Go code and the Python scripts
+    cmds:
+      - golangci-lint fmt ./...
+      - ruff format .
+      - ruff check --fix .
+
+  gitignore:sync:
+    desc: Render the managed region of the .gitignore again
+    cmds:
+      - gitignore-sync sync
+
+  build:
+    desc: Build every component
+    deps:
+      - build:feed
+      - build:fakefeed
+
+  build:feed:
+    desc: Build the feed binary into bin/
+    cmds:
+      - go build -trimpath -ldflags "-X main.version={{.VERSION}} -X main.revision={{.REVISION}}" -o bin/feed ./cmd/feed
+
+  build:fakefeed:
+    desc: Build the fake feed service into bin/. It never ships
+    cmds:
+      - go build -trimpath -o bin/fakefeed ./cmd/fakefeed
+
+  image:
+    desc: Build every container image through Compose
+    cmds:
+      - "{{.COMPOSE}} --profile app build"
+
+  image:feed:
+    desc: Build the image of the feed service
+    cmds:
+      - "{{.COMPOSE}} --profile app build feed"
+
+  dev:
+    desc: OpenBao with a fake token and the fake feed service through Compose, the feed on the host
+    env:
+      OPENBAO_ADDR: http://127.0.0.1:8200
+      OPENBAO_AUTH_METHOD: token
+      OPENBAO_TOKEN: local-dev-token
+      LISTEN_ADDR: 127.0.0.1:8080
+      ADMIN_ADDR: 127.0.0.1:8081
+      LOG_LEVEL: debug
+    cmds:
+      - "{{.COMPOSE}} up --detach --build --wait openbao fakefeed"
+      - "{{.COMPOSE}} run --rm openbao-seed"
+      - go run ./cmd/feed
+
+  up:
+    desc: Build the images and run everything through Compose
+    cmds:
+      - "{{.COMPOSE}} --profile app up --build --detach --wait"
+
+  down:
+    desc: Stop the Compose services
+    cmds:
+      - "{{.COMPOSE}} --profile app down"
+
+  reset:
+    desc: Stop the Compose services and remove their volumes
+    cmds:
+      - "{{.COMPOSE}} --profile app down --volumes"
+
+  clean:
+    desc: Remove build output
+    cmds:
+      - rm -rf bin .tmp
+
+  release:next:
+    desc: Show the next version and the changelog that the commits since the last tag demand. Writes nothing
+    cmds:
+      - release-me next
+      - release-me changelog
