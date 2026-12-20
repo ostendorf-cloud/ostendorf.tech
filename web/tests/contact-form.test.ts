@@ -38,7 +38,7 @@ async function submit(wrapper: VueWrapper) {
 
 describe('ContactForm', () => {
   beforeEach(async () => {
-    await useNuxtApp().$i18n.setLocale('en')
+    await useNuxtApp().$i18n.setLocale('en-US')
     fake.current = createFakeApi()
   })
 

@@ -7,7 +7,7 @@ defineProps<{ error: NuxtError }>()
 // from the path of the request, not from a route.
 const { t, setLocale } = useI18n()
 const route = useRoute()
-const locale = computed(() => (route.path.startsWith('/en') ? 'en' : 'de'))
+const locale = computed(() => (route.path.startsWith('/en') ? 'en-US' : 'de-DE'))
 watchEffect(() => {
   void setLocale(locale.value)
 })

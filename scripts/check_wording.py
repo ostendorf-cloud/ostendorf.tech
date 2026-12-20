@@ -49,8 +49,8 @@ EXEMPT_PATHS: tuple[str, ...] = (
     # The wording of the old site, carried over as it is on the task of the frontend (#213):
     # it addresses visitors formally ("Sie") and uses a few dashes and exclamation marks of
     # the band descriptions, which are the words of the bands.
-    "web/i18n/locales/de.json",
-    "web/i18n/locales/en.json",
+    "web/i18n/locales/de-DE.json",
+    "web/i18n/locales/en-US.json",
 )
 
 PROSE_SUFFIXES = frozenset({".md", ".mdx"})

@@ -25,7 +25,7 @@ async function render() {
 
 describe('HomeImpressions', () => {
   beforeEach(async () => {
-    await useNuxtApp().$i18n.setLocale('en')
+    await useNuxtApp().$i18n.setLocale('en-US')
     const queryCache = useQueryCache()
     for (const entry of queryCache.getEntries()) queryCache.remove(entry)
     fake.current = createFakeApi()

@@ -2,12 +2,13 @@
 
 Usage: check_web_prerender.py <output directory>, for example web/.output/public.
 
-The four indexable pages (de and en, home and terms) must hold their content in the HTML and
-have: one h1, a title and a description that no other page has, an absolute canonical link with
-the trailing slash, and absolute alternates for both languages plus x-default. The pages of the
-old address /agb must refresh to the terms page of their language and be noindex. The files 404.html
-and the start page must exist, the sitemaps must list exactly the four indexable pages and
-robots.txt must link the sitemap index.
+The four indexable pages (de-DE and en-US, home and terms) must hold their content in the HTML
+and have: one h1, a title and a description that no other page has, an absolute canonical link
+with the trailing slash, and absolute alternates for both languages plus x-default (de-DE).
+The seven pages of the old addresses (MOVED) must refresh to their target, load /moved.js and
+be noindex. The pages /imprint/ and /privacy/ must be noindex, name their setting and load
+/legal-redirect.js. The files 404.html and the start page must exist, the sitemaps must list
+exactly the four indexable pages and robots.txt must link the sitemap index.
 
 The link checker runs inside `nuxt generate` with failOnError, so a build that reaches this check
 has passed it.
@@ -23,15 +24,16 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ORIGIN = "https://ostendorf.tech"
-LOCALES = ("de", "en")
+LOCALES = ("de-DE", "en-US")
+DEFAULT_LOCALE = "de-DE"
 PAGES = ("", "terms")
 
 # A text that only the content of the page has, to see that the content is in the HTML.
 MARKERS = {
-    ("de", ""): ('id="services"', 'id="contact"', "Leistungen"),
-    ("en", ""): ('id="services"', 'id="contact"', "Services"),
-    ("de", "terms"): ("Geltungsbereich",),
-    ("en", "terms"): ("Scope of application",),
+    ("de-DE", ""): ('id="services"', 'id="contact"', "Leistungen"),
+    ("en-US", ""): ('id="services"', 'id="contact"', "Services"),
+    ("de-DE", "terms"): ("Geltungsbereich",),
+    ("en-US", "terms"): ("Scope of application",),
 }
 
 
@@ -44,6 +46,7 @@ class Head(HTMLParser):
         self.meta: list[dict[str, str]] = []
         self.links: list[dict[str, str]] = []
         self.lang = ""
+        self.data_setting = ""
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = {k: v or "" for k, v in attrs}
@@ -57,6 +60,7 @@ class Head(HTMLParser):
             self.links.append(values)
         elif tag == "html":
             self.lang = values.get("lang", "")
+            self.data_setting = values.get("data-setting", "")
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "title":
@@ -110,7 +114,7 @@ def check_page(root: Path, locale: str, page: str, seen: dict[str, dict[str, str
         if value and other:
             findings.append(f"{name}: the {kind} is the one of {other}")
         seen[kind][value] = name
-    if not head.lang.startswith(locale):
+    if head.lang != locale:
         findings.append(f"{name}: html lang is {head.lang!r}")
     own = f"{ORIGIN}/{name}"
     canonical = head.link_hrefs("canonical").get("")
@@ -118,7 +122,8 @@ def check_page(root: Path, locale: str, page: str, seen: dict[str, dict[str, str
         findings.append(f"{name}: canonical is {canonical!r}, needs {own!r}")
     alternates = head.link_hrefs("alternate")
     for code in (*LOCALES, "x-default"):
-        expected = f"{ORIGIN}/{'de' if code == 'x-default' else code}/{page + '/' if page else ''}"
+        language = DEFAULT_LOCALE if code == "x-default" else code
+        expected = f"{ORIGIN}/{language}/{page + '/' if page else ''}"
         if alternates.get(code) != expected:
             findings.append(
                 f"{name}: alternate {code} is {alternates.get(code)!r}, needs {expected!r}"
@@ -136,19 +141,51 @@ def check_page(root: Path, locale: str, page: str, seen: dict[str, dict[str, str
     return findings
 
 
-def check_moved(root: Path, locale: str) -> list[str]:
-    path = root / locale / "agb" / "index.html"
+# The old addresses and the page they refresh to. static-server has no redirect rules yet.
+MOVED = {
+    "de": "/de-DE/",
+    "en": "/en-US/",
+    "de/terms": "/de-DE/terms/",
+    "en/terms": "/en-US/terms/",
+    "de/agb": "/de-DE/terms/",
+    "en/agb": "/en-US/terms/",
+    "terms": "/de-DE/terms/",
+}
+
+# The old addresses of the legal pages and the setting of /config.json each one goes to.
+LEGAL = {"imprint": "imprint_url", "privacy": "privacy_url"}
+
+
+def check_moved(root: Path, old: str, target: str) -> list[str]:
+    name = f"{old}/"
+    path = root / old / "index.html"
     if not path.is_file():
-        return [f"{locale}/agb/: the redirect page is missing"]
-    head, _ = parse(path)
+        return [f"{name}: the redirect page is missing"]
+    head, text = parse(path)
     findings = []
     refresh = head.meta_content(**{"http-equiv": "refresh"}) or ""
-    if not re.search(rf"url=/{locale}/terms/$", refresh):
-        findings.append(
-            f"{locale}/agb/: refresh is {refresh!r}, needs a refresh to /{locale}/terms/"
-        )
+    if refresh != f"0; url={target}":
+        findings.append(f"{name}: refresh is {refresh!r}, needs '0; url={target}'")
     if "noindex" not in (head.meta_content(name="robots") or ""):
-        findings.append(f"{locale}/agb/: the page is not noindex")
+        findings.append(f"{name}: the page is not noindex")
+    if 'src="/moved.js"' not in text:
+        findings.append(f"{name}: the page does not load /moved.js")
+    return findings
+
+
+def check_legal(root: Path, old: str, setting: str) -> list[str]:
+    name = f"{old}/"
+    path = root / old / "index.html"
+    if not path.is_file():
+        return [f"{name}: the legal page is missing"]
+    head, text = parse(path)
+    findings = []
+    if head.data_setting != setting:
+        findings.append(f"{name}: data-setting is {head.data_setting!r}, needs {setting!r}")
+    if "noindex" not in (head.meta_content(name="robots") or ""):
+        findings.append(f"{name}: the page is not noindex")
+    if 'src="/legal-redirect.js"' not in text:
+        findings.append(f"{name}: the page does not load /legal-redirect.js")
     return findings
 
 
@@ -173,7 +210,10 @@ def check(root: Path) -> list[str]:
     for locale in LOCALES:
         for page in PAGES:
             findings += check_page(root, locale, page, seen)
-        findings += check_moved(root, locale)
+    for old, target in MOVED.items():
+        findings += check_moved(root, old, target)
+    for old, setting in LEGAL.items():
+        findings += check_legal(root, old, setting)
     if not (root / "404.html").is_file():
         findings.append("404.html is missing")
     if not (root / "index.html").is_file():

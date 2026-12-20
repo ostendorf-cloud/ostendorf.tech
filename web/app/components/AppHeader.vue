@@ -27,7 +27,7 @@ const currentLocale = computed({
   set: async (code: string) => {
     if (code === locale.value) return
     // The switch keeps the visitor on the same page.
-    await navigateTo(withSlash(switchLocalePath(code as 'de' | 'en')))
+    await navigateTo(withSlash(switchLocalePath(code as 'de-DE' | 'en-US')))
   },
 })
 
