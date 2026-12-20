@@ -22,7 +22,8 @@ onMounted(() => {
 const loading = computed(() => mounted.value && isLoading.value)
 
 const shown = ref(BATCH_SIZE)
-const all = computed(() => posts.value ?? [])
+// A link that is not http or https is dropped, so a bad address never reaches an href.
+const all = computed(() => (posts.value ?? []).filter((post) => isHttpUrl(post.permalink)))
 const visible = computed(() => all.value.slice(0, shown.value))
 const hasMore = computed(() => shown.value < all.value.length)
 

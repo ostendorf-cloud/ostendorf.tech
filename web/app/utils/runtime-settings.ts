@@ -13,7 +13,7 @@ export class RuntimeSettingsError extends Error {
 
 const KEYS = ['imprint_url', 'privacy_url'] as const
 
-function isHttpUrl(value: string): boolean {
+export function isHttpUrl(value: string): boolean {
   try {
     const url = new URL(value)
     return url.protocol === 'https:' || url.protocol === 'http:'

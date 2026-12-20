@@ -54,6 +54,17 @@ describe('HomeImpressions', () => {
     expect(wrapper.text()).not.toContain('Load more')
   })
 
+  it('drops a post whose link is not http or https', async () => {
+    fake.current.state.posts = [
+      ...posts(1),
+      { id: 'bad', alt: 'Bad', permalink: 'javascript:alert(1)' },
+    ]
+    const wrapper = await render()
+    expect(wrapper.findAll('a.insta-tile').map((a) => a.attributes('href'))).toEqual([
+      'https://www.instagram.com/p/0/',
+    ])
+  })
+
   it('adds posts on load more and announces the count', async () => {
     fake.current.state.posts = posts(15)
     const wrapper = await render()
