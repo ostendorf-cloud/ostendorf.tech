@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.1.1](https://github.com/ostendorf-cloud/ostendorf.tech/compare/v0.1.0...v0.1.1) (2026-12-21)
+
+### Bug Fixes
+
+- **feed:** retry the first sync until OpenBao answers ([#13](https://github.com/ostendorf-cloud/ostendorf.tech/pull/13))
+- **scripts:** pull the chart install images first, print the diagnosis ([#11](https://github.com/ostendorf-cloud/ostendorf.tech/pull/11))
+
 ## v0.1.0 (2026-12-21)
 
 ### Features
