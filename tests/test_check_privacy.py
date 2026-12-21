@@ -142,7 +142,7 @@ class SchemaTest(unittest.TestCase):
         self.assertEqual(problems, ["privacy.yaml: `forms` entry 1 is not a map"])
 
     def test_an_empty_list_is_accepted(self) -> None:
-        data = parsed(GOOD.replace("forms: []", "forms: []").replace("storage:", "x:"))
+        data = parsed(GOOD.replace("storage:", "x:"))
         data["storage"] = []
         self.assertEqual(check_privacy.schema_problems(data), [])
 
@@ -187,7 +187,15 @@ class OriginTest(unittest.TestCase):
     def test_an_origin_in_img_without_an_entry_is_found(self) -> None:
         manifest = parsed("csp:\n  img:\n    - https://img.example\n")
         problems = check_privacy.origin_problems(parsed(), check_privacy.csp_origins(manifest))
-        self.assertTrue(any("https://img.example" in p for p in problems))
+        self.assertEqual(
+            problems,
+            [
+                "build/web/static-server.yaml: the origin https://img.example is in the content "
+                "security policy and has no entry in `third_parties` (name it in `origin`)",
+                "privacy.yaml: `third_parties` names https://maps.example, "
+                "which the policy does not allow",
+            ],
+        )
 
     def test_an_entry_for_an_origin_the_policy_has_is_fine(self) -> None:
         self.assertEqual(check_privacy.origin_problems(parsed(), ["https://maps.example"]), [])
@@ -347,8 +355,13 @@ class MainTest(unittest.TestCase):
         self.assertIn("privacy.yaml", err)
 
     def test_a_missing_file_exits_1(self) -> None:
-        with mock.patch.object(check_privacy, "PRIVACY", Path("/nonexistent/privacy.yaml")):
-            self.assertEqual(len(check_privacy.problems()), 1)
+        err = io.StringIO()
+        with (
+            mock.patch.object(check_privacy, "PRIVACY", Path("/nonexistent/privacy.yaml")),
+            contextlib.redirect_stderr(err),
+        ):
+            self.assertEqual(check_privacy.main(), 1)
+        self.assertIn("privacy.yaml", err.getvalue())
 
 
 class RealFilesTest(unittest.TestCase):
