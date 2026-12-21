@@ -457,15 +457,29 @@ def load_image(engine: str, image: str) -> None:
         raise RuntimeError(f"the cluster does not list {image} after the import:\n{listed}")
 
 
-def start_openbao() -> None:
+def pull_command(engine: str, image: str) -> list[str]:
+    """Pulls an image into the image store of the kubelet, by the digest of its reference, so a
+    pod with the policy `IfNotPresent` starts without going to the registry."""
+    return [engine, "exec", CLUSTER, "crictl", "pull", image]
+
+
+def start_openbao(image: str) -> None:
     """Runs OpenBao and sets it up for the feed. The setup runs inside the pod on its loopback
-    address, so the NetworkPolicy of the namespace does not matter for it."""
-    compose = (ROOT / "compose.yaml").read_text()
-    run(["kubectl", "apply", "-f", "-"], stdin=openbao_manifest(openbao_image(compose)))
-    run([
-        "kubectl", "--namespace", OPENBAO_NAMESPACE, "rollout", "status", "deployment/openbao",
-        "--timeout", "180s",
-    ])  # fmt: skip
+    address, so the NetworkPolicy of the namespace does not matter for it. The image is pulled
+    before, and a failure prints the diagnosis."""
+    run(["kubectl", "apply", "-f", "-"], stdin=openbao_manifest(image))
+    try:
+        run([
+            "kubectl", "--namespace", OPENBAO_NAMESPACE, "rollout", "status",
+            "deployment/openbao", "--timeout", "180s",
+        ])  # fmt: skip
+        setup_openbao()
+    except RuntimeError:
+        diagnose()
+        raise
+
+
+def setup_openbao() -> None:
     token = secrets.token_urlsafe(24)
     refreshed_at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     for arguments, stdin in bao_commands(token, refreshed_at):
@@ -503,7 +517,11 @@ def client_pod_commands(namespace: str) -> list[list[str]]:
 def create_clients() -> None:
     for namespace in (SCRAPER_NAMESPACE, OTHER_NAMESPACE, INGRESS_NAMESPACE):
         for command in client_pod_commands(namespace):
-            run(command)
+            try:
+                run(command)
+            except RuntimeError:
+                diagnose()
+                raise
 
 
 FEED_HOST = f"{FEED_NAME}.{NAMESPACE}.svc"
@@ -672,7 +690,10 @@ def main(argv: Sequence[str]) -> int:
             start_cluster(args.engine, Path(tmp) / "kubeconfig")
             for image in (FEED, API, FRONTEND):
                 load_image(args.engine, image)
-            start_openbao()
+            openbao = openbao_image((ROOT / "compose.yaml").read_text())
+            for image in (openbao, test_image()):
+                retry(pull_command(args.engine, image), timeout=300)
+            start_openbao(openbao)
             create_clients()
             install()
             audit = check_audit()

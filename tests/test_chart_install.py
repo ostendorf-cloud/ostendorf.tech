@@ -150,6 +150,44 @@ class Refusal(unittest.TestCase):
         self.assertFalse(chart_install.is_refusal("pod client not found"))
 
 
+class Pull(unittest.TestCase):
+    def test_it_pulls_the_pinned_image_inside_the_cluster_container(self) -> None:
+        compose = (ROOT / "compose.yaml").read_text()
+        image = chart_install.openbao_image(compose)
+        self.assertEqual(
+            chart_install.pull_command("docker", image),
+            ["docker", "exec", chart_install.CLUSTER, "crictl", "pull", image],
+        )
+        self.assertRegex(image, r":[\w.]+@sha256:[0-9a-f]{64}$")
+
+
+class FailingFixture(unittest.TestCase):
+    def setUp(self) -> None:
+        self.commands: list[list[str]] = []
+        self.diagnosed = 0
+        real_run, real_diagnose = chart_install.run, chart_install.diagnose
+        self.addCleanup(setattr, chart_install, "run", real_run)
+        self.addCleanup(setattr, chart_install, "diagnose", real_diagnose)
+
+        def run(command, **_: object) -> str:
+            self.commands.append(list(command))
+            if "rollout" in command:
+                raise RuntimeError("0 of 1 updated replicas are available")
+            return ""
+
+        def diagnose() -> None:
+            self.diagnosed += 1
+
+        chart_install.run = run
+        chart_install.diagnose = diagnose
+
+    def test_a_failing_rollout_of_openbao_prints_the_diagnosis_and_raises(self) -> None:
+        with self.assertRaises(RuntimeError):
+            chart_install.start_openbao("quay.io/openbao/openbao:2.7.4@sha256:" + "a" * 64)
+        self.assertEqual(self.diagnosed, 1)
+        self.assertTrue(any("rollout" in command for command in self.commands))
+
+
 class Commands(unittest.TestCase):
     def test_the_install_uses_the_local_image_and_never_pulls(self) -> None:
         command = chart_install.install_command()
