@@ -42,7 +42,7 @@ path "instagram.com/api-tokens/data/simonostendorf.vtech" {
 }
 ```
 
-The secret holds the keys `access_token` and `refreshed_at`. The feed stays unready until its first successful sync with Meta.
+The secret holds the keys `access_token` and `refreshed_at`. The feed stays unready until its first successful sync with Meta. Until then it retries the sync every 1 to 30 seconds and logs the reason of each failed try.
 
 ## Routes
 

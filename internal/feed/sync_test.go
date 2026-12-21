@@ -8,13 +8,17 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/ostendorf-cloud/ostendorf.tech/internal/health"
 
 	"github.com/ostendorf-cloud/ostendorf.tech/internal/instagram"
+	"github.com/ostendorf-cloud/ostendorf.tech/internal/openbao"
 )
 
 // hostTransport serves every host in process from one handler, so no test
@@ -61,14 +65,22 @@ func (f *fakeMeta) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 // fakeTokenSource is a hand-written instagram.TokenSource: it returns
 // token or err, and counts how often it was asked.
+// failFirst makes the first N calls fail before the token is returned.
 type fakeTokenSource struct {
-	token string
-	err   error
-	calls int
+	mu        sync.Mutex
+	token     string
+	err       error
+	failFirst int
+	calls     int
 }
 
 func (f *fakeTokenSource) Token(context.Context) (string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	f.calls++
+	if f.calls <= f.failFirst {
+		return "", errors.New("openbao refused the connection")
+	}
 	if f.err != nil {
 		return "", f.err
 	}
@@ -94,7 +106,10 @@ func newTestAppWithSyncer(meta *fakeMeta, tokens *fakeTokenSource, interval time
 		Logger: discardLogger(),
 	}
 
-	a := &App{logger: discardLogger(), feed: f, syncer: syncer, interval: interval, health: health.New(nil)}
+	a := &App{
+		logger: discardLogger(), feed: f, syncer: syncer, interval: interval, health: health.New(nil),
+		retryFirst: time.Millisecond, retryCap: 5 * time.Millisecond,
+	}
 	a.metrics, a.requests = newMetrics()
 	a.metricsHandler = a.requests.Handler()
 	a.health.Add("feed", readinessCheckTimeout, a.checkReady)
@@ -209,5 +224,119 @@ func TestRunStaysReadyAfterALaterFailure(t *testing.T) {
 	}
 	if len(a.feed.Posts()) != 1 {
 		t.Errorf("posts = %d, want the feed from the first cycle to still be there", len(a.feed.Posts()))
+	}
+}
+
+// TestRunRetriesTheFirstSyncUntilItSucceeds proves the start backoff: with
+// an interval of one hour, the retries after the failed first tries must
+// not wait for the interval.
+func TestRunRetriesTheFirstSyncUntilItSucceeds(t *testing.T) {
+	t.Parallel()
+
+	meta := &fakeMeta{}
+	tokens := &fakeTokenSource{token: "tok-1", failFirst: 3}
+	a := newTestAppWithSyncer(meta, tokens, time.Hour)
+
+	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+	defer cancel()
+	a.run(ctx)
+
+	if !a.ready.Load() {
+		t.Error("ready = false, want true after the fourth try")
+	}
+	if tokens.calls != 4 {
+		t.Errorf("token calls = %d, want 4: three failures, then one success", tokens.calls)
+	}
+	if len(a.feed.Posts()) != 1 {
+		t.Errorf("posts = %d, want 1", len(a.feed.Posts()))
+	}
+}
+
+func TestNextBackoff(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct{ from, want time.Duration }{
+		{time.Second, 2 * time.Second},
+		{2 * time.Second, 4 * time.Second},
+		{4 * time.Second, 8 * time.Second},
+		{8 * time.Second, 16 * time.Second},
+		{16 * time.Second, 30 * time.Second},
+		{30 * time.Second, 30 * time.Second},
+	}
+	for _, tt := range tests {
+		t.Run(tt.from.String(), func(t *testing.T) {
+			t.Parallel()
+			if got := nextBackoff(tt.from, startRetryCap); got != tt.want {
+				t.Errorf("nextBackoff(%s) = %s, want %s", tt.from, got, tt.want)
+			}
+		})
+	}
+}
+
+// flakyBao is an OpenBao whose first refuse logins answer 503, the way a
+// proxy answers while a NetworkPolicy has not admitted the pod, then log in
+// and serve the secret of the Instagram token.
+type flakyBao struct {
+	mu     sync.Mutex
+	refuse int
+	logins int
+}
+
+func (f *flakyBao) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	w.Header().Set("Content-Type", "application/json")
+	if r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/login") {
+		f.logins++
+		if f.logins <= f.refuse {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			_, _ = w.Write([]byte(`{"errors":["not ready"]}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"auth":{"client_token":"bao-tok","lease_duration":3600}}`))
+		return
+	}
+	if r.Header.Get("X-Vault-Token") != "bao-tok" {
+		w.WriteHeader(http.StatusForbidden)
+		return
+	}
+	_, _ = w.Write([]byte(`{"data":{"data":{"access_token":"ig-tok","refreshed_at":"` +
+		time.Now().UTC().Format(time.RFC3339) + `"},"metadata":{"version":1}}}`))
+}
+
+// TestRunReachesReadyAfterOpenBaoRefusedTheFirstLogins uses the real
+// openbao.Client and token store against a fake OpenBao that rejects the
+// first logins, like the pod's first calls before its NetworkPolicy admits it.
+func TestRunReachesReadyAfterOpenBaoRefusedTheFirstLogins(t *testing.T) {
+	t.Parallel()
+
+	bao := &flakyBao{refuse: 2}
+	server := httptest.NewServer(bao)
+	t.Cleanup(server.Close)
+
+	jwt := filepath.Join(t.TempDir(), "token")
+	if err := os.WriteFile(jwt, []byte("jwt\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	client := openbao.New(server.URL, openbao.Kubernetes{AuthPath: "k8s", Role: "feed", JWTFile: jwt}, discardLogger())
+
+	a := newTestAppWithSyncer(&fakeMeta{}, &fakeTokenSource{}, time.Hour)
+	a.syncer.Tokens = &instagram.TokenStore{
+		Store: client, Path: "kv/data/feed", AccessTokenKey: "access_token", RefreshedAtKey: "refreshed_at",
+		RefreshAge: time.Hour, Logger: discardLogger(), Now: time.Now,
+	}
+
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+	defer cancel()
+	a.run(ctx)
+
+	bao.mu.Lock()
+	logins := bao.logins
+	bao.mu.Unlock()
+	if !a.ready.Load() {
+		t.Error("ready = false, want true after the refused logins")
+	}
+	if logins != 3 {
+		t.Errorf("logins = %d, want 3: two refused, one accepted", logins)
 	}
 }

@@ -39,6 +39,9 @@ type App struct {
 	feed     *instagram.Feed
 	syncer   *instagram.Syncer
 	interval time.Duration
+	// retryFirst and retryCap bound the wait between tries until the first
+	// sync succeeds. Tests set them to milliseconds.
+	retryFirst, retryCap time.Duration
 
 	// ready is true once one sync cycle has completed without error: a
 	// usable token was obtained and Meta answered. It is sticky — once
@@ -88,7 +91,7 @@ func New(cfg feedconfig.Config, logger *slog.Logger) *App {
 	syncs, requests := newMetrics()
 
 	a := &App{
-		logger: logger, feed: f, syncer: syncer, interval: cfg.SyncInterval, health: health.New(logger),
+		logger: logger, feed: f, syncer: syncer, interval: cfg.SyncInterval, retryFirst: startRetryFirst, retryCap: startRetryCap, health: health.New(logger),
 		metrics: syncs, metricsHandler: requests.Handler(), requests: requests,
 	}
 	a.health.Add("feed", readinessCheckTimeout, a.checkReady)
