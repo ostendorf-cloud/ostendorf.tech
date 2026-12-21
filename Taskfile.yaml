@@ -29,6 +29,7 @@ tasks:
       - check:go-test
       - check:go-vuln
       - check:image-build
+      - check:privacy
       - check:scripts-lint
       - check:scripts-test
       - check:spelling
@@ -139,6 +140,11 @@ tasks:
     desc: Builds the container images
     cmds:
       - task: image
+
+  check:privacy:
+    desc: privacy.yaml has every key of the schema, an entry for every origin of the content security policy and for every key the site stores, and no storage entry without code
+    cmds:
+      - python scripts/check_privacy.py
 
   check:scripts-lint:
     desc: Lint and format check of the Python scripts

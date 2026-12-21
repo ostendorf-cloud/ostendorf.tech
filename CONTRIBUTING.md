@@ -46,6 +46,8 @@ The web checks need Node and pnpm from `mise install`. `task check:web-prerender
 
 `task generate` writes `internal/apigen` and the types of `packages/api-client` from `api/openapi.yaml`. `check:generate` and `check:api-client` fail when the committed files differ.
 
+`check:privacy` fails when `privacy.yaml` misses a key of the schema, an origin of the content security policy in `build/web/static-server.yaml` or a key the code of `web/` stores, or lists a stored key that no code writes.
+
 Each check is its own task named `check:<name>`. CI runs one job per check. `check:go-test` runs with the race detector, which needs a C compiler.
 
 The chart in `charts/ostendorf-tech` has five checks:
