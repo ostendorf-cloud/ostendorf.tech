@@ -15,16 +15,16 @@ useSeoMeta({
 const party = computed(
   () =>
     operator.value?.name ??
-    (locale.value === 'de' ? 'dem Betreiber dieser Website' : 'the operator of this website'),
+    (locale.value === 'de-DE' ? 'dem Betreiber dieser Website' : 'the operator of this website'),
 )
 const seat = computed(
   () =>
     operator.value?.city ??
-    (locale.value === 'de'
+    (locale.value === 'de-DE'
       ? 'der Sitz des Auftragnehmers'
       : "the Contractor's registered place of business"),
 )
-const germanTo = computed(() => withSlash(localePath('/terms', 'de')))
+const germanTo = computed(() => withSlash(localePath('/terms', 'de-DE')))
 </script>
 
 <template>
@@ -33,7 +33,7 @@ const germanTo = computed(() => withSlash(localePath('/terms', 'de')))
       <p class="eyebrow">{{ t('legal.eyebrow') }}</p>
       <h1 class="text-3xl font-semibold">{{ t('legal.agb.title') }}</h1>
     </header>
-    <TermsDe v-if="locale === 'de'" :party="party" :seat="seat" />
+    <TermsDe v-if="locale === 'de-DE'" :party="party" :seat="seat" />
     <TermsEn v-else :party="party" :seat="seat" :german-to="germanTo" />
   </div>
 </template>

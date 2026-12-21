@@ -14,33 +14,35 @@ describe('language switch', () => {
 
   it('stays on the same page when the language changes', async () => {
     const router = useRouter()
-    await router.push({ path: '/de/terms/' })
-    const wrapper = await mountSuspended(AppHeader, { route: '/de/terms/' })
+    await router.push({ path: '/de-DE/terms/' })
+    const wrapper = await mountSuspended(AppHeader, { route: '/de-DE/terms/' })
     const { locale } = useNuxtApp().$i18n
-    expect(locale.value).toBe('de')
+    expect(locale.value).toBe('de-DE')
 
     const select = wrapper.findComponent({ name: 'CustomLanguageSwitch' })
     expect(select.exists()).toBe(true)
     expect(select.props('label')).toBe('Sprache')
     expect(select.props('locales')).toEqual([
-      { code: 'de', name: 'Deutsch' },
-      { code: 'en', name: 'English' },
+      { code: 'de-DE', name: 'Deutsch' },
+      { code: 'en-US', name: 'English' },
     ])
-    expect(select.props('modelValue')).toBe('de')
+    expect(select.props('modelValue')).toBe('de-DE')
 
-    select.vm.$emit('update:modelValue', 'en')
-    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/en/terms/'))
+    select.vm.$emit('update:modelValue', 'en-US')
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/en-US/terms/'))
     await flushPromises()
 
-    expect(locale.value).toBe('en')
-    expect(wrapper.findComponent({ name: 'CustomLanguageSwitch' }).props('modelValue')).toBe('en')
+    expect(locale.value).toBe('en-US')
+    expect(wrapper.findComponent({ name: 'CustomLanguageSwitch' }).props('modelValue')).toBe(
+      'en-US',
+    )
     expect(wrapper.findComponent({ name: 'CustomLanguageSwitch' }).props('label')).toBe('Language')
   })
 })
 
 describe('theme switch', () => {
   beforeEach(async () => {
-    await useNuxtApp().$i18n.setLocale('en')
+    await useNuxtApp().$i18n.setLocale('en-US')
     useColorMode().preference = 'system'
   })
 
@@ -70,12 +72,12 @@ describe('theme switch', () => {
 
 describe('header navigation', () => {
   beforeEach(async () => {
-    await useNuxtApp().$i18n.setLocale('en')
+    await useNuxtApp().$i18n.setLocale('en-US')
     fake.current = createFakeApi()
   })
 
   it('has no Impressions entry without posts', async () => {
-    const wrapper = await mountSuspended(AppHeader, { route: '/en/' })
+    const wrapper = await mountSuspended(AppHeader, { route: '/en-US/' })
     await flushPromises()
     const links = wrapper.findAll('nav a').map((a) => a.text())
     expect(links).toContain('Services')

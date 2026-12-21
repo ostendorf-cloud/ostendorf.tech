@@ -31,17 +31,17 @@ export default defineNuxtConfig({
   i18n: {
     baseUrl: SITE_URL,
     strategy: 'prefix',
-    defaultLocale: 'de',
+    defaultLocale: 'de-DE',
     locales: [
-      { code: 'de', language: 'de-DE', name: 'Deutsch', file: 'de.json' },
-      { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
+      { code: 'de-DE', language: 'de-DE', name: 'Deutsch', file: 'de-DE.json' },
+      { code: 'en-US', language: 'en-US', name: 'English', file: 'en-US.json' },
     ],
     detectBrowserLanguage: {
       useCookie: true,
       cookieKey: 'site-locale',
       cookieSecure: true,
       redirectOn: 'root',
-      fallbackLocale: 'de',
+      fallbackLocale: 'de-DE',
     },
   },
 
@@ -49,11 +49,7 @@ export default defineNuxtConfig({
 
   robots: { sitemap: [`${SITE_URL}/sitemap_index.xml`] },
 
-  sitemap: {
-    // The module cuts one sitemap per locale from the i18n setup and links them from an index.
-    // The moved pages are not indexable.
-    exclude: ['/de/agb/**', '/en/agb/**', '/de/agb', '/en/agb'],
-  },
+  // The sitemap module cuts one sitemap per locale from the i18n setup and links them from an index.
 
   linkChecker: { failOnError: true, skipInspections: ['no-uppercase-chars'] },
 
@@ -62,7 +58,7 @@ export default defineNuxtConfig({
     prerender: {
       crawlLinks: false,
       failOnError: true,
-      routes: ['/de/', '/en/', '/de/terms/', '/en/terms/', '/de/agb/', '/en/agb/'],
+      routes: ['/de-DE/', '/en-US/', '/de-DE/terms/', '/en-US/terms/'],
     },
   },
 

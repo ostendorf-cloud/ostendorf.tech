@@ -12,40 +12,35 @@ function absolute(path: string): string {
   return ORIGIN + (clean.endsWith('/') ? clean : `${clean}/`)
 }
 
-// A moved page (agb) is no page of its own: it names no canonical and no alternates.
-const moved = computed(() => String(route.name ?? '').startsWith('agb'))
-
 // Canonical and alternate links. Every locale has an absolute link, the own page included,
 // and x-default points to the default locale.
 const canonical = computed(() => absolute(route.path))
 const alternates = computed(() => {
   const own = locales.value.map((entry) => ({
     hreflang: entry.code,
-    href: absolute(switchLocalePath(entry.code as 'de' | 'en')),
+    href: absolute(switchLocalePath(entry.code as 'de-DE' | 'en-US')),
   }))
-  const fallback = own.find((entry) => entry.hreflang === 'de')
+  const fallback = own.find((entry) => entry.hreflang === 'de-DE')
   return fallback ? [...own, { hreflang: 'x-default', href: fallback.href }] : own
 })
 
 useHead({
   htmlAttrs: { lang: () => locale.value },
-  link: () => (moved.value ? [] : [{ rel: 'canonical' as const, href: canonical.value }]),
+  link: () => [{ rel: 'canonical' as const, href: canonical.value }],
 })
 useHead({
   link: () =>
-    moved.value
-      ? []
-      : alternates.value.map((entry) => ({
-          rel: 'alternate' as const,
-          hreflang: entry.hreflang,
-          href: entry.href,
-        })),
+    alternates.value.map((entry) => ({
+      rel: 'alternate' as const,
+      hreflang: entry.hreflang,
+      href: entry.href,
+    })),
 })
 
 useSeoMeta({
   ogSiteName: () => t('common.siteName'),
-  ogLocale: () => (locale.value === 'de' ? 'de_DE' : 'en_US'),
-  ogUrl: () => (moved.value ? undefined : absolute(route.path)),
+  ogLocale: () => (locale.value === 'de-DE' ? 'de_DE' : 'en_US'),
+  ogUrl: () => absolute(route.path),
   ogImage: () => `${ORIGIN}/og-image.png`,
   ogImageWidth: 1200,
   ogImageHeight: 630,

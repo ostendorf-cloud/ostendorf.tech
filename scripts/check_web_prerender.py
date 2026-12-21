@@ -2,12 +2,12 @@
 
 Usage: check_web_prerender.py <output directory>, for example web/.output/public.
 
-The four indexable pages (de and en, home and terms) must hold their content in the HTML and
-have: one h1, a title and a description that no other page has, an absolute canonical link with
-the trailing slash, and absolute alternates for both languages plus x-default. The pages of the
-old address /agb must refresh to the terms page of their language and be noindex. The files 404.html
-and the start page must exist, the sitemaps must list exactly the four indexable pages and
-robots.txt must link the sitemap index.
+The four indexable pages (de-DE and en-US, home and terms) must hold their content in the HTML
+and have: one h1, a title and a description that no other page has, an absolute canonical link
+with the trailing slash, and absolute alternates for both languages plus x-default (de-DE).
+The files 404.html and the start page must exist, the sitemaps must list exactly the four
+indexable pages and robots.txt must link the sitemap index. The site has no redirect of an old
+address: an old path answers 404.
 
 The link checker runs inside `nuxt generate` with failOnError, so a build that reaches this check
 has passed it.
@@ -23,15 +23,16 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ORIGIN = "https://ostendorf.tech"
-LOCALES = ("de", "en")
+LOCALES = ("de-DE", "en-US")
+DEFAULT_LOCALE = "de-DE"
 PAGES = ("", "terms")
 
 # A text that only the content of the page has, to see that the content is in the HTML.
 MARKERS = {
-    ("de", ""): ('id="services"', 'id="contact"', "Leistungen"),
-    ("en", ""): ('id="services"', 'id="contact"', "Services"),
-    ("de", "terms"): ("Geltungsbereich",),
-    ("en", "terms"): ("Scope of application",),
+    ("de-DE", ""): ('id="services"', 'id="contact"', "Leistungen"),
+    ("en-US", ""): ('id="services"', 'id="contact"', "Services"),
+    ("de-DE", "terms"): ("Geltungsbereich",),
+    ("en-US", "terms"): ("Scope of application",),
 }
 
 
@@ -110,7 +111,7 @@ def check_page(root: Path, locale: str, page: str, seen: dict[str, dict[str, str
         if value and other:
             findings.append(f"{name}: the {kind} is the one of {other}")
         seen[kind][value] = name
-    if not head.lang.startswith(locale):
+    if head.lang != locale:
         findings.append(f"{name}: html lang is {head.lang!r}")
     own = f"{ORIGIN}/{name}"
     canonical = head.link_hrefs("canonical").get("")
@@ -118,7 +119,8 @@ def check_page(root: Path, locale: str, page: str, seen: dict[str, dict[str, str
         findings.append(f"{name}: canonical is {canonical!r}, needs {own!r}")
     alternates = head.link_hrefs("alternate")
     for code in (*LOCALES, "x-default"):
-        expected = f"{ORIGIN}/{'de' if code == 'x-default' else code}/{page + '/' if page else ''}"
+        language = DEFAULT_LOCALE if code == "x-default" else code
+        expected = f"{ORIGIN}/{language}/{page + '/' if page else ''}"
         if alternates.get(code) != expected:
             findings.append(
                 f"{name}: alternate {code} is {alternates.get(code)!r}, needs {expected!r}"
@@ -133,22 +135,6 @@ def check_page(root: Path, locale: str, page: str, seen: dict[str, dict[str, str
     image = head.meta_content(property="og:image") or ""
     if image and not image.startswith(ORIGIN + "/"):
         findings.append(f"{name}: og:image is not on the own origin: {image}")
-    return findings
-
-
-def check_moved(root: Path, locale: str) -> list[str]:
-    path = root / locale / "agb" / "index.html"
-    if not path.is_file():
-        return [f"{locale}/agb/: the redirect page is missing"]
-    head, _ = parse(path)
-    findings = []
-    refresh = head.meta_content(**{"http-equiv": "refresh"}) or ""
-    if not re.search(rf"url=/{locale}/terms/$", refresh):
-        findings.append(
-            f"{locale}/agb/: refresh is {refresh!r}, needs a refresh to /{locale}/terms/"
-        )
-    if "noindex" not in (head.meta_content(name="robots") or ""):
-        findings.append(f"{locale}/agb/: the page is not noindex")
     return findings
 
 
@@ -173,7 +159,6 @@ def check(root: Path) -> list[str]:
     for locale in LOCALES:
         for page in PAGES:
             findings += check_page(root, locale, page, seen)
-        findings += check_moved(root, locale)
     if not (root / "404.html").is_file():
         findings.append("404.html is missing")
     if not (root / "index.html").is_file():
@@ -208,7 +193,7 @@ def main(argv: list[str]) -> int:
     if findings:
         print(f"{len(findings)} finding(s) in the prerendered site.")
         return 1
-    print("The prerendered site has its pages, redirects, 404 page and sitemap.")
+    print("The prerendered site has its pages, 404 page and sitemap.")
     return 0
 
 
