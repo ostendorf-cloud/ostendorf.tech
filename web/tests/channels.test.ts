@@ -15,17 +15,17 @@ describe('channels', () => {
       phone: '+49 123 456789',
     })
     expect(channels.map((c) => [c.key, c.href])).toEqual([
-      ['email', 'mailto:kontakt@example.org'],
       ['phone', 'tel:+49123456789'],
       ['whatsapp', 'https://wa.me/49123456789'],
       ['instagram', 'https://instagram.com/simonostendorf.vtech'],
+      ['email', 'mailto:kontakt@example.org'],
       ['facebook', 'https://facebook.com/simonostendorf.vtech/'],
     ])
   })
 
   it('leaves out the phone channels without a number', () => {
     const keys = channelsFor({ name: 'M', city: 'C', email: 'a@example.org' }).map((c) => c.key)
-    expect(keys).toEqual(['email', 'instagram', 'facebook'])
+    expect(keys).toEqual(['instagram', 'email', 'facebook'])
   })
 
   it('builds links only from numbers with digits', () => {

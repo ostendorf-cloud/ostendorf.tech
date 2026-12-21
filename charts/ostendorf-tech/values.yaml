@@ -142,7 +142,7 @@ api:
   operatorCity: ""
   # -- Email address of the operator. Required.
   operatorEmail: ""
-  # -- Phone number of the operator. Empty means none is shown.
+  # -- Phone number of the operator. It adds the phone and WhatsApp links of the contact section and the footer and must be in international form (+49 ...) for the WhatsApp link. Empty means none is shown.
   operatorPhone: ""
   # -- Host of the mail server. Empty turns the contact form off, and the API still starts.
   smtpHost: ""

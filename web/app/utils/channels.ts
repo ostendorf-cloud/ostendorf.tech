@@ -23,20 +23,19 @@ export interface Channel {
 
 /** The channels that name the site's own social profiles. They are part of
  *  the site, not of the operator facts. */
-const social: Channel[] = [
-  {
-    key: 'instagram',
-    href: 'https://instagram.com/simonostendorf.vtech',
-    external: true,
-    value: '',
-  },
-  {
-    key: 'facebook',
-    href: 'https://facebook.com/simonostendorf.vtech/',
-    external: true,
-    value: '',
-  },
-]
+const instagram: Channel = {
+  key: 'instagram',
+  href: 'https://instagram.com/simonostendorf.vtech',
+  external: true,
+  value: '',
+}
+
+const facebook: Channel = {
+  key: 'facebook',
+  href: 'https://facebook.com/simonostendorf.vtech/',
+  external: true,
+  value: '',
+}
 
 /** telHref returns the tel: link of a phone number, or an empty string when
  *  the number holds no digit. Only digits and a leading plus stay. */
@@ -52,17 +51,12 @@ export function whatsappHref(phone: string): string {
   return digits === '' ? '' : `https://wa.me/${digits}`
 }
 
-/** channelsFor lists the channels in display order for an operator. Without
- *  an operator it lists the social profiles only. */
+/** channelsFor lists the channels in display order for an operator: phone,
+ *  WhatsApp, Instagram, e-mail, Facebook, the order of the profile on
+ *  me.ostendorf.link. Without an operator it lists the social profiles only. */
 export function channelsFor(operator: Operator | null): Channel[] {
   const list: Channel[] = []
   if (operator) {
-    list.push({
-      key: 'email',
-      href: `mailto:${operator.email}`,
-      external: false,
-      value: operator.email,
-    })
     const phone = operator.phone ?? ''
     const tel = telHref(phone)
     if (tel) {
@@ -73,5 +67,15 @@ export function channelsFor(operator: Operator | null): Channel[] {
       list.push({ key: 'whatsapp', href: wa, external: true, value: phone })
     }
   }
-  return [...list, ...social]
+  list.push(instagram)
+  if (operator) {
+    list.push({
+      key: 'email',
+      href: `mailto:${operator.email}`,
+      external: false,
+      value: operator.email,
+    })
+  }
+  list.push(facebook)
+  return list
 }

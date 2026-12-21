@@ -107,7 +107,7 @@ The frontend accepts port 3000 from `frontend.networkPolicyIngressFrom` and from
 | api.operatorCity | string | `""` | City of the operator. Required. |
 | api.operatorEmail | string | `""` | Email address of the operator. Required. |
 | api.operatorName | string | `""` | Name of the operator, shown in the imprint. Required. |
-| api.operatorPhone | string | `""` | Phone number of the operator. Empty means none is shown. |
+| api.operatorPhone | string | `""` | Phone number of the operator. It adds the phone and WhatsApp links of the contact section and the footer and must be in international form (+49 ...) for the WhatsApp link. Empty means none is shown. |
 | api.podAnnotations | object | `{}` | Annotations of the pod. |
 | api.podLabels | object | `{}` | Labels of the pod. |
 | api.podSecurityContext | object | `{}` | Security context of the pod. It applies only when `hardeningEnabled` is `false`. |

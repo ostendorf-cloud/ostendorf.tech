@@ -77,7 +77,7 @@ A variable marked with `_FILE` also reads its value from the file named in `<NAM
 | `OPERATOR_NAME` | none, required | Name of the business. |
 | `OPERATOR_CITY` | none, required | City of the business. |
 | `OPERATOR_EMAIL` | none, required | Contact address of the business. |
-| `OPERATOR_PHONE` | none | Phone number. Left out of the answer when empty. |
+| `OPERATOR_PHONE` | none | Phone number. Adds the phone and WhatsApp links of the contact section and the footer. It must be in international form (`+49 …`) for the WhatsApp link. Left out of the answer when empty. |
 
 The API also limits `GET /v1/contact/challenge` to 10 requests per 20 seconds per client address and the whole process to 50 mails per hour. These two limits are not configurable.
 
