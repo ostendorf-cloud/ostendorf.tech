@@ -202,9 +202,9 @@ class Commands(unittest.TestCase):
         values = (chart_install.CHART / "ci" / "install-values.yaml").read_text()
         self.assertIn("readinessProbePath: /healthz", values)
 
-    def test_the_feed_retries_within_a_minute_after_a_refused_first_login(self) -> None:
+    def test_the_install_values_do_not_mask_the_start_retry_of_the_feed(self) -> None:
         values = (chart_install.CHART / "ci" / "install-values.yaml").read_text()
-        self.assertIn("syncInterval: 1m", values)
+        self.assertNotIn("syncInterval", values)
 
     def test_the_install_uses_the_local_images_of_the_api_and_the_frontend(self) -> None:
         command = chart_install.install_command()

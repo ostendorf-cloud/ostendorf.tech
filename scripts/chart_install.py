@@ -651,9 +651,13 @@ def check_refused_components() -> list[str]:
 
 
 def check_audit() -> list[str]:
-    """The Kubernetes login and the read of the secret appear in the audit log of OpenBao."""
+    """The Kubernetes login and the read of the secret appear in the audit log of OpenBao.
+
+    The first login of the feed is refused until the network policy admits the pod. The start
+    retry of the feed must log in within a minute, so this waits 60 seconds at most.
+    """
     command = ["kubectl", "--namespace", OPENBAO_NAMESPACE, "logs", "deployment/openbao"]
-    deadline = time.monotonic() + 300
+    deadline = time.monotonic() + 60
     while True:
         findings = audit_findings(run(command))
         if not findings or time.monotonic() > deadline:

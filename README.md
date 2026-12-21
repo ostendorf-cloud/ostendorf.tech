@@ -103,7 +103,7 @@ A variable marked with `_FILE` also reads its value from the file named in `<NAM
 | `OPENBAO_SECRET_PATH` | `instagram.com/api-tokens/data/simonostendorf.vtech` | KV v2 data path of the secret with the Instagram token. |
 | `OPENBAO_SECRET_KEY_ACCESS_TOKEN` | `access_token` | Key of the token inside the secret. |
 | `OPENBAO_SECRET_KEY_REFRESHED_AT` | `refreshed_at` | Key of the refresh time inside the secret. |
-| `SYNC_INTERVAL` | `1h` | How often the posts are loaded again, 1 minute to 24 hours. |
+| `SYNC_INTERVAL` | `1h` | How often the posts are loaded again after the first success, 1 minute to 24 hours. Until then the feed retries every 1 to 30 seconds and logs the reason of each failed try. |
 | `TOKEN_REFRESH_AGE` | `7d` | Age at which the token is refreshed, 1 to 50 days. |
 | `API_VERSION` | `v23.0` | Version of Meta's Graph API. |
 | `POST_COUNT` | `200` | Most posts kept, `0` for the maximum of 10000. Every post costs the bytes of its picture, so set `GOMEMLIMIT` to match. |

@@ -1,16 +1,14 @@
 # Values of the install test (scripts/chart_install.py). The fake Instagram token is rejected by
-# Meta, so the feed never turns ready here. Two values are for the test only. The readiness path is
+# Meta, so the feed never turns ready here. One value is for the test only: the readiness path is
 # the liveness path, which answers once the feed runs, so the install can wait for the pod. The
 # network policy controller of k3s takes a while to admit a new pod, so the first login can be
-# refused. An unready feed retries after the sync interval, at most 5 minutes, so the shortest
-# interval makes it try again within a minute. The API has no mail server, so its contact form is
-# off. Its Service and the one of the frontend admit one namespace of the test, which stands for the
-# ingress controller.
+# refused; the feed retries its first sync every 1 to 30 seconds, so nothing here shortens the sync
+# interval. The API has no mail server, so its contact form is off. Its Service and the one of the
+# frontend admit one namespace of the test, which stands for the ingress controller.
 feed:
   openBaoAddr: http://openbao.openbao.svc:8200
   openBaoRole: feed
   readinessProbePath: /healthz
-  syncInterval: 1m
 api:
   contactTo: inbox@example.org
   operatorName: Example Operator
