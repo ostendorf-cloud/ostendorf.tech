@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
 import { channelsFor } from '~/utils/channels'
 import type { Channel } from '~/utils/channels'

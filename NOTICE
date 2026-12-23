@@ -1,58 +1,97 @@
-# Notice
+ostendorf.tech
+Copyright 2026 Simon Ostendorf
 
-LICENSE covers the software in this repository. This file covers everything in and around it
-that LICENSE does not, because a website is more than its code.
+The code of this repository is licensed under the Apache License, Version 2.0,
+see LICENSE.
 
-## Third party components
+The content is not covered by that license. All rights reserved. The content
+consists of:
 
-The software depends on components that are not covered by LICENSE and that carry their own
-terms. Nothing in LICENSE restricts them, and nothing here grants anything beyond what their
-own licenses grant.
+Texts, with the words and names of the bands
+  web/i18n/locales/de-DE.json
+  web/i18n/locales/en-US.json
 
-- `@ostendorf-cloud/ui`, the shared UI library: Apache License 2.0. Its components come from
-  shadcn-vue under the MIT License.
-- Nuxt, Vue, Vue Router, Vue I18n, Pinia, Pinia Colada and the Nuxt modules of the site: MIT License.
+Legal texts
+  web/app/components/TermsDe.vue
+  web/app/components/TermsEn.vue
+
+Photographs and band pictures
+  web/app/assets/hero-* (every size and format)
+  web/app/assets/portrait-* (every size and format)
+  web/app/assets/bands/
+
+Logos, icons and brand pictures
+  web/app/assets/logo-wordmark-dark.svg
+  web/app/assets/logo-wordmark-light.svg
+  web/app/components/LogoMark.vue
+  web/app/components/ServiceIcon.vue
+  web/app/components/ChannelIcon.vue
+  web/public/favicon.svg
+  web/public/favicon-32x32.png
+  web/public/apple-touch-icon.png
+  web/public/og-image.png
+
+Customers and profiles
+  web/app/utils/bands.ts
+  web/app/utils/profiles.ts
+
+The content, the name Simon Ostendorf Veranstaltungstechnik, the contact data
+and the logos stay reserved where another file, a test or a build of the site
+repeats them.
+
+Material of others
+
+The following is part of the site but does not belong to Simon Ostendorf.
+Nothing here licenses it.
+
+- web/app/assets/bands/herrenjedeck-logo.webp is the logo of the band
+  Herrenjedeck. It is shown with the band's permission, which the site owner
+  confirmed on 22 November 2026.
+- web/app/assets/bands/bademeister.webp is the profile picture of the band
+  Bademeister. It is shown with the band's permission, which the site owner
+  confirmed on 22 November 2026.
+- web/app/assets/bands/rubik.webp is a photo of the band Rubik, which is its
+  author. The site owner states that the band itself allows its use here.
+- The band descriptions in web/i18n/locales/ were written by, or about, the
+  bands and are reproduced with their agreement. They belong to the bands. The
+  Kölsch quotations of Herrenjedeck are that band's own wording.
+- The WhatsApp, Instagram and Facebook marks in
+  web/app/components/ChannelIcon.vue belong to their owners.
+
+Third party components
+
+- The phone and the Facebook icon in web/app/components/ChannelIcon.vue are
+  adapted from Feather and are not claimed here. Their terms are the MIT
+  License below.
+- @ostendorf-cloud/ui, the shared UI library: Apache License 2.0. Its
+  components come from shadcn-vue under the MIT License.
+- Nuxt, Vue, Vue Router, Vue I18n, Pinia, Pinia Colada and the Nuxt modules of
+  the site: MIT License.
 - Tailwind CSS, Reka UI and Lucide: MIT License and ISC License.
-- `static-server`, the base of the web image: Apache License 2.0.
+- static-server, the base of the web image: Apache License 2.0.
 
-The complete set, with transitive dependencies, is whatever `go.mod`, `go.sum` and
-`pnpm-lock.yaml` resolve to at a given commit. Those files are the authoritative list, not this one.
+go.mod, go.sum and pnpm-lock.yaml are the complete list of the dependencies.
 
-## Brand and imagery
+Feather license
 
-The name Simon Ostendorf Veranstaltungstechnik, the logo, the wordmark and the photographs are
-not software and are not licensed to anyone. They identify a specific business. Reusing them
-would misidentify the source of a service even where the surrounding code was reused lawfully.
+The MIT License (MIT)
 
-The brand, the imagery and the page texts come from the earlier site of the business, the
-repository `ostendorf-cloud/ostendorf.tech-old`. Its content and assets are used here with the
-same rights as there.
+Copyright (c) 2013-2023 Cole Bemis
 
-`web/public/favicon.svg` is the icon source kept in this repository. The PNG files next to it,
-`favicon-32x32.png`, `apple-touch-icon.png` and `og-image.png`, belong to the brand too.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-`web/app/assets/bands/herrenjedeck-logo.webp` is the logo of the band Herrenjedeck. It belongs
-to the band and is shown with the band's permission, which the site owner confirmed on
-22 November 2026. No other third party logo is shipped.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-`web/app/assets/bands/bademeister.webp` is the profile picture of the band Bademeister. It
-belongs to the band and is shown with the band's permission, which the site owner confirmed on
-22 November 2026.
-
-`web/app/assets/bands/rubik.webp` is a photo of the band Rubik. The band is its author and it
-belongs to the band. The site owner states that the band itself allows its use here.
-
-## Page texts
-
-The German texts on the site are the copyright of Simon Ostendorf, with two exceptions worth
-naming because they are other people's words:
-
-- The band descriptions in the Bands section were written by, or about, the bands themselves
-  and are reproduced with their agreement. They describe those bands and belong to them.
-- The Kölsch quotations attributed to Herrenjedeck are that band's own wording, quoted as such.
-
-## Legal pages
-
-The general terms are a statement about this business. They are accurate for this business
-only. Copying them into another website would make false statements about that website,
-regardless of copyright.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

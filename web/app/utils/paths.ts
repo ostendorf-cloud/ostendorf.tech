@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 /** A path with the trailing slash that static-server serves, keeping a query and a hash. */
 export function withSlash(path: string): string {
   const match = /^([^?#]*)(.*)$/.exec(path)

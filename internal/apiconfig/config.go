@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package apiconfig loads and validates the configuration of the API from the environment,
 // once, in main. Every problem is collected and returned together.
 //

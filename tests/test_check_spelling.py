@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Tests of the spelling check: the table, identifiers, markers, exemptions and the exit codes."""
 
 import contextlib

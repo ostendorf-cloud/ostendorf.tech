@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 import type { Challenge, Solution } from '@ostendorf-tech/api-client'
 
 const MIN_AGE_MS = 3000

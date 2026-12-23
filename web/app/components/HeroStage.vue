@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
 /** The lit stage behind the hero: photograph, haze, four beams and one scrim over all of them.
  * Decorative, so the photograph has an empty alt and the element is hidden from assistive

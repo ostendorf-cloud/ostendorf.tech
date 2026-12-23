@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Tests of the check of the prerendered site, on a small site in a temporary directory."""
 
 import sys

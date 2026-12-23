@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package mail builds a plain text message and sends it over SMTP. It checks every header
 // value for line breaks and control characters, so a visitor cannot inject a header.
 package mail

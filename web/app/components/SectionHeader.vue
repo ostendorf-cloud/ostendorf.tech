@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
 defineProps<{ id: string; eyebrow: string; title: string; lead?: string }>()
 </script>

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Command api is the HTTP API of ostendorf.tech. It serves the Instagram posts of the feed
 // service, the contact form (a proof of work, then a mail over SMTP) and the facts of the
 // operator. The public listener serves /v1/...; /healthz, /readyz and /metrics are on a second,

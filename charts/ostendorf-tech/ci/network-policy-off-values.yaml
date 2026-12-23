@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # The NetworkPolicy is off, for a cluster that does not enforce one.
 feed:
   openBaoAddr: https://openbao.openbao.svc:8200

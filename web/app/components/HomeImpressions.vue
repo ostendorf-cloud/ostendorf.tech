@@ -1,12 +1,13 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
 import { instagramImagePath } from '@ostendorf-tech/api-client'
+import { INSTAGRAM_PROFILE_URL } from '~/utils/profiles'
 
 /**
  * The latest posts of the Instagram account, loaded in the browser. The section is not rendered
  * while the feed loads, fails or is empty: the visitor is told nothing and the page does not
  * change. The pictures come from the own origin through the API.
  */
-const PROFILE_URL = 'https://www.instagram.com/simonostendorf.vtech/'
 // The grid has 2, 3 and 4 columns, so 12 fills every row at every width.
 const BATCH_SIZE = 12
 
@@ -88,7 +89,7 @@ function showMore(): void {
         {{ t('home.impressions.loadMore') }}
       </UiButton>
       <UiButton as-child variant="outline" size="lg">
-        <a :href="PROFILE_URL" target="_blank" rel="noopener noreferrer">
+        <a :href="INSTAGRAM_PROFILE_URL" target="_blank" rel="noopener noreferrer">
           {{ t('home.impressions.follow') }}
         </a>
       </UiButton>

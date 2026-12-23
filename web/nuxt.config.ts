@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // The site is prerendered with `nuxt generate`: every public page is HTML in the build output.
 // No server/ directory and no Nitro route runs at request time (skills nuxt and seo).
 const SITE_URL = 'https://ostendorf.tech'

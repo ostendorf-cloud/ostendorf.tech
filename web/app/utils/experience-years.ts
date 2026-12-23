@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 /**
  * The business started on 1 January 2014. The exact day matters, not just
  * the year: because the start date sits on the first of January, every

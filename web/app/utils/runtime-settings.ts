@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 /** The settings that static-server writes to /config.json at start. */
 export interface RuntimeSettings {
   imprint_url?: string

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package feed builds and runs the feed service: the background loop that
 // keeps an instagram.Feed loaded from Meta using a store-backed access
 // token, and the internal HTTP handlers that serve the cached posts and

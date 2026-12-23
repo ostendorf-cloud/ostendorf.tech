@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package ratelimit is a token bucket limiter keyed by string. The key map is bounded:
 // a sweep drops buckets that are full again, and a full map evicts one key to make room.
 package ratelimit

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # Local environment. Backing services always start. The components carry the profile "app",
 # which "task up" turns on. Every port is bound to 127.0.0.1.
 name: ostendorf-tech

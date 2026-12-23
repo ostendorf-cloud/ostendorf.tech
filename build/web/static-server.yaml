@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # The manifest of the site image. static-server reads it at start and in the build.
 mode: site
 

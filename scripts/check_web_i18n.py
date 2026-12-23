@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Checks the messages of the web app.
 
 - Every locale file has the same keys.

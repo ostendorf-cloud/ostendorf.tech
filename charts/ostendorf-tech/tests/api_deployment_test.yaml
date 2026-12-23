@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 suite: the Deployment of the API
 templates:
   - deployment-api.yaml

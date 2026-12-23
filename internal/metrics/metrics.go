@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package metrics builds a Prometheus registry with the HTTP request series every server of
 // this repository exposes.
 package metrics

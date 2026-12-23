@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 package pow_test
 
 import (

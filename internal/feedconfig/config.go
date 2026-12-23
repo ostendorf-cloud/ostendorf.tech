@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package feedconfig loads and validates the feed service's configuration
 // from the environment, once, in main. Every problem is collected and
 // returned together, so a misconfigured deployment reports all of its

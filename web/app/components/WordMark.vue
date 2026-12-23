@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
 import wordmarkDark from '~/assets/logo-wordmark-dark.svg'
 import wordmarkLight from '~/assets/logo-wordmark-light.svg'

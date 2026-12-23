@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package logging builds the JSON logger and carries the request ID in a context.
 package logging
 

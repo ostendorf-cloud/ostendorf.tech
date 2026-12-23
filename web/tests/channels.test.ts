@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 import { describe, expect, it } from 'vitest'
 import { channelsFor, telHref, whatsappHref } from '~/utils/channels'
 import { experienceYearsFloor, fullYearsElapsed } from '~/utils/experience-years'

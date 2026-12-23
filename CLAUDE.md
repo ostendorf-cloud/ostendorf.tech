@@ -9,3 +9,4 @@ The site of Simon Ostendorf Veranstaltungstechnik. Three images: a prerendered N
 - The API starts from `api/openapi.yaml`. `task generate` writes `internal/apigen`, which is committed and never edited. `internal/api` implements its strict server interface.
 - The API runs as one replica with the deployment strategy Recreate. Its rate limits, the ceiling of 50 mails per hour and the record of used proofs of work live in memory, and the key of the proofs is drawn at start. A second replica doubles every limit.
 - The SMTP password is the only secret of the API. It is read from `SMTP_PASSWORD` or `SMTP_PASSWORD_FILE` and never printed. `SMTP_PLAIN=true` allows mail without TLS for the local mail catcher and is refused together with credentials.
+- Code is Apache-2.0, content is all rights reserved: a new content file goes into `NOTICE`, and into `EXEMPT_PATHS` of `scripts/license_files.py` instead of getting an SPDX line when the check covers its type.
