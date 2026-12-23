@@ -30,6 +30,8 @@ tasks:
       - check:go-test
       - check:go-vuln
       - check:image-build
+      - check:license-headers
+      - check:license-spdx
       - check:scripts-lint
       - check:scripts-test
       - check:spelling
@@ -141,6 +143,16 @@ tasks:
     cmds:
       - task: image
 
+  check:license-headers:
+    desc: Every source file starts with an SPDX line. The file set is scripts/license_files.py
+    cmds:
+      - python scripts/check_license_headers.py
+
+  check:license-spdx:
+    desc: The SPDX identifier of every source file is the license in LICENSE
+    cmds:
+      - python scripts/check_license_spdx.py
+
   check:scripts-lint:
     desc: Lint and format check of the Python scripts
     cmds:
@@ -241,6 +253,11 @@ tasks:
     cmds:
       - pnpm exec prettier --write web packages
       - pnpm --dir web exec eslint --fix .
+
+  fix:license-headers:
+    desc: Add the missing SPDX line to every source file, in the comment style of its type
+    cmds:
+      - python scripts/check_license_headers.py --fix
 
   gitignore:sync:
     desc: Render the managed region of the .gitignore again
