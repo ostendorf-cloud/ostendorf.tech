@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 /** The attribute on the root element that names the ground the page shows. */
 export const SECTION_BG_ATTRIBUTE = 'data-section-bg'
 

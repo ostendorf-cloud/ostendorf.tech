@@ -1,3 +1,4 @@
+{{- /* SPDX-License-Identifier: Apache-2.0 */ -}}
 {{- /*
 The test pod requests the posts of the feed through its Service, so a Service without endpoints
 fails the test. It carries the labels of the component api, which the NetworkPolicy of the feed

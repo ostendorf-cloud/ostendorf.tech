@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package secrettest holds test helpers that prove a secret stays out of an
 // error or a formatted value. It is imported by tests only. It follows
 // the idea of a shared assertion that a value never prints a secret.

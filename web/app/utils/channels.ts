@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 import type { Operator } from '@ostendorf-tech/api-client'
 import { FACEBOOK_PROFILE_URL, INSTAGRAM_PROFILE_URL } from './profiles'
 

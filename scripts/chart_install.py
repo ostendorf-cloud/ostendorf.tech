@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Installs the chart into a throwaway k3s cluster with the images built from this tree.
 
 It builds the images of the feed, the API and the frontend, starts k3s in a privileged container

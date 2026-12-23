@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package pow is a proof of work challenge in the ALTCHA shape with SHA-256. The server
 // signs a challenge with HMAC; the browser finds the number that hashes to it; the server
 // accepts each solution once.

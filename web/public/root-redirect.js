@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // The start page has no content of its own. It sends the visitor to a language: the stored
 // choice first, then the language of the browser, then German.
 ;(function () {

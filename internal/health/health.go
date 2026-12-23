@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package health answers /healthz and /readyz from a registry of checks.
 package health
 

@@ -1,3 +1,4 @@
+{{- /* SPDX-License-Identifier: Apache-2.0 */ -}}
 {{- $ctx := dict "root" . "component" "api" }}
 {{- $api := .Values.api }}
 apiVersion: apps/v1

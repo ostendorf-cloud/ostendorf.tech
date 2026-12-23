@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
 import { FACEBOOK_PROFILE_URL, INSTAGRAM_PROFILE_URL } from '~/utils/profiles'
 

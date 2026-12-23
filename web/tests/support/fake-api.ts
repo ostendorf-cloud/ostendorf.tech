@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 import { vi } from 'vitest'
 import type { InstagramPost, Operator, Problem } from '@ostendorf-tech/api-client'
 

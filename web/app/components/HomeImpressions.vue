@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
 import { instagramImagePath } from '@ostendorf-tech/api-client'
 import { INSTAGRAM_PROFILE_URL } from '~/utils/profiles'

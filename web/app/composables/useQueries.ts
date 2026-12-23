@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 import { ApiError, toApiError } from '@ostendorf-tech/api-client'
 import type { ContactRequest, InstagramPost, Operator } from '@ostendorf-tech/api-client'
 import { solveChallenge } from '~/utils/proof-of-work'

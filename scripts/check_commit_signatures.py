@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Checks that GitHub reports every commit of a pull request as verified.
 
 Usage:

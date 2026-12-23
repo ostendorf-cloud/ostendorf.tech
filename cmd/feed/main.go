@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Command feed keeps the latest Instagram posts of the business account in
 // memory and serves them, with their pictures, to the API of the site. It is
 // the only part that calls Meta. The access token comes from OpenBao and is

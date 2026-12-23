@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 /**
  * The stage photograph behind the home page's hero, and the portrait in
  * Über mich. Both are the owner's own pictures, carried over from

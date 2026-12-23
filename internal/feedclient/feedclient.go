@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package feedclient is the API's only connection to the Impressionen
 // section's content: it periodically asks the feed service's internal API
 // for the current post list and the picture bytes behind each one, and

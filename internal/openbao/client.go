@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package openbao talks to OpenBao over its HTTP API for the feed service:
 // logging in through a Login (the Kubernetes auth method in a cluster, a
 // static token for a local run) and reading and writing one KV v2 secret.

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Checks the prerendered site in the build output of `nuxt generate`.
 
 Usage: check_web_prerender.py <output directory>, for example web/.output/public.

@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
 /**
  * The pause control for the motion of the hero (WCAG 2.2.2). The label flips between pause and

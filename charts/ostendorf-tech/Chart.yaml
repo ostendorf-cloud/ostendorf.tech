@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 apiVersion: v2
 name: ostendorf-tech
 description: The website of Simon Ostendorf Veranstaltungstechnik. For now the chart holds the Instagram feed service.

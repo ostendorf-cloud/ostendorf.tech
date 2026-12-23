@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Writes src/schema.d.ts from api/openapi.yaml. With --check it writes nothing and exits with
 // a non-zero code when the file is stale.
 import { readFileSync, writeFileSync } from 'node:fs'

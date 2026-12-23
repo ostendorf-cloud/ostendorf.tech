@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 suite: the test pod requests the Service
 templates:
   - templates/tests/test-feed.yaml

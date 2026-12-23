@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 package pow
 
 // SignForTest signs a challenge text with the key of s.

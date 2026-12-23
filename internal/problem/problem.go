@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package problem writes application/problem+json errors with a stable code.
 package problem
 

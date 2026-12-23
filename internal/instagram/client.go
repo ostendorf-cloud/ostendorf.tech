@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package instagram loads the latest posts of the business account through
 // the Instagram API with Instagram Login and keeps them, images included, in
 // memory, so visitors' browsers never connect to Meta. The privacy policy

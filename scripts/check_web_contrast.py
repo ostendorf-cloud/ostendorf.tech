@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Computes the contrast of the color pairs of the tokens in web/app/assets/css/app.css.
 
 The skill `theming` asks for 4.5:1 for text and 3:1 for the borders of controls, focus rings and

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # The values that have no default.
 feed:
   openBaoAddr: https://openbao.openbao.svc:8200

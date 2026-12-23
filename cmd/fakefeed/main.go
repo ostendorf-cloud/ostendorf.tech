@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Command fakefeed is a development-only stand-in for cmd/feed. It answers the
 // same routes with the same shapes, GET /api/v1/posts, GET /api/v1/posts/{id}/image,
 // /healthz and /readyz, so the API's internal/feedclient accepts it unchanged and

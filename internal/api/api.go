@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package api implements the HTTP API of ostendorf.tech: the Instagram posts of the feed
 // service, the contact form and the facts of the operator. It implements the strict server
 // interface that internal/apigen generates from api/openapi.yaml.

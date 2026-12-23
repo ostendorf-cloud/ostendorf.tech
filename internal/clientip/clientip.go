@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package clientip finds the address of the client of a request. The TCP peer is the
 // client, unless the peer is a trusted proxy: then the right-most entry of X-Forwarded-For
 // that is not a trusted proxy is. A header from any other peer is ignored, so a client

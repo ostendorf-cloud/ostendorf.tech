@@ -1,3 +1,4 @@
+{{- /* SPDX-License-Identifier: Apache-2.0 */ -}}
 {{- /*
 The test pod requests the operator facts of the API through its Service, so a Service without
 endpoints fails the test. It carries the labels of the component test, which the NetworkPolicy of
