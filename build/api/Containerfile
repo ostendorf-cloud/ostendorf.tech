@@ -23,7 +23,8 @@ ARG REVISION=unknown
 LABEL org.opencontainers.image.title="ostendorf.tech API" \
       org.opencontainers.image.description="The HTTP API of ostendorf.tech: Instagram posts, contact form and operator facts" \
       org.opencontainers.image.version="${VERSION}" \
-      org.opencontainers.image.revision="${REVISION}"
+      org.opencontainers.image.revision="${REVISION}" \
+      org.opencontainers.image.licenses="Apache-2.0"
 
 # The trust store: the API sends mail over TLS.
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
