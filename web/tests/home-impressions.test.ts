@@ -52,6 +52,8 @@ describe('HomeImpressions', () => {
     expect(images[0]?.attributes('src')).toBe('/api/v1/instagram/p0')
     expect(images[0]?.attributes('width')).toBe('540')
     expect(wrapper.text()).not.toContain('Load more')
+    const follow = wrapper.findAll('a:not(.insta-tile)').map((a) => a.attributes('href'))
+    expect(follow).toEqual(['https://instagram.com/simonostendorf.vtech'])
   })
 
   it('drops a post whose link is not http or https', async () => {

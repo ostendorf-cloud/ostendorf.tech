@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { FACEBOOK_PROFILE_URL, INSTAGRAM_PROFILE_URL } from '~/utils/profiles'
+
 const { t } = useI18n()
 
 useSeoMeta({
@@ -15,10 +17,7 @@ useSchemaOrg([
     name: () => t('common.siteName'),
     url: 'https://ostendorf.tech/',
     logo: 'https://ostendorf.tech/favicon-32x32.png',
-    sameAs: [
-      'https://instagram.com/simonostendorf.vtech',
-      'https://facebook.com/simonostendorf.vtech/',
-    ],
+    sameAs: [INSTAGRAM_PROFILE_URL, FACEBOOK_PROFILE_URL],
   }),
 ])
 </script>

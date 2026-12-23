@@ -1,4 +1,5 @@
 import type { Operator } from '@ostendorf-tech/api-client'
+import { FACEBOOK_PROFILE_URL, INSTAGRAM_PROFILE_URL } from './profiles'
 
 /**
  * The contact channels shown on the home page's Kontakt section and in the
@@ -25,14 +26,14 @@ export interface Channel {
  *  the site, not of the operator facts. */
 const instagram: Channel = {
   key: 'instagram',
-  href: 'https://instagram.com/simonostendorf.vtech',
+  href: INSTAGRAM_PROFILE_URL,
   external: true,
   value: '',
 }
 
 const facebook: Channel = {
   key: 'facebook',
-  href: 'https://facebook.com/simonostendorf.vtech/',
+  href: FACEBOOK_PROFILE_URL,
   external: true,
   value: '',
 }
