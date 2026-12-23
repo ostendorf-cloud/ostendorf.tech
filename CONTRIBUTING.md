@@ -48,6 +48,8 @@ The web checks need Node and pnpm from `mise install`. `task check:web-prerender
 
 Each check is its own task named `check:<name>`. CI runs one job per check. `check:go-test` runs with the race detector, which needs a C compiler.
 
+A new source file needs the SPDX line. `task fix:license-headers` adds it. A new content file (text, legal text, picture, logo, customer name or profile data) goes into `NOTICE`, and into `EXEMPT_PATHS` of `scripts/license_files.py` when the check covers its type.
+
 The chart in `charts/ostendorf-tech` has five checks:
 
 | Check | What it proves |

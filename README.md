@@ -4,6 +4,8 @@
 
 **The website of Simon Ostendorf Veranstaltungstechnik.**
 
+[![License](https://img.shields.io/badge/license-Apache--2.0-00656e?style=flat-square&labelColor=24292f)](LICENSE)
+
 </div>
 
 ---
@@ -117,4 +119,4 @@ Report a vulnerability as [SECURITY.md](SECURITY.md) describes.
 
 ## 📄 License
 
-All rights reserved. See [LICENSE](LICENSE).
+The code is under [Apache-2.0](LICENSE). The content of the site, meaning texts, legal texts, pictures, logos, customer names and profile data, is all rights reserved. [NOTICE](NOTICE) lists its files.
