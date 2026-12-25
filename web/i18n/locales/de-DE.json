@@ -1,7 +1,7 @@
 {
   "common": {
     "siteName": "Simon Ostendorf Veranstaltungstechnik",
-    "socialImageAlt": "Simon Ostendorf Veranstaltungstechnik: das Fader-Zeichen und der Schriftzug auf dunklem Hintergrund",
+    "socialImageAlt": "Logo aus stilisierten Fadern und der Schriftzug Simon Ostendorf Veranstaltungstechnik auf dunklem Hintergrund",
     "skipToContent": "Zum Inhalt springen",
     "carousel": {
       "slide": "{n} von {total}"
@@ -26,7 +26,7 @@
     "copyright": "Copyright © {year}",
     "copyrightNamed": "Copyright © {year} {name}",
     "social": {
-      "eyebrow": "Folgen Sie mir",
+      "eyebrow": "So erreichen Sie mich",
       "email": "E-Mail an {value}",
       "phone": "Anrufen: {value}",
       "whatsapp": "WhatsApp: {value}",
@@ -37,12 +37,12 @@
     "imprint": "Impressum",
     "privacy": "Datenschutz",
     "terms": "AGB",
-    "repository": "Quelltext auf GitHub"
+    "repository": "Quellcode auf GitHub"
   },
   "home": {
     "meta": {
       "title": "Veranstaltungstechnik",
-      "description": "Simon Ostendorf, Veranstaltungstechnik aus Aachen: Full Service, Live-Sound für Bands, Ton-, Licht- und Videotechnik für Firmenevents, Konzerte und private Feiern."
+      "description": "Simon Ostendorf aus Aachen übernimmt Ton, Licht und Video für Firmenevents, Konzerte und private Feiern, von der Planung bis zum Abbau. Für Bands mischt er den Live-Sound."
     },
     "hero": {
       "eyebrow": "Simon Ostendorf",
@@ -61,9 +61,9 @@
       "startMotion": "Animation starten"
     },
     "services": {
-      "eyebrow": "Was ich biete",
+      "eyebrow": "Technik und Betreuung",
       "title": "Leistungen",
-      "lead": "Von der Planung bis zum Abbau: Technik und Betreuung für Ihre Veranstaltung aus einer Hand.",
+      "lead": "Ich plane die Technik für Ihre Veranstaltung, baue sie auf, betreue sie vor Ort und baue sie wieder ab. Wer die Technik selbst bedienen möchte, kann sie auch nur mieten.",
       "panelTechnology": "Technik & Service",
       "items": [
         {
@@ -88,14 +88,14 @@
         },
         {
           "title": "Vermietung / Dry-Hire",
-          "text": "Technik zum Selbstbetrieb"
+          "text": "Technik, die Sie selbst bedienen"
         }
       ],
       "panelAreas": "Einsatzbereiche",
       "areas": [
         "Bands & Live-Musik",
         "Firmenevents & Galas",
-        "Open-Air Events & Straßenfeste",
+        "Open-Air-Events & Straßenfeste",
         "Konferenzen & Tagungen",
         "Abschlussfeiern & Schulveranstaltungen",
         "Geburtstage & private Feiern",
@@ -104,12 +104,12 @@
         "Kulturelle Veranstaltungen & Theater",
         "Recordings"
       ],
-      "more": "… und vieles mehr, sprechen Sie mich gerne an!"
+      "more": "Ich betreue auch andere Veranstaltungen. Schreiben Sie mir, was Sie planen."
     },
     "impressions": {
       "eyebrow": "Aus der Praxis",
       "title": "Impressionen",
-      "lead": "Aktuelle Einsätze, direkt von Instagram.",
+      "lead": "Auf Instagram zeige ich, wo ich gerade im Einsatz bin. Hier sehen Sie die neuesten Beiträge.",
       "follow": "Auf Instagram folgen",
       "loadMore": "Mehr laden",
       "loaded": "{n} weiteres Bild geladen | {n} weitere Bilder geladen",
@@ -118,7 +118,7 @@
     "bands": {
       "eyebrow": "Auf der Bühne",
       "title": "Bands",
-      "lead": "Bands und Ensembles, die ich technisch begleite.",
+      "lead": "Bei diesen Bands und Ensembles kümmere ich mich um die Technik.",
       "instagramLabel": "Auf Instagram ansehen",
       "previous": "Vorherige Bands",
       "next": "Nächste Bands",
@@ -126,12 +126,12 @@
       "slide": "Folie"
     },
     "about": {
-      "eyebrow": "Wer dahinter steht",
+      "eyebrow": "Zur Person",
       "title": "Über mich",
       "paragraphs": [
-        "Seit über 10 Jahren bin ich leidenschaftlich in der Veranstaltungstechnik tätig. Dabei habe ich Erfahrung in nahezu allen Bereichen der Branche. Ob Ton, Licht, Bühne oder Video: Ich biete Ihnen Full-Service-Leistungen für Ihr Event aus einer Hand.",
-        "Hauptsächlich betreue ich Firmenveranstaltungen, Galas, Messen und Konferenzen – von der ersten Idee bis zur finalen Umsetzung. Ebenfalls unterstütze ich Bands professionell bei Konzerten, Touren oder Einzelauftritten – inklusive technischer Planung, Aufbau, Soundcheck und Live-Begleitung.",
-        "Sie planen eine Firmenfeier, ein kulturelles Event oder benötigen Unterstützung für eine Live-Produktion? Sprechen Sie mich gerne an, gemeinsam machen wir Ihre Veranstaltung zu einem Erlebnis."
+        "Ich arbeite seit über 10 Jahren in der Veranstaltungstechnik und kenne fast alle Bereiche der Branche. Auf Wunsch übernehme ich Ton, Licht, Bühne und Video komplett, sodass Sie für Ihre Veranstaltung nur einen Ansprechpartner haben.",
+        "Meistens betreue ich Firmenveranstaltungen, Galas, Messen und Konferenzen und bin von der ersten Idee bis zum Abbau dabei. Außerdem begleite ich Bands bei Konzerten, auf Tour oder bei einzelnen Auftritten. Dabei plane ich die Technik, baue sie auf, mache den Soundcheck und betreue die Show.",
+        "Wenn Sie eine Firmenfeier oder eine Kulturveranstaltung planen oder Unterstützung bei einer Live-Produktion brauchen, melden Sie sich gerne bei mir."
       ],
       "facts": {
         "years": {
@@ -145,13 +145,13 @@
         }
       },
       "cta": "Projekt anfragen",
-      "portraitAlt": "Porträt des Betreibers",
+      "portraitAlt": "Porträt des Inhabers",
       "portraitAltNamed": "Porträt von {name}"
     },
     "contact": {
       "eyebrow": "Anfrage",
       "title": "Kontakt",
-      "lead": "Erzählen Sie mir von Ihrer Veranstaltung, ich melde mich schnellstmöglich bei Ihnen.",
+      "lead": "Erzählen Sie mir von Ihrer Veranstaltung. Ich melde mich so schnell wie möglich bei Ihnen.",
       "channelsLabel": "Kontaktwege",
       "channels": {
         "email": {
@@ -173,8 +173,8 @@
         }
       },
       "formTitle": "Nachricht senden",
-      "consent": "Ich bin damit einverstanden, dass die angegebenen Daten gemäß der Datenschutzerklärung zur Bearbeitung meiner Anfrage gespeichert werden dürfen.",
-      "noscript": "Der Spamschutz dieses Formulars braucht JavaScript. Bitte aktivieren Sie JavaScript, um das Formular und die Kontaktdaten zu nutzen.",
+      "consent": "Ich bin einverstanden, dass meine Angaben zur Bearbeitung meiner Anfrage gemäß der Datenschutzerklärung gespeichert werden.",
+      "noscript": "Ohne JavaScript funktioniert das Formular nicht, weil der Spamschutz es braucht. Auch meine Kontaktdaten werden erst damit geladen. Bitte aktivieren Sie JavaScript in Ihrem Browser.",
       "form": {
         "name": "Name",
         "email": "E-Mail",
@@ -184,17 +184,17 @@
         "retry": "Erneut versuchen",
         "sent": {
           "title": "Nachricht gesendet",
-          "text": "Vielen Dank, ich melde mich schnellstmöglich bei Ihnen.",
+          "text": "Vielen Dank für Ihre Nachricht. Ich melde mich so schnell wie möglich bei Ihnen.",
           "again": "Weitere Nachricht schreiben"
         },
         "errors": {
-          "required": "Dieses Feld ist erforderlich.",
-          "too_long": "Der Text ist zu lang.",
+          "required": "Bitte füllen Sie dieses Feld aus.",
+          "too_long": "Der Text ist zu lang. Bitte kürzen Sie ihn.",
           "invalid_chars": "Der Text enthält Zeichen, die nicht erlaubt sind.",
-          "non_ascii_email": "Bitte geben Sie die E-Mail-Adresse ohne Sonderzeichen ein.",
+          "non_ascii_email": "Bitte geben Sie eine E-Mail-Adresse ohne Umlaute und andere Sonderzeichen ein.",
           "invalid": "Bitte prüfen Sie diese Angabe.",
           "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
-          "consent": "Bitte stimmen Sie der Speicherung zu."
+          "consent": "Bitte stimmen Sie zu, dass Ihre Angaben gespeichert werden."
         },
         "rateLimited": "Zu viele Anfragen. Bitte versuchen Sie es in einigen Minuten erneut.",
         "failed": "Die Nachricht konnte nicht gesendet werden. Ihre Eingaben sind noch da. Bitte versuchen Sie es erneut.",
@@ -207,7 +207,7 @@
       "name": "Rubik",
       "photoAlt": "Foto der Band Rubik",
       "paragraphs": [
-        "Wir covern Musik auf unsere eigene Art. Mal unplugged, mal voll auf die Zwölf. Dabei gibt's (fast) alles, was man kennt von Queen, den Beatles, Sting oder Stevie Wonder bis hin zu eher speziellen und unbekannteren Songs von Florence and the Machine oder Alicia Keys. Wer bei uns nichts gut findet, ist selbst schuld!",
+        "Wir covern Musik auf unsere eigene Art. Mal unplugged, mal voll auf die Zwölf. Dabei gibt's (fast) alles, was man kennt, von Queen, den Beatles, Sting oder Stevie Wonder bis hin zu eher speziellen und unbekannteren Songs von Florence and the Machine oder Alicia Keys. Wer bei uns nichts gut findet, ist selbst schuld!",
         "Mit unseren eigenen Interpretationen und Ideen geben wir den klassischen Coversongs einen ganz neuen Anstrich – bunt, anders und unerwartet. Wir mischen den fertigen Zauberwürfel also wieder wild durcheinander. Vorbeikommen, mittanzen, Spaß haben!"
       ]
     },
@@ -223,7 +223,7 @@
       "name": "Fourfold",
       "paragraphs": [
         "Gegründet für „Jugend jazzt“ bestreitet die junge Band Fourfold aus dem Raum Mönchengladbach seit ca. 4 Jahren regelmäßig kleinere und mittelgroße Auftritte. Ob in Kulturkirchen, Musikcafés oder Jazzkellern, die Band spielt überall, wo handgemachte Funk-, Soul- und Fusionmusik gefragt ist.",
-        "Durch die besondere Besetzung (voc/pos, voc/trp, git, dr, bs) schafft die fünfköpfige Band einen bunten Mix, von instrumentalen Jazz Standards, über Klassiker aus dem Fusion Bereich, bishin zu moderner Funk- und Jazzmusik a la Nils Landgren, Jamie Cullum oder den Heavytones. Die Band präsentiert ihre Songs, Cover und Eigenes, stets eigens arrangiert, mit frischem Sound und der nötigen Energie!"
+        "Durch die besondere Besetzung (voc/pos, voc/trp, git, dr, bs) schafft die fünfköpfige Band einen bunten Mix, von instrumentalen Jazz-Standards über Klassiker aus dem Fusion-Bereich bis hin zu moderner Funk- und Jazzmusik à la Nils Landgren, Jamie Cullum oder den Heavytones. Die Band präsentiert ihre Songs, Cover und Eigenes, stets eigens arrangiert, mit frischem Sound und der nötigen Energie!"
       ]
     },
     "singingLittleBigBand": {
