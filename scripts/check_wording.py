@@ -47,9 +47,10 @@ from pathlib import Path
 
 # Paths that are not checked: a file, a directory prefix or a glob. One reason each.
 EXEMPT_PATHS: tuple[str, ...] = (
-    # The wording of the old site, carried over as it is on the task of the frontend (#213):
-    # it addresses visitors formally ("Sie") and uses a few dashes and exclamation marks of
-    # the band descriptions, which are the words of the bands.
+    # The owner decided that the German site addresses visitors with "Sie". The band
+    # descriptions keep their dashes and exclamation marks: they are the words of the bands,
+    # and JSON has no comment for a `wording-ok` marker. The English file is still the
+    # wording carried over from the old site.
     "web/i18n/locales/de-DE.json",
     "web/i18n/locales/en-US.json",
 )
