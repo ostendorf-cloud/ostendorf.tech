@@ -212,6 +212,7 @@ tasks:
 
   install:node:
     desc: Install the Node dependencies from the lockfile
+    run: once
     sources:
       - package.json
       - pnpm-lock.yaml
@@ -223,6 +224,7 @@ tasks:
 
   prepare:web:
     desc: Generate the Nuxt types and the configuration of the tools
+    run: once
     deps: [install:node]
     cmds:
       - pnpm --dir web exec nuxt prepare
