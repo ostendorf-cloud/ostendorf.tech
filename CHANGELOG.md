@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.4.0](https://github.com/ostendorf-cloud/ostendorf.tech/compare/v0.3.0...v0.4.0) (2026-12-26)
+
+### Breaking Changes
+
+- **web:** take the shared site parts of ui 0.5.0 ([#24](https://github.com/ostendorf-cloud/ostendorf.tech/pull/24))
+
 ## [v0.3.0](https://github.com/ostendorf-cloud/ostendorf.tech/compare/v0.2.0...v0.3.0) (2026-12-26)
 
 ### Features
