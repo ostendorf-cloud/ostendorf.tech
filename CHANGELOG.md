@@ -1,5 +1,18 @@
 # Changelog
 
+## [v0.2.0](https://github.com/ostendorf-cloud/ostendorf.tech/compare/v0.1.1...v0.2.0) (2026-12-26)
+
+### Features
+
+- **web:** order the contact channels as on me.ostendorf.link ([#14](https://github.com/ostendorf-cloud/ostendorf.tech/pull/14))
+
+### Bug Fixes
+
+- **httpserver:** let Run choose the port in the drain test ([#20](https://github.com/ostendorf-cloud/ostendorf.tech/pull/20))
+- run the Node install and nuxt prepare once per task call ([#19](https://github.com/ostendorf-cloud/ostendorf.tech/pull/19))
+- stop the release and the signature check when a lookup is unclear ([#18](https://github.com/ostendorf-cloud/ostendorf.tech/pull/18))
+- **web:** write the German texts again, from the facts ([#17](https://github.com/ostendorf-cloud/ostendorf.tech/pull/17))
+
 ## [v0.1.1](https://github.com/ostendorf-cloud/ostendorf.tech/compare/v0.1.0...v0.1.1) (2026-12-21)
 
 ### Bug Fixes
