@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.4.1](https://github.com/ostendorf-cloud/ostendorf.tech/compare/v0.4.0...v0.4.1) (2026-12-26)
+
+### Bug Fixes
+
+- **web:** name no provider in the hosting text ([#26](https://github.com/ostendorf-cloud/ostendorf.tech/pull/26))
+
 ## [v0.4.0](https://github.com/ostendorf-cloud/ostendorf.tech/compare/v0.3.0...v0.4.0) (2026-12-26)
 
 ### Breaking Changes
