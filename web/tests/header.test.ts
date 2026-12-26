@@ -23,7 +23,7 @@ describe('language switch', () => {
 
     const select = wrapper.findComponent({ name: 'CustomLanguageSwitch' })
     expect(select.exists()).toBe(true)
-    expect(select.props('label')).toBe('Sprache')
+    expect(select.props('label')).toBe('Sprache: Deutsch')
     expect(select.props('locales')).toEqual([
       { code: 'de-DE', name: 'Deutsch' },
       { code: 'en-US', name: 'English' },
@@ -38,7 +38,9 @@ describe('language switch', () => {
     expect(wrapper.findComponent({ name: 'CustomLanguageSwitch' }).props('modelValue')).toBe(
       'en-US',
     )
-    expect(wrapper.findComponent({ name: 'CustomLanguageSwitch' }).props('label')).toBe('Language')
+    expect(wrapper.findComponent({ name: 'CustomLanguageSwitch' }).props('label')).toBe(
+      'Language: English',
+    )
   })
 })
 
@@ -53,22 +55,38 @@ describe('theme switch', () => {
     const colorMode = useColorMode()
     expect(colorMode.preference).toBe('system')
 
-    const item = (name: string) => wrapper.find(`button[aria-label="${name}"]`)
-    expect(item('System').attributes('data-state')).toBe('on')
+    const button = wrapper.find('button[aria-label="Appearance"]')
+    expect(button.exists()).toBe(true)
+
+    // The menu is rendered into the body, outside of the wrapper.
+    const items = () => [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')]
+    const checked = () =>
+      items()
+        .filter((item) => item.getAttribute('aria-checked') === 'true')
+        .map((item) => item.textContent?.trim())
+    const open = async () => {
+      await button.trigger('keydown', { key: 'Enter' })
+      await vi.waitFor(() => expect(items()).toHaveLength(3))
+    }
+
+    await open()
+    expect(items().map((item) => item.textContent?.trim())).toEqual(['Light', 'Dark', 'System'])
+    expect(checked()).toEqual(['System'])
 
     for (const [name, value] of [
       ['Light', 'light'],
       ['Dark', 'dark'],
       ['System', 'system'],
     ] as const) {
-      await item(name).trigger('click')
-      await flushPromises()
+      items()
+        .find((item) => item.textContent?.trim() === name)!
+        .click()
+      await vi.waitFor(() => expect(items()).toHaveLength(0))
       expect(colorMode.preference).toBe(value)
-      expect(item(name).attributes('data-state')).toBe('on')
-      for (const other of ['Light', 'Dark', 'System'].filter((n) => n !== name)) {
-        expect(item(other).attributes('data-state')).toBe('off')
-      }
+      await open()
+      expect(checked()).toEqual([name])
     }
+    wrapper.unmount()
   })
 })
 

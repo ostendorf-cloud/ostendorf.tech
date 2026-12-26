@@ -6,7 +6,7 @@
     "carousel": {
       "slide": "{n} of {total}"
     },
-    "language": "Language",
+    "language": "Language: {name}",
     "theme": {
       "label": "Appearance",
       "light": "Light",

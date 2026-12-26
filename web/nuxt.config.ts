@@ -28,7 +28,7 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   telemetry: false,
 
-  colorMode: { preference: 'system', fallback: 'dark', storageKey: 'ui-color-mode' },
+  colorMode: { fallback: 'dark' },
 
   i18n: {
     baseUrl: SITE_URL,

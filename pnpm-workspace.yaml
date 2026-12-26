@@ -4,6 +4,8 @@ packages:
   - packages/api-client
 allowBuilds:
   esbuild: true
+minimumReleaseAgeExclude:
+  - '@ostendorf-cloud/ui@0.3.2'
 # Transitive packages with advisories. Nitro, its archiver and js-beautify pull old ranges, so the
 # patched versions are pinned until those packages move. Remove an entry once the tree needs none.
 overrides:
