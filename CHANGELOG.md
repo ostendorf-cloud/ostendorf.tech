@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.3.0](https://github.com/ostendorf-cloud/ostendorf.tech/compare/v0.2.0...v0.3.0) (2026-12-26)
+
+### Features
+
+- **web:** use the compact header switches of the ui library ([#21](https://github.com/ostendorf-cloud/ostendorf.tech/pull/21))
+
 ## [v0.2.0](https://github.com/ostendorf-cloud/ostendorf.tech/compare/v0.1.1...v0.2.0) (2026-12-26)
 
 ### Features
