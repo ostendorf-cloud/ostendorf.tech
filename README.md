@@ -54,7 +54,7 @@ The feed has no public route. [charts/ostendorf-tech/README.md](charts/ostendorf
 | `STATIC_SERVER_VAR_OPERATOR_NAME`, `…_STREET`, `…_POSTAL_CODE`, `…_CITY`, `…_EMAIL` | none | The operator. The imprint and the privacy page show their text only when all five are set. |
 | `STATIC_SERVER_VAR_OPERATOR_COUNTRY`, `…_PHONE`, `…_REPRESENTATIVE`, `…_REGISTER`, `…_VAT_ID`, `…_CONTENT_RESPONSIBLE`, `…_DATA_PROTECTION` | none | Further lines of the operator. Each one adds its line. |
 | `STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING` | none | The privacy page describes hosting on your own hardware in Germany. |
-| `STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING` | none | It describes hosting on a server rented from Hetzner Online GmbH. It wins over own hardware. |
+| `STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING` | none | It describes hosting on a rented server in the European Union. It wins over own hardware. |
 | `STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE` | none | It describes the delivery through Cloudflare. |
 | `STATIC_SERVER_VAR_PRIVACY_HETZNER_MAIL` | none | It describes a mail server of your own on a server rented from Hetzner. |
 

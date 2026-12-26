@@ -41,7 +41,7 @@ The privacy page shows the blocks that are true for your deployment:
 | Value | Turn it on when |
 | --- | --- |
 | `privacySelfHosting` | The site runs on your own hardware in Germany. |
-| `privacyHetznerHosting` | The site runs on a server you rent from Hetzner Online GmbH in Germany or Finland. It wins over `privacySelfHosting`. |
+| `privacyHetznerHosting` | The site runs on a server you rent in the European Union. It wins over `privacySelfHosting`. |
 | `privacyCloudflare` | Cloudflare proxies the requests and connects to your server with TLS. Leave it off when Cloudflare only answers DNS queries. |
 | `privacyHetznerMail` | You run your mail server on a server rented from Hetzner. |
 
@@ -212,7 +212,7 @@ The frontend accepts port 3000 from `frontend.networkPolicyIngressFrom` and from
 | operator.street | string | `""` | Street and number. Needed for the legal pages to show their text. |
 | operator.vatId | string | `""` | VAT identification number. Optional: an empty value removes the section. |
 | privacyCloudflare | bool | `false` | The privacy page describes the delivery through Cloudflare. Turn it on when Cloudflare proxies the requests and connects to your server with TLS. |
-| privacyHetznerHosting | bool | `false` | The privacy page says that the site runs on a server rented from Hetzner Online GmbH in Germany or Finland. It wins over `privacySelfHosting`. |
+| privacyHetznerHosting | bool | `false` | The privacy page says that the site runs on a rented server in the European Union. It wins over `privacySelfHosting`. |
 | privacyHetznerMail | bool | `false` | The privacy page says that emails are processed on your own mail server on a server rented from Hetzner. |
 | privacySelfHosting | bool | `false` | The privacy page says that the site runs on your own hardware in Germany. |
 | privacyUrl | string | `""` | Address of the privacy policy, for example `https://<host>/privacy/` for the page of this site. The footer links it. Empty means no link. |
