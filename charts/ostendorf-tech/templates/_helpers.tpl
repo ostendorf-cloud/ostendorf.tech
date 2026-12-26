@@ -107,7 +107,7 @@ LISTEN_ADDR ADMIN_ADDR LOG_LEVEL SITE_URL FEED_URL TRUSTED_PROXIES CONTACT_TO CO
 
 {{/* The same for the frontend. */}}
 {{- define "ostendorf-tech.frontendOwnedEnv" -}}
-STATIC_SERVER_VAR_IMPRINT_URL STATIC_SERVER_VAR_PRIVACY_URL
+STATIC_SERVER_VAR_IMPRINT_URL STATIC_SERVER_VAR_PRIVACY_URL STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE STATIC_SERVER_VAR_PRIVACY_HETZNER_MAIL STATIC_SERVER_VAR_OPERATOR_NAME STATIC_SERVER_VAR_OPERATOR_STREET STATIC_SERVER_VAR_OPERATOR_POSTAL_CODE STATIC_SERVER_VAR_OPERATOR_CITY STATIC_SERVER_VAR_OPERATOR_EMAIL STATIC_SERVER_VAR_OPERATOR_COUNTRY STATIC_SERVER_VAR_OPERATOR_PHONE STATIC_SERVER_VAR_OPERATOR_REPRESENTATIVE STATIC_SERVER_VAR_OPERATOR_REGISTER STATIC_SERVER_VAR_OPERATOR_VAT_ID STATIC_SERVER_VAR_OPERATOR_CONTENT_RESPONSIBLE STATIC_SERVER_VAR_OPERATOR_DATA_PROTECTION
 {{- end }}
 
 {{/* Fails when extraEnv names a variable that the chart owns. Argument: dict "env" <the map> "owned" <the names, space separated>. */}}
@@ -200,12 +200,12 @@ STATIC_SERVER_VAR_IMPRINT_URL STATIC_SERVER_VAR_PRIVACY_URL
 - name: CONTACT_RATE_LIMIT_PER
   value: {{ $api.contactRateLimitPer | quote }}
 - name: OPERATOR_NAME
-  value: {{ required "api.operatorName is required" $api.operatorName | quote }}
+  value: {{ required "operator.name is required" .Values.operator.name | quote }}
 - name: OPERATOR_CITY
-  value: {{ required "api.operatorCity is required" $api.operatorCity | quote }}
+  value: {{ required "operator.city is required" .Values.operator.city | quote }}
 - name: OPERATOR_EMAIL
-  value: {{ required "api.operatorEmail is required" $api.operatorEmail | quote }}
-{{- with $api.operatorPhone }}
+  value: {{ required "operator.email is required" .Values.operator.email | quote }}
+{{- with .Values.operator.phone }}
 - name: OPERATOR_PHONE
   value: {{ . | quote }}
 {{- end }}
@@ -228,12 +228,31 @@ STATIC_SERVER_VAR_IMPRINT_URL STATIC_SERVER_VAR_PRIVACY_URL
 {{- include "ostendorf-tech.extraEnv" (dict "env" $api.extraEnv "owned" (include "ostendorf-tech.apiOwnedEnv" .)) }}
 {{- end }}
 
-{{/* The environment of the frontend container. Argument: the root context. */}}
+{{/*
+The environment of the frontend container. Argument: the root context. Every value is optional, and a
+switch that is off writes no variable: static-server treats any text, also "false", as set.
+*/}}
 {{- define "ostendorf-tech.frontendEnv" -}}
 {{- $frontend := .Values.frontend -}}
+{{- with .Values.imprintUrl }}
 - name: STATIC_SERVER_VAR_IMPRINT_URL
-  value: {{ required "frontend.imprintUrl is required" $frontend.imprintUrl | quote }}
+  value: {{ . | quote }}
+{{- end }}
+{{- with .Values.privacyUrl }}
 - name: STATIC_SERVER_VAR_PRIVACY_URL
-  value: {{ required "frontend.privacyUrl is required" $frontend.privacyUrl | quote }}
+  value: {{ . | quote }}
+{{- end }}
+{{- range $switch := list "privacySelfHosting" "privacyHetznerHosting" "privacyCloudflare" "privacyHetznerMail" }}
+{{- if index $.Values $switch }}
+- name: STATIC_SERVER_VAR_{{ $switch | snakecase | upper }}
+  value: "true"
+{{- end }}
+{{- end }}
+{{- range $field := list "name" "street" "postalCode" "city" "email" "country" "phone" "representative" "register" "vatId" "contentResponsible" "dataProtection" }}
+{{- with index $.Values.operator $field }}
+- name: STATIC_SERVER_VAR_OPERATOR_{{ $field | snakecase | upper }}
+  value: {{ . | quote }}
+{{- end }}
+{{- end }}
 {{- include "ostendorf-tech.extraEnv" (dict "env" $frontend.extraEnv "owned" (include "ostendorf-tech.frontendOwnedEnv" .)) }}
 {{- end }}

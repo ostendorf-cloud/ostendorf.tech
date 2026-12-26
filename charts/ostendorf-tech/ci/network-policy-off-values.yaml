@@ -1,16 +1,17 @@
 # SPDX-License-Identifier: Apache-2.0
 # The NetworkPolicy is off, for a cluster that does not enforce one.
+imprintUrl: https://example.org/imprint/
+privacyUrl: https://example.org/privacy/
+operator:
+  name: Example Operator
+  city: Example City
+  email: operator@example.org
 feed:
   openBaoAddr: https://openbao.openbao.svc:8200
   openBaoRole: feed
   networkPolicyEnabled: false
 api:
   contactTo: inbox@example.org
-  operatorName: Example Operator
-  operatorCity: Example City
-  operatorEmail: operator@example.org
   networkPolicyEnabled: false
 frontend:
-  imprintUrl: https://example.org/imprint
-  privacyUrl: https://example.org/privacy
   networkPolicyEnabled: false

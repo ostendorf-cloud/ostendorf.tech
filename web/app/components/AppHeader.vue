@@ -5,7 +5,7 @@ const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
 const { data: posts } = useInstagramFeed()
 
-const header = ref<HTMLElement | null>(null)
+const header = useTemplateRef<{ $el: HTMLElement }>('header')
 
 // The Impressionen entry is there only while the section is shown.
 const hasImpressions = computed(() => (posts.value?.length ?? 0) > 0)
@@ -18,6 +18,9 @@ const sections = computed(() => [
   { id: 'about', label: t('nav.about') },
   { id: 'contact', label: t('nav.contact') },
 ])
+const links = computed(() =>
+  sections.value.map((section) => ({ to: `${home.value}#${section.id}`, label: section.label })),
+)
 
 const languages = computed(() =>
   locales.value.map((entry) => ({ code: entry.code, name: entry.name ?? entry.code })),
@@ -42,59 +45,40 @@ const currentLocale = computed({
 // hero and the anchored headings read.
 let observer: ResizeObserver | undefined
 onMounted(() => {
-  if (!header.value || typeof ResizeObserver === 'undefined') return
+  const element = header.value?.$el
+  if (!element || typeof ResizeObserver === 'undefined') return
   const apply = () => {
-    const height = header.value?.getBoundingClientRect().height ?? 0
+    const height = element.getBoundingClientRect().height
     if (height > 0) document.documentElement.style.setProperty('--header-height', `${height}px`)
   }
   observer = new ResizeObserver(apply)
-  observer.observe(header.value)
+  observer.observe(element)
   apply()
 })
 onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <template>
-  <header
+  <CustomSiteHeader
     ref="header"
-    class="site-header border-border sticky top-0 z-40 border-b backdrop-blur-md"
+    v-model="currentLocale"
+    class="site-header border-border backdrop-blur-md"
+    :home-to="home"
+    :home-label="t('common.siteName')"
+    :nav-label="t('nav.main')"
+    :links="links"
+    :locales="languages"
+    :language-label="languageLabel"
+    :theme-label="t('common.theme.label')"
+    :light-label="t('common.theme.light')"
+    :dark-label="t('common.theme.dark')"
+    :system-label="t('common.theme.system')"
   >
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
-      <NuxtLink
-        :to="home"
-        class="flex min-h-11 items-center gap-3"
-        :aria-label="t('common.siteName')"
-      >
+    <template #logo>
+      <span class="flex min-h-11 items-center gap-3">
         <LogoMark :size="32" />
         <WordMark />
-      </NuxtLink>
-
-      <nav
-        :aria-label="t('nav.main')"
-        class="order-last w-full md:order-none md:ml-4 md:w-auto md:flex-1"
-      >
-        <ul class="flex flex-wrap items-center gap-x-1" role="list">
-          <li v-for="section in sections" :key="section.id">
-            <a
-              :href="`${home}#${section.id}`"
-              class="hover:text-brand-text inline-flex min-h-11 items-center px-2 text-sm font-medium"
-            >
-              {{ section.label }}
-            </a>
-          </li>
-        </ul>
-      </nav>
-
-      <CustomHeaderControls
-        v-model="currentLocale"
-        class="ml-auto"
-        :locales="languages"
-        :language-label="languageLabel"
-        :theme-label="t('common.theme.label')"
-        :light-label="t('common.theme.light')"
-        :dark-label="t('common.theme.dark')"
-        :system-label="t('common.theme.system')"
-      />
-    </div>
-  </header>
+      </span>
+    </template>
+  </CustomSiteHeader>
 </template>

@@ -33,6 +33,7 @@
       "instagram": "Instagram: simonostendorf.vtech",
       "facebook": "Facebook: simonostendorf.vtech"
     },
+    "linksLabel": "Project links",
     "legalLabel": "Legal",
     "imprint": "Imprint",
     "privacy": "Privacy",
@@ -260,6 +261,15 @@
     "agb": {
       "title": "Terms and Conditions",
       "metaDescription": "Terms and conditions of Simon Ostendorf Event Technology."
+    },
+    "missing": "The details of the operator are not set.",
+    "imprint": {
+      "title": "Imprint",
+      "metaDescription": "Imprint of Simon Ostendorf Event Technology."
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "metaDescription": "Privacy policy of Simon Ostendorf Event Technology."
     }
   },
   "notFound": {

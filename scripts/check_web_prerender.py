@@ -3,12 +3,12 @@
 
 Usage: check_web_prerender.py <output directory>, for example web/.output/public.
 
-The four indexable pages (de-DE and en-US, home and terms) must hold their content in the HTML
-and have: one h1, a title and a description that no other page has, an absolute canonical link
-with the trailing slash, and absolute alternates for both languages plus x-default (de-DE).
-The files 404.html and the start page must exist, the sitemaps must list exactly the four
-indexable pages and robots.txt must link the sitemap index. The site has no redirect of an old
-address: an old path answers 404.
+The eight indexable pages (de-DE and en-US: home, terms, imprint and privacy) must hold their
+content in the HTML and have: one h1, a title and a description that no other page has, an absolute
+canonical link with the trailing slash, and absolute alternates for both languages plus x-default
+(de-DE). The file 404.html and the three start pages (the addresses without a language) must exist,
+the sitemaps must list exactly the eight indexable pages and robots.txt must link the sitemap index.
+The site has no redirect of an old address: an old path answers 404.
 
 The link checker runs inside `nuxt generate` with failOnError, so a build that reaches this check
 has passed it.
@@ -26,7 +26,11 @@ from pathlib import Path
 ORIGIN = "https://ostendorf.tech"
 LOCALES = ("de-DE", "en-US")
 DEFAULT_LOCALE = "de-DE"
-PAGES = ("", "terms")
+PAGES = ("", "terms", "imprint", "privacy")
+START_PAGES = ("index.html", "imprint/index.html", "privacy/index.html")
+
+# The placeholder of static-server where the operator block of a legal page takes the street.
+STREET = "__ss_operator_street__"
 
 # A text that only the content of the page has, to see that the content is in the HTML.
 MARKERS = {
@@ -34,6 +38,10 @@ MARKERS = {
     ("en-US", ""): ('id="services"', 'id="contact"', "Services"),
     ("de-DE", "terms"): ("Geltungsbereich",),
     ("en-US", "terms"): ("Scope of application",),
+    ("de-DE", "imprint"): (STREET,),
+    ("en-US", "imprint"): (STREET,),
+    ("de-DE", "privacy"): (STREET, "Kontaktformular"),
+    ("en-US", "privacy"): (STREET, "Contact form"),
 }
 
 
@@ -162,8 +170,9 @@ def check(root: Path) -> list[str]:
             findings += check_page(root, locale, page, seen)
     if not (root / "404.html").is_file():
         findings.append("404.html is missing")
-    if not (root / "index.html").is_file():
-        findings.append("index.html, the start page that sends to a language, is missing")
+    for name in START_PAGES:
+        if not (root / name).is_file():
+            findings.append(f"{name}, a start page that sends to a language, is missing")
     urls = sitemap_urls(root)
     expected = sorted(
         f"{ORIGIN}/{locale}/{page + '/' if page else ''}" for locale in LOCALES for page in PAGES

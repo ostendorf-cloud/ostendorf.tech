@@ -49,7 +49,7 @@ tests:
       api.feedUrl: http://other:8080
       api.trustedProxies: ["10.0.0.0/8", "192.168.0.0/16"]
       api.contactFrom: Example <no-reply@example.org>
-      api.operatorPhone: "+49 1"
+      operator.phone: "+49 1"
       api.logLevel: debug
     asserts:
       - contains:
@@ -157,24 +157,38 @@ tests:
 
   - it: fails without the operator name
     set:
-      api.operatorName: ""
+      operator.name: ""
     asserts:
       - failedTemplate:
-          errorPattern: api.operatorName is required
+          errorPattern: operator.name is required
 
   - it: fails without the operator city
     set:
-      api.operatorCity: ""
+      operator.city: ""
     asserts:
       - failedTemplate:
-          errorPattern: api.operatorCity is required
+          errorPattern: operator.city is required
 
   - it: fails without the operator email
     set:
-      api.operatorEmail: ""
+      operator.email: ""
     asserts:
       - failedTemplate:
-          errorPattern: api.operatorEmail is required
+          errorPattern: operator.email is required
+
+  - it: refuses an operator value that is not ASCII
+    set:
+      operator.city: Köln
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses the old operator values by their name
+    set:
+      api:
+        operatorName: Example Operator
+    asserts:
+      - failedTemplate:
+          errorPattern: operatorName
 
   - it: adds extra variables sorted by name
     set:

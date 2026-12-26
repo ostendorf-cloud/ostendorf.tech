@@ -1,5 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 # The hardening is off, for a platform that assigns the user itself.
+imprintUrl: https://example.org/imprint/
+privacyUrl: https://example.org/privacy/
+operator:
+  name: Example Operator
+  city: Example City
+  email: operator@example.org
 feed:
   openBaoAddr: https://openbao.openbao.svc:8200
   openBaoRole: feed
@@ -12,9 +18,6 @@ feed:
       drop: ["ALL"]
 api:
   contactTo: inbox@example.org
-  operatorName: Example Operator
-  operatorCity: Example City
-  operatorEmail: operator@example.org
   hardeningEnabled: false
   podSecurityContext:
     fsGroup: 1001
@@ -27,8 +30,6 @@ api:
         matchLabels:
           kubernetes.io/metadata.name: ingress
 frontend:
-  imprintUrl: https://example.org/imprint
-  privacyUrl: https://example.org/privacy
   hardeningEnabled: false
   podSecurityContext:
     fsGroup: 1002

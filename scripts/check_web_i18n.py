@@ -27,8 +27,10 @@ ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "web" / "app"
 LOCALES = ROOT / "web" / "i18n" / "locales"
 
-# The general terms are legal text, carried over as it is on the old site, in one file per language.
-EXEMPT_COMPONENTS = frozenset({"TermsDe.vue", "TermsEn.vue"})
+# Legal text is not split into keys: the general terms are carried over as they are on the old site,
+# one file per language, and the own sections of the privacy policy hold both languages in one file,
+# like the shared blocks of the ui library.
+EXEMPT_COMPONENTS = frozenset({"TermsDe.vue", "TermsEn.vue", "PrivacySite.vue"})
 
 CALL = re.compile(r"""(?<![\w.])\$?(?:t|te|tm|rt)\(\s*(['"`])((?:(?!\1).)*)\1""", re.DOTALL)
 TEXT_ATTRIBUTES = ("aria-label", "title", "alt", "placeholder", "aria-description")

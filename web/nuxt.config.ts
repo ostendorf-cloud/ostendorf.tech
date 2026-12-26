@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The site is prerendered with `nuxt generate`: every public page is HTML in the build output.
-// No server/ directory and no Nitro route runs at request time (skills nuxt and seo).
+// The routes in server/ are prerendered, none runs at request time (skills nuxt and seo).
 const SITE_URL = 'https://ostendorf.tech'
 
 export default defineNuxtConfig({
@@ -38,12 +38,16 @@ export default defineNuxtConfig({
       { code: 'de-DE', language: 'de-DE', name: 'Deutsch', file: 'de-DE.json' },
       { code: 'en-US', language: 'en-US', name: 'English', file: 'en-US.json' },
     ],
-    detectBrowserLanguage: {
-      useCookie: true,
-      cookieKey: 'site-locale',
-      cookieSecure: true,
-      redirectOn: 'root',
-      fallbackLocale: 'de-DE',
+    // No cookie. The header stores a choice in the local storage, and the start pages read it.
+    detectBrowserLanguage: false,
+  },
+
+  // static-server writes the addresses of the deployment over the placeholders, and removes the
+  // link when a variable is empty.
+  runtimeConfig: {
+    public: {
+      imprintUrl: 'https://__ss_imprint_url__.invalid',
+      privacyUrl: 'https://__ss_privacy_url__.invalid',
     },
   },
 
@@ -60,7 +64,19 @@ export default defineNuxtConfig({
     prerender: {
       crawlLinks: false,
       failOnError: true,
-      routes: ['/de-DE/', '/en-US/', '/de-DE/terms/', '/en-US/terms/'],
+      routes: [
+        '/index.html',
+        '/imprint/index.html',
+        '/privacy/index.html',
+        '/de-DE/',
+        '/en-US/',
+        '/de-DE/terms/',
+        '/en-US/terms/',
+        '/de-DE/imprint/',
+        '/en-US/imprint/',
+        '/de-DE/privacy/',
+        '/en-US/privacy/',
+      ],
     },
   },
 

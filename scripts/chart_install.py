@@ -20,8 +20,8 @@ proves what a ready feed would need instead:
 - a pod of another namespace cannot reach the posts port of the feed or OpenBao, and a pod of the
   scraper namespace cannot reach the posts port either;
 - a pod of the namespace that the install values admit for the API and the frontend, which stands
-  for the ingress controller, gets `/v1/operator` from the API and `/` and `/config.json` from the
-  frontend, the same requests as the test pods; a pod of another namespace cannot reach the API
+  for the ingress controller, gets `/v1/operator` from the API and `/` and `/de-DE/imprint/` from
+  the frontend, the same requests as the test pods; a pod of another namespace cannot reach the API
   on its public or admin port or the frontend.
 
 The API has no mail server in the test, so its contact form is off and it needs no SMTP settings.
@@ -604,7 +604,7 @@ def served_requests() -> list[tuple[str, str, str | None]]:
     return [
         (f"http://{API_HOST}:8080/v1/operator", "200", None),
         (f"http://{FRONTEND_HOST}:3000/", "200", "text/html"),
-        (f"http://{FRONTEND_HOST}:3000/config.json", "200", None),
+        (f"http://{FRONTEND_HOST}:3000/de-DE/imprint/", "200", None),
     ]
 
 

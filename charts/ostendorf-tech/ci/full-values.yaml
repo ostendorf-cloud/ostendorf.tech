@@ -1,5 +1,24 @@
 # SPDX-License-Identifier: Apache-2.0
 # Every value set.
+imprintUrl: https://example.org/imprint/
+privacyUrl: https://example.org/privacy/
+privacySelfHosting: true
+privacyHetznerHosting: true
+privacyCloudflare: true
+privacyHetznerMail: true
+operator:
+  name: Example Operator
+  street: Example Street 1
+  postalCode: "00000"
+  city: Example City
+  email: operator@example.org
+  country: Example Country
+  phone: "+49 000 0000000"
+  representative: Example Representative
+  register: Example register 1
+  vatId: XX000000000
+  contentResponsible: Example Editor
+  dataProtection: privacy@example.org
 nameOverride: site
 fullnameOverride: ""
 imagePullSecrets:
@@ -105,10 +124,6 @@ api:
   contactFrom: Example <no-reply@example.org>
   contactRateLimitBurst: 3
   contactRateLimitPer: 30m
-  operatorName: Example Operator
-  operatorCity: Example City
-  operatorEmail: operator@example.org
-  operatorPhone: "+49 000 0000000"
   smtpHost: smtp.example.org
   smtpPort: 465
   smtpPlain: false
@@ -173,8 +188,6 @@ frontend:
       memory: 16Mi
     limits:
       memory: 64Mi
-  imprintUrl: https://example.org/imprint
-  privacyUrl: https://example.org/privacy
   extraEnv:
     TZ: UTC
   ingressHost: example.org

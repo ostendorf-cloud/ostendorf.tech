@@ -33,6 +33,7 @@
       "instagram": "Instagram: simonostendorf.vtech",
       "facebook": "Facebook: simonostendorf.vtech"
     },
+    "linksLabel": "Projektlinks",
     "legalLabel": "Rechtliches",
     "imprint": "Impressum",
     "privacy": "Datenschutz",
@@ -260,7 +261,16 @@
       "metaDescription": "Allgemeine Geschäftsbedingungen von Simon Ostendorf Veranstaltungstechnik."
     },
     "bindingNotice": "Rechtlich verbindlich ist die deutsche Fassung.",
-    "viewGerman": "Zur deutschen Fassung"
+    "viewGerman": "Zur deutschen Fassung",
+    "missing": "Die Angaben des Betreibers sind nicht hinterlegt.",
+    "imprint": {
+      "title": "Impressum",
+      "metaDescription": "Impressum von Simon Ostendorf Veranstaltungstechnik."
+    },
+    "privacy": {
+      "title": "Datenschutz",
+      "metaDescription": "Datenschutzerklärung von Simon Ostendorf Veranstaltungstechnik."
+    }
   },
   "notFound": {
     "title": "Seite nicht gefunden",

@@ -1,7 +1,7 @@
 {{- /* SPDX-License-Identifier: Apache-2.0 */ -}}
 {{- /*
-The test pod requests the start page of the frontend through its Service and the runtime
-configuration that static-server writes from the variables of the chart. It carries the labels of
+The test pod requests the start page of the frontend and the German imprint through its Service.
+The imprint is a page whose text static-server fills from the variables of the chart. It carries the labels of
 the component test, which the NetworkPolicy of the frontend admits on port 3000.
 */}}
 {{- $ctx := dict "root" . "component" "test" }}
@@ -57,4 +57,4 @@ spec:
             text/html*) echo "GET $base/: $type" ;;
             *) echo "GET $base/: content type $type, want text/html"; exit 1 ;;
           esac
-          get "$base/config.json" 200
+          get "$base/de-DE/imprint/" 200

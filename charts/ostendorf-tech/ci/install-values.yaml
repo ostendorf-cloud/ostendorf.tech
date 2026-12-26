@@ -6,22 +6,23 @@
 # refused; the feed retries its first sync every 1 to 30 seconds, so nothing here shortens the sync
 # interval. The API has no mail server, so its contact form is off. Its Service and the one of the
 # frontend admit one namespace of the test, which stands for the ingress controller.
+imprintUrl: https://example.org/imprint/
+privacyUrl: https://example.org/privacy/
+operator:
+  name: Example Operator
+  city: Example City
+  email: operator@example.org
 feed:
   openBaoAddr: http://openbao.openbao.svc:8200
   openBaoRole: feed
   readinessProbePath: /healthz
 api:
   contactTo: inbox@example.org
-  operatorName: Example Operator
-  operatorCity: Example City
-  operatorEmail: operator@example.org
   networkPolicyIngressFrom:
     - namespaceSelector:
         matchLabels:
           kubernetes.io/metadata.name: ostendorf-ingress
 frontend:
-  imprintUrl: https://example.org/imprint
-  privacyUrl: https://example.org/privacy
   networkPolicyIngressFrom:
     - namespaceSelector:
         matchLabels:

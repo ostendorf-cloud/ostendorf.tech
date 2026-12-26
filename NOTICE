@@ -14,6 +14,7 @@ Texts, with the words and names of the bands
 Legal texts
   web/app/components/TermsDe.vue
   web/app/components/TermsEn.vue
+  web/app/components/PrivacySite.vue
 
 Photographs and band pictures
   web/app/assets/hero-* (every size and format)
@@ -64,7 +65,9 @@ Third party components
   adapted from Feather and are not claimed here. Their terms are the MIT
   License below.
 - @ostendorf-cloud/ui, the shared UI library: Apache License 2.0. Its
-  components come from shadcn-vue under the MIT License.
+  components come from shadcn-vue under the MIT License. Its legal texts, which
+  the imprint and the privacy page of the site show, are not under the Apache
+  License. All rights reserved, as the NOTICE of the library says.
 - Nuxt, Vue, Vue Router, Vue I18n, Pinia, Pinia Colada and the Nuxt modules of
   the site: MIT License.
 - Tailwind CSS, Reka UI and Lucide: MIT License and ISC License.
