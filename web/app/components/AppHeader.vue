@@ -23,6 +23,12 @@ const languages = computed(() =>
   locales.value.map((entry) => ({ code: entry.code, name: entry.name ?? entry.code })),
 )
 
+const languageLabel = computed(() =>
+  t('common.language', {
+    name: languages.value.find((entry) => entry.code === locale.value)?.name ?? locale.value,
+  }),
+)
+
 const currentLocale = computed({
   get: () => locale.value,
   set: async (code: string) => {
@@ -79,19 +85,16 @@ onBeforeUnmount(() => observer?.disconnect())
         </ul>
       </nav>
 
-      <div class="ml-auto flex items-center gap-2">
-        <CustomLanguageSwitch
-          v-model="currentLocale"
-          :label="t('common.language')"
-          :locales="languages"
-        />
-        <CustomThemeSwitch
-          :label="t('common.theme.label')"
-          :light-label="t('common.theme.light')"
-          :dark-label="t('common.theme.dark')"
-          :system-label="t('common.theme.system')"
-        />
-      </div>
+      <CustomHeaderControls
+        v-model="currentLocale"
+        class="ml-auto"
+        :locales="languages"
+        :language-label="languageLabel"
+        :theme-label="t('common.theme.label')"
+        :light-label="t('common.theme.light')"
+        :dark-label="t('common.theme.dark')"
+        :system-label="t('common.theme.system')"
+      />
     </div>
   </header>
 </template>
