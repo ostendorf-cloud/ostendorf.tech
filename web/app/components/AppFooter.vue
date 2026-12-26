@@ -37,7 +37,8 @@ function label(key: string, value: string): string {
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">
-        <p class="text-muted-foreground">
+        <!-- The year of the browser wins over the year of the build. -->
+        <p class="text-muted-foreground" data-allow-mismatch="text">
           {{
             operator
               ? t('footer.copyrightNamed', { year, name: operator.name })

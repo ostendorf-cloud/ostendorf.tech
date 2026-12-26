@@ -46,7 +46,8 @@ onUnmounted(() => observer?.disconnect())
 <template>
   <ul ref="rootEl" role="list">
     <li v-for="(fact, index) in facts" :key="fact.label" class="flex flex-col">
-      <span class="text-brand-text text-2xl font-semibold"
+      <!-- A figure can depend on the date. The browser then shows its own, not that of the build. -->
+      <span class="text-brand-text text-2xl font-semibold" data-allow-mismatch="text"
         >{{ displayValues[index] }}{{ fact.suffix ?? '' }}</span
       >
       <span class="text-muted-foreground text-sm">{{ fact.label }}</span>

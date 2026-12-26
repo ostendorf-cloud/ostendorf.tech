@@ -15,7 +15,8 @@ const { t } = useI18n()
       <ContactChannels />
       <div class="border-border bg-card flex flex-col gap-3 rounded-lg border p-4 sm:p-6">
         <ContactForm />
-        <noscript>
+        <!-- A browser with scripting on reads this content as text, Vue expects an element. -->
+        <noscript data-allow-mismatch="children">
           <p class="text-muted-foreground text-sm">{{ t('home.contact.noscript') }}</p>
         </noscript>
       </div>
