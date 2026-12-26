@@ -5,9 +5,9 @@ package httpserver_test
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"io"
 	"log/slog"
-	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -61,34 +61,50 @@ func TestMiddlewareChain(t *testing.T) {
 	}
 }
 
+// listenAddr is a log writer that passes on the address Run logs once it listens. It holds one
+// address, so it fits a Run with one listener.
+type listenAddr chan string
+
+func (c listenAddr) Write(p []byte) (int, error) {
+	var record struct{ Msg, Addr string }
+	if err := json.Unmarshal(p, &record); err != nil {
+		return 0, err
+	}
+	if record.Msg == "listening" {
+		c <- record.Addr
+	}
+	return len(p), nil
+}
+
 func TestRunDrainsAndStops(t *testing.T) {
 	t.Parallel()
-	ln, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	addr := ln.Addr().String()
-	_ = ln.Close()
-
 	ctx, cancel := context.WithCancel(t.Context())
 	drained := make(chan struct{})
 	done := make(chan error, 1)
+	listening := make(listenAddr, 1)
 	go func() {
-		done <- httpserver.Run(ctx, slog.New(slog.DiscardHandler), func() { close(drained) },
-			httpserver.Listener{Name: "main", Addr: addr, Handler: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) })})
+		done <- httpserver.Run(ctx, slog.New(slog.NewJSONHandler(listening, nil)), func() { close(drained) },
+			httpserver.Listener{Name: "main", Addr: "127.0.0.1:0", Handler: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) })})
 	}()
-	deadline := time.Now().Add(5 * time.Second)
-	for {
-		req, _ := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+addr, nil)
-		resp, err := http.DefaultClient.Do(req)
-		if err == nil {
-			_ = resp.Body.Close()
-			break
-		}
-		if time.Now().After(deadline) {
-			t.Fatalf("server never answered: %v", err)
-		}
-		time.Sleep(10 * time.Millisecond)
+	var addr string
+	select {
+	case addr = <-listening:
+	case err := <-done:
+		t.Fatalf("Run returned before it listened: %v", err)
+	case <-time.After(5 * time.Second):
+		t.Fatal("Run did not listen")
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+addr, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusNoContent {
+		t.Errorf("status = %d, want %d", resp.StatusCode, http.StatusNoContent)
 	}
 	cancel()
 	select {
