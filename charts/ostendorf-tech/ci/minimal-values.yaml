@@ -1,20 +1,19 @@
 # SPDX-License-Identifier: Apache-2.0
 # The values that have no default.
+operator:
+  name: Example Operator
+  city: Example City
+  email: operator@example.org
 feed:
   openBaoAddr: https://openbao.openbao.svc:8200
   openBaoRole: feed
 api:
   contactTo: inbox@example.org
-  operatorName: Example Operator
-  operatorCity: Example City
-  operatorEmail: operator@example.org
   networkPolicyIngressFrom:
     - namespaceSelector:
         matchLabels:
           kubernetes.io/metadata.name: ingress
 frontend:
-  imprintUrl: https://example.org/imprint
-  privacyUrl: https://example.org/privacy
   networkPolicyIngressFrom:
     - namespaceSelector:
         matchLabels:

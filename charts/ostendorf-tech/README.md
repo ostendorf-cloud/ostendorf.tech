@@ -17,16 +17,35 @@ helm install ostendorf-tech oci://ghcr.io/ostendorf-cloud/charts/ostendorf-tech 
   --set feed.openBaoAddr=https://openbao.openbao.svc:8200 \
   --set feed.openBaoRole=ostendorf-tech-feed \
   --set api.contactTo=inbox@example.org \
-  --set api.operatorName="Example Operator" \
-  --set api.operatorCity="Example City" \
-  --set api.operatorEmail=operator@example.org \
-  --set frontend.imprintUrl=https://example.org/imprint \
-  --set frontend.privacyUrl=https://example.org/privacy \
+  --set operator.name="Example Operator" \
+  --set operator.street="Example Street 1" \
+  --set-string operator.postalCode=00000 \
+  --set operator.city="Example City" \
+  --set operator.email=operator@example.org \
+  --set imprintUrl=https://example.org/imprint/ \
+  --set privacyUrl=https://example.org/privacy/ \
   --set 'api.networkPolicyIngressFrom[0].namespaceSelector.matchLabels.kubernetes\.io/metadata\.name=ingress' \
   --set 'frontend.networkPolicyIngressFrom[0].namespaceSelector.matchLabels.kubernetes\.io/metadata\.name=ingress'
 ```
 
-The values `feed.openBaoAddr`, `feed.openBaoRole`, `api.contactTo`, `api.operatorName`, `api.operatorCity`, `api.operatorEmail`, `frontend.imprintUrl` and `frontend.privacyUrl` have no default, and the install fails without them. So do `api.networkPolicyIngressFrom` and `frontend.networkPolicyIngressFrom` while their policies are on. They name the pods that may reach the two components, usually the ingress controller.
+The values `feed.openBaoAddr`, `feed.openBaoRole`, `api.contactTo`, `operator.name`, `operator.city` and `operator.email` have no default, and the install fails without them. So do `api.networkPolicyIngressFrom` and `frontend.networkPolicyIngressFrom` while their policies are on. They name the pods that may reach the two components, usually the ingress controller.
+
+## Imprint and privacy page
+
+The frontend has an imprint at `https://<host>/imprint/` and a privacy page at `https://<host>/privacy/`. Both addresses send the visitor to the German or the English page. The footer links the addresses in `imprintUrl` and `privacyUrl`, so set them to these two, or to pages of your own. The legal texts of this chart's images are all rights reserved and describe the site of their author. For a site of your own, link your own pages.
+
+The two pages show their text only when `operator.name`, `operator.street`, `operator.postalCode`, `operator.city` and `operator.email` are set. Each value of `operator` is plain ASCII text of at most 200 characters, so write `ae`, `oe`, `ue` and `ss` for umlauts and `und` for `&`. The API reads `name`, `city`, `email` and `phone` from the same values, so the rule holds for the footer and the terms too.
+
+The privacy page shows the blocks that are true for your deployment:
+
+| Value | Turn it on when |
+| --- | --- |
+| `privacySelfHosting` | The site runs on your own hardware in Germany. |
+| `privacyHetznerHosting` | The site runs on a server you rent from Hetzner Online GmbH in Germany or Finland. It wins over `privacySelfHosting`. |
+| `privacyCloudflare` | Cloudflare proxies the requests and connects to your server with TLS. Leave it off when Cloudflare only answers DNS queries. |
+| `privacyHetznerMail` | You run your mail server on a server rented from Hetzner. |
+
+For any other hosting, leave both hosting values off. No block describes it.
 
 ## What the feed needs in OpenBao
 
@@ -104,10 +123,6 @@ The frontend accepts port 3000 from `frontend.networkPolicyIngressFrom` and from
 | api.networkPolicyScraperFrom | list | `[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"monitoring"}}}]` | Sources that may reach the admin port, as a list of NetworkPolicy peers. It must not be empty while the policy is on. The default is every pod of the namespace `monitoring`. |
 | api.networkPolicySmtp | list | `[]` | Destinations of the mail rule, as a list of NetworkPolicy peers. Empty allows any destination on `smtpPort`. The rule exists only when `smtpHost` is set. |
 | api.nodeSelector | object | `{}` | Node selector. |
-| api.operatorCity | string | `""` | City of the operator. Required. |
-| api.operatorEmail | string | `""` | Email address of the operator. Required. |
-| api.operatorName | string | `""` | Name of the operator, shown in the imprint. Required. |
-| api.operatorPhone | string | `""` | Phone number of the operator. It adds the phone and WhatsApp links of the contact section and the footer and must be in international form (+49 ...) for the WhatsApp link. Empty means none is shown. |
 | api.podAnnotations | object | `{}` | Annotations of the pod. |
 | api.podLabels | object | `{}` | Labels of the pod. |
 | api.podSecurityContext | object | `{}` | Security context of the pod. It applies only when `hardeningEnabled` is `false`. |
@@ -162,7 +177,6 @@ The frontend accepts port 3000 from `frontend.networkPolicyIngressFrom` and from
 | frontend.imagePullPolicy | string | `"IfNotPresent"` | Image pull policy. |
 | frontend.imageRepository | string | `"ghcr.io/ostendorf-cloud/ostendorf-tech-frontend"` | Image repository. |
 | frontend.imageTag | string | `""` | Image tag. Empty means the `appVersion` of the chart. |
-| frontend.imprintUrl | string | `""` | Address of the imprint, hosted by you. The footer links it. Required. |
 | frontend.ingressAnnotations | object | `{}` | Extra annotations of the Ingress of the frontend. |
 | frontend.ingressHost | string | `""` | Host of the Ingress and the HTTPRoute of the frontend. Empty means it has no route. |
 | frontend.ingressPath | string | `"/"` | Path prefix of the frontend on its host. |
@@ -173,7 +187,6 @@ The frontend accepts port 3000 from `frontend.networkPolicyIngressFrom` and from
 | frontend.podAnnotations | object | `{}` | Annotations of the pod. |
 | frontend.podLabels | object | `{}` | Labels of the pod. |
 | frontend.podSecurityContext | object | `{}` | Security context of the pod. It applies only when `hardeningEnabled` is `false`. |
-| frontend.privacyUrl | string | `""` | Address of the privacy policy, hosted by you. The footer links it. Required. |
 | frontend.resources | object | `{}` | Resources of the container. Empty means none are set. For example `{requests: {cpu: 10m, memory: 16Mi}, limits: {memory: 64Mi}}`. |
 | frontend.securityContext | object | `{}` | Security context of the container. It applies only when `hardeningEnabled` is `false`. |
 | frontend.tolerations | list | `[]` | Tolerations. |
@@ -181,10 +194,28 @@ The frontend accepts port 3000 from `frontend.networkPolicyIngressFrom` and from
 | httpRouteEnabled | bool | `false` | Create an HTTPRoute of the Gateway API for every component that has an `ingressHost`. The chart creates no Gateway. |
 | httpRouteParentRefs | list | `[]` | Parent references of the HTTPRoutes, as a list of `{name, namespace, sectionName}`. |
 | imagePullSecrets | list | `[]` | Secrets for pulling the images, as a list of `{name: secret}`. |
+| imprintUrl | string | `""` | Address of the imprint, for example `https://<host>/imprint/` for the page of this site. The footer links it. Empty means no link. |
 | ingressAnnotations | object | `{}` | Annotations of every Ingress. They are merged with the annotations of the component, which win. |
 | ingressClassName | string | `""` | Ingress class name. Empty means the default class of the cluster. |
 | ingressEnabled | bool | `false` | Create an Ingress for every component that has an `ingressHost`. |
 | nameOverride | string | `""` | Override of the chart name. |
+| operator.city | string | `""` | City. Required. |
+| operator.contentResponsible | string | `""` | Person responsible for the content in the sense of Section 18(2) MStV, when it is not the operator. Optional: an empty value removes the line. |
+| operator.country | string | `""` | Country. Optional: an empty value removes the line. |
+| operator.dataProtection | string | `""` | Contact for questions about data protection, shown in the privacy policy. Optional: an empty value removes the line. |
+| operator.email | string | `""` | Email address. Required: the API shows it, and the imprint links it. |
+| operator.name | string | `""` | Name of the operator. Required: the API shows it, and so do the footer and the terms. |
+| operator.phone | string | `""` | Phone number. In international form (+49 ...) it gives the phone and WhatsApp links of the contact section and the footer. Optional: an empty value removes them and the line. |
+| operator.postalCode | string | `""` | Postal code. Needed for the legal pages to show their text. |
+| operator.register | string | `""` | Register entry. Optional: an empty value removes the section. |
+| operator.representative | string | `""` | Representative. Optional: an empty value removes the line. |
+| operator.street | string | `""` | Street and number. Needed for the legal pages to show their text. |
+| operator.vatId | string | `""` | VAT identification number. Optional: an empty value removes the section. |
+| privacyCloudflare | bool | `false` | The privacy page describes the delivery through Cloudflare. Turn it on when Cloudflare proxies the requests and connects to your server with TLS. |
+| privacyHetznerHosting | bool | `false` | The privacy page says that the site runs on a server rented from Hetzner Online GmbH in Germany or Finland. It wins over `privacySelfHosting`. |
+| privacyHetznerMail | bool | `false` | The privacy page says that emails are processed on your own mail server on a server rented from Hetzner. |
+| privacySelfHosting | bool | `false` | The privacy page says that the site runs on your own hardware in Germany. |
+| privacyUrl | string | `""` | Address of the privacy policy, for example `https://<host>/privacy/` for the page of this site. The footer links it. Empty means no link. |
 | testImage.digest | string | `"sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c"` | Digest of the test image. The default pins the tag. Renovate keeps all three values current. |
 | testImage.repository | string | `"curlimages/curl"` | Repository of the image of `helm test`, a small image with `curl`. The test pods request the Services of the feed, the API and the frontend with it. |
 | testImage.tag | string | `"8.24.0"` | Tag of the test image. |

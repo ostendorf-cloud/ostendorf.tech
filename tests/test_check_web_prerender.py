@@ -35,6 +35,10 @@ def build(root: Path) -> None:
         ("en-US", ""): 'id="services" id="contact" Services',
         ("de-DE", "terms"): "Geltungsbereich",
         ("en-US", "terms"): "Scope of application",
+        ("de-DE", "imprint"): "__ss_operator_street__",
+        ("en-US", "imprint"): "__ss_operator_street__",
+        ("de-DE", "privacy"): "__ss_operator_street__ Kontaktformular",
+        ("en-US", "privacy"): "__ss_operator_street__ Contact form",
     }
     urls = []
     for (locale, name), marker in markers.items():
@@ -44,7 +48,9 @@ def build(root: Path) -> None:
         target.write_text(page(locale, path, marker), encoding="utf-8")
         urls.append(f"{ORIGIN}/{locale}/{path}")
     (root / "404.html").write_text("<html></html>", encoding="utf-8")
-    (root / "index.html").write_text("<html></html>", encoding="utf-8")
+    for name in check.START_PAGES:
+        (root / name).parent.mkdir(exist_ok=True)
+        (root / name).write_text("<html></html>", encoding="utf-8")
     (root / "robots.txt").write_text(f"Sitemap: {ORIGIN}/sitemap_index.xml\n", encoding="utf-8")
     (root / "__sitemap__").mkdir()
     entries = "".join(f"<url><loc>{url}</loc></url>" for url in urls)
@@ -112,6 +118,19 @@ class Site(unittest.TestCase):
     def test_a_missing_404_page(self):
         (self.root / "404.html").unlink()
         self.assertIn("404.html is missing", check.check(self.root))
+
+    def test_a_missing_start_page(self):
+        (self.root / "privacy" / "index.html").unlink()
+        self.assertTrue(any("privacy/index.html" in f for f in check.check(self.root)))
+
+    def test_a_legal_page_without_the_operator_block_or_the_text_of_the_site(self):
+        path = self.root / "de-DE" / "privacy" / "index.html"
+        for marker in ("__ss_operator_street__", "Kontaktformular"):
+            with self.subTest(marker=marker):
+                text = path.read_text(encoding="utf-8")
+                path.write_text(text.replace(marker, ""), encoding="utf-8")
+                self.assertTrue(any(marker in f for f in check.check(self.root)))
+                path.write_text(text, encoding="utf-8")
 
     def test_the_sitemap_lists_exactly_the_indexable_pages(self):
         path = self.root / "__sitemap__" / "all.xml"

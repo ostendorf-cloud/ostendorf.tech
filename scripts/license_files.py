@@ -31,6 +31,8 @@ EXEMPT_PATHS: tuple[str, ...] = (
     # Content, all rights reserved. See NOTICE.
     "web/app/components/TermsEn.vue",
     # Content, all rights reserved. See NOTICE.
+    "web/app/components/PrivacySite.vue",
+    # Content, all rights reserved. See NOTICE.
     "web/app/components/LogoMark.vue",
     # Content, all rights reserved. See NOTICE.
     "web/app/components/ServiceIcon.vue",

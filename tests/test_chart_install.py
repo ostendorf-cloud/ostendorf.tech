@@ -251,7 +251,7 @@ class Commands(unittest.TestCase):
             [
                 f"http://{chart_install.API_HOST}:8080/v1/operator",
                 f"http://{chart_install.FRONTEND_HOST}:3000/",
-                f"http://{chart_install.FRONTEND_HOST}:3000/config.json",
+                f"http://{chart_install.FRONTEND_HOST}:3000/de-DE/imprint/",
             ],
         )
         pod = (chart_install.CHART / "templates" / "tests" / "test-api.yaml").read_text()

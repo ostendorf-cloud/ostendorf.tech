@@ -17,16 +17,35 @@ helm install ostendorf-tech oci://ghcr.io/ostendorf-cloud/charts/ostendorf-tech 
   --set feed.openBaoAddr=https://openbao.openbao.svc:8200 \
   --set feed.openBaoRole=ostendorf-tech-feed \
   --set api.contactTo=inbox@example.org \
-  --set api.operatorName="Example Operator" \
-  --set api.operatorCity="Example City" \
-  --set api.operatorEmail=operator@example.org \
-  --set frontend.imprintUrl=https://example.org/imprint \
-  --set frontend.privacyUrl=https://example.org/privacy \
+  --set operator.name="Example Operator" \
+  --set operator.street="Example Street 1" \
+  --set-string operator.postalCode=00000 \
+  --set operator.city="Example City" \
+  --set operator.email=operator@example.org \
+  --set imprintUrl=https://example.org/imprint/ \
+  --set privacyUrl=https://example.org/privacy/ \
   --set 'api.networkPolicyIngressFrom[0].namespaceSelector.matchLabels.kubernetes\.io/metadata\.name=ingress' \
   --set 'frontend.networkPolicyIngressFrom[0].namespaceSelector.matchLabels.kubernetes\.io/metadata\.name=ingress'
 ```
 
-The values `feed.openBaoAddr`, `feed.openBaoRole`, `api.contactTo`, `api.operatorName`, `api.operatorCity`, `api.operatorEmail`, `frontend.imprintUrl` and `frontend.privacyUrl` have no default, and the install fails without them. So do `api.networkPolicyIngressFrom` and `frontend.networkPolicyIngressFrom` while their policies are on. They name the pods that may reach the two components, usually the ingress controller.
+The values `feed.openBaoAddr`, `feed.openBaoRole`, `api.contactTo`, `operator.name`, `operator.city` and `operator.email` have no default, and the install fails without them. So do `api.networkPolicyIngressFrom` and `frontend.networkPolicyIngressFrom` while their policies are on. They name the pods that may reach the two components, usually the ingress controller.
+
+## Imprint and privacy page
+
+The frontend has an imprint at `https://<host>/imprint/` and a privacy page at `https://<host>/privacy/`. Both addresses send the visitor to the German or the English page. The footer links the addresses in `imprintUrl` and `privacyUrl`, so set them to these two, or to pages of your own. The legal texts of this chart's images are all rights reserved and describe the site of their author. For a site of your own, link your own pages.
+
+The two pages show their text only when `operator.name`, `operator.street`, `operator.postalCode`, `operator.city` and `operator.email` are set. Each value of `operator` is plain ASCII text of at most 200 characters, so write `ae`, `oe`, `ue` and `ss` for umlauts and `und` for `&`. The API reads `name`, `city`, `email` and `phone` from the same values, so the rule holds for the footer and the terms too.
+
+The privacy page shows the blocks that are true for your deployment:
+
+| Value | Turn it on when |
+| --- | --- |
+| `privacySelfHosting` | The site runs on your own hardware in Germany. |
+| `privacyHetznerHosting` | The site runs on a server you rent from Hetzner Online GmbH in Germany or Finland. It wins over `privacySelfHosting`. |
+| `privacyCloudflare` | Cloudflare proxies the requests and connects to your server with TLS. Leave it off when Cloudflare only answers DNS queries. |
+| `privacyHetznerMail` | You run your mail server on a server rented from Hetzner. |
+
+For any other hosting, leave both hosting values off. No block describes it.
 
 ## What the feed needs in OpenBao
 

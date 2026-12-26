@@ -12,6 +12,7 @@ mockNuxtImport('useApi', () => () => fake.current)
 describe('language switch', () => {
   beforeEach(() => {
     fake.current = createFakeApi()
+    window.localStorage.clear()
   })
 
   it('stays on the same page when the language changes', async () => {
@@ -29,11 +30,14 @@ describe('language switch', () => {
       { code: 'en-US', name: 'English' },
     ])
     expect(select.props('modelValue')).toBe('de-DE')
+    // Only a choice is stored, not the language of the page.
+    expect(window.localStorage.getItem('ui-locale')).toBeNull()
 
     select.vm.$emit('update:modelValue', 'en-US')
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/en-US/terms/'))
     await flushPromises()
 
+    expect(window.localStorage.getItem('ui-locale')).toBe('en-US')
     expect(locale.value).toBe('en-US')
     expect(wrapper.findComponent({ name: 'CustomLanguageSwitch' }).props('modelValue')).toBe(
       'en-US',

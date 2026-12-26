@@ -20,13 +20,81 @@ tests:
           path: spec.template.spec.automountServiceAccountToken
           value: false
 
-  - it: sets the two legal addresses
+  - it: gives the pages the operator and no legal setting without the values
     asserts:
       - equal:
           path: spec.template.spec.containers[0].env
           value:
-            - { name: STATIC_SERVER_VAR_IMPRINT_URL, value: "https://example.org/imprint" }
-            - { name: STATIC_SERVER_VAR_PRIVACY_URL, value: "https://example.org/privacy" }
+            - { name: STATIC_SERVER_VAR_OPERATOR_NAME, value: Example Operator }
+            - { name: STATIC_SERVER_VAR_OPERATOR_CITY, value: Example City }
+            - { name: STATIC_SERVER_VAR_OPERATOR_EMAIL, value: operator@example.org }
+
+  - it: has no environment without any value
+    set:
+      operator.name: ""
+      operator.city: ""
+      operator.email: ""
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].env
+
+  - it: writes every variable of the full values
+    values:
+      - ../ci/full-values.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env
+          value:
+            - { name: STATIC_SERVER_VAR_IMPRINT_URL, value: "https://example.org/imprint/" }
+            - { name: STATIC_SERVER_VAR_PRIVACY_URL, value: "https://example.org/privacy/" }
+            - { name: STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING, value: "true" }
+            - { name: STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING, value: "true" }
+            - { name: STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE, value: "true" }
+            - { name: STATIC_SERVER_VAR_PRIVACY_HETZNER_MAIL, value: "true" }
+            - { name: STATIC_SERVER_VAR_OPERATOR_NAME, value: "Example Operator" }
+            - { name: STATIC_SERVER_VAR_OPERATOR_STREET, value: "Example Street 1" }
+            - { name: STATIC_SERVER_VAR_OPERATOR_POSTAL_CODE, value: "00000" }
+            - { name: STATIC_SERVER_VAR_OPERATOR_CITY, value: "Example City" }
+            - { name: STATIC_SERVER_VAR_OPERATOR_EMAIL, value: "operator@example.org" }
+            - { name: STATIC_SERVER_VAR_OPERATOR_COUNTRY, value: "Example Country" }
+            - { name: STATIC_SERVER_VAR_OPERATOR_PHONE, value: "+49 000 0000000" }
+            - { name: STATIC_SERVER_VAR_OPERATOR_REPRESENTATIVE, value: "Example Representative" }
+            - { name: STATIC_SERVER_VAR_OPERATOR_REGISTER, value: "Example register 1" }
+            - { name: STATIC_SERVER_VAR_OPERATOR_VAT_ID, value: "XX000000000" }
+            - { name: STATIC_SERVER_VAR_OPERATOR_CONTENT_RESPONSIBLE, value: "Example Editor" }
+            - { name: STATIC_SERVER_VAR_OPERATOR_DATA_PROTECTION, value: "privacy@example.org" }
+            - { name: TZ, value: UTC }
+
+  - it: writes no variable for a switch that is off
+    set:
+      privacySelfHosting: false
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content: { name: STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING }
+          any: true
+
+  - it: writes a switch that is on as true
+    set:
+      privacySelfHosting: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING, value: "true" }
+
+  - it: refuses the old legal values by their name
+    set:
+      frontend:
+        imprintUrl: https://example.org/imprint
+    asserts:
+      - failedTemplate:
+          errorPattern: imprintUrl
+
+  - it: refuses a legal value that is not ASCII
+    set:
+      operator.street: Beispielstraße 1
+    asserts:
+      - failedTemplate: {}
 
   - it: listens on port 3000 and probes /healthz on it
     asserts:
@@ -48,20 +116,6 @@ tests:
       - notExists:
           path: spec.template.spec.containers[0].volumeMounts
 
-  - it: fails without the imprint address
-    set:
-      frontend.imprintUrl: ""
-    asserts:
-      - failedTemplate:
-          errorPattern: frontend.imprintUrl is required
-
-  - it: fails without the privacy address
-    set:
-      frontend.privacyUrl: ""
-    asserts:
-      - failedTemplate:
-          errorPattern: frontend.privacyUrl is required
-
   - it: adds extra variables
     set:
       frontend.extraEnv:
@@ -78,6 +132,14 @@ tests:
     asserts:
       - failedTemplate:
           errorPattern: STATIC_SERVER_VAR_IMPRINT_URL is set by the chart
+
+  - it: refuses an extra variable for an operator value, also an unset one
+    set:
+      frontend.extraEnv:
+        STATIC_SERVER_VAR_OPERATOR_VAT_ID: x
+    asserts:
+      - failedTemplate:
+          errorPattern: STATIC_SERVER_VAR_OPERATOR_VAT_ID is set by the chart
 
   - it: uses the image of the chart version
     chart:

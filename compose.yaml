@@ -126,8 +126,15 @@ services:
       dockerfile: build/web/Containerfile
     read_only: true
     environment:
-      STATIC_SERVER_VAR_IMPRINT_URL: https://simon-ostendorf.de/imprint
-      STATIC_SERVER_VAR_PRIVACY_URL: https://simon-ostendorf.de/privacy
+      STATIC_SERVER_VAR_IMPRINT_URL: http://localhost:3000/imprint/
+      STATIC_SERVER_VAR_PRIVACY_URL: http://localhost:3000/privacy/
+      # A made-up operator, the same as the one of the API.
+      STATIC_SERVER_VAR_OPERATOR_NAME: Muster Veranstaltungstechnik
+      STATIC_SERVER_VAR_OPERATOR_STREET: Musterstrasse 1
+      STATIC_SERVER_VAR_OPERATOR_POSTAL_CODE: "12345"
+      STATIC_SERVER_VAR_OPERATOR_CITY: Musterstadt
+      STATIC_SERVER_VAR_OPERATOR_EMAIL: kontakt@example.org
+      STATIC_SERVER_VAR_OPERATOR_PHONE: "+49 123 456789"
     ports:
       - "127.0.0.1:3000:3000"
     healthcheck:

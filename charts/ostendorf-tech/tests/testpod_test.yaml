@@ -142,7 +142,7 @@ tests:
           path: spec.containers[0].args[0]
           pattern: 'get "http://RELEASE-NAME-ostendorf-tech-api:8080/v1/operator" 200'
 
-  - it: request the start page and the runtime configuration of the frontend
+  - it: request the start page and the German imprint of the frontend
     template: templates/tests/test-frontend.yaml
     asserts:
       - matchRegex:
@@ -156,7 +156,7 @@ tests:
           pattern: 'text/html'
       - matchRegex:
           path: spec.containers[0].args[0]
-          pattern: 'get "\$base/config.json" 200'
+          pattern: 'get "\$base/de-DE/imprint/" 200'
 
   - it: pass the pull secrets
     set:

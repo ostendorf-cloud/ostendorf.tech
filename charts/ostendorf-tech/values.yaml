@@ -24,6 +24,50 @@ testImage:
   # -- Digest of the test image. The default pins the tag. Renovate keeps all three values current.
   digest: "sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c"
 
+# -- Address of the imprint, for example `https://<host>/imprint/` for the page of this site. The footer links it. Empty means no link.
+imprintUrl: ""
+# -- Address of the privacy policy, for example `https://<host>/privacy/` for the page of this site. The footer links it. Empty means no link.
+privacyUrl: ""
+# -- The privacy page says that the site runs on your own hardware in Germany.
+privacySelfHosting: false
+# -- The privacy page says that the site runs on a server rented from Hetzner Online GmbH in Germany or Finland. It wins over `privacySelfHosting`.
+privacyHetznerHosting: false
+# -- The privacy page describes the delivery through Cloudflare. Turn it on when Cloudflare proxies the requests and connects to your server with TLS.
+privacyCloudflare: false
+# -- The privacy page says that emails are processed on your own mail server on a server rented from Hetzner.
+privacyHetznerMail: false
+
+# The operator of the site: the person the imprint names and the controller of the privacy policy.
+# The API and the pages read the same values. They are never in the repository. Each value is plain
+# ASCII text of at most 200 characters: letters, digits, space and `- _ . , : @ / + ( ) ! ? # ~ *`,
+# so write `ae`, `oe`, `ue` and `ss` for umlauts and `und` for `&`. This is a rule of static-server,
+# which writes them into the pages.
+operator:
+  # -- Name of the operator. Required: the API shows it, and so do the footer and the terms.
+  name: ""
+  # -- Street and number. Needed for the legal pages to show their text.
+  street: ""
+  # -- Postal code. Needed for the legal pages to show their text.
+  postalCode: ""
+  # -- City. Required.
+  city: ""
+  # -- Email address. Required: the API shows it, and the imprint links it.
+  email: ""
+  # -- Country. Optional: an empty value removes the line.
+  country: ""
+  # -- Phone number. In international form (+49 ...) it gives the phone and WhatsApp links of the contact section and the footer. Optional: an empty value removes them and the line.
+  phone: ""
+  # -- Representative. Optional: an empty value removes the line.
+  representative: ""
+  # -- Register entry. Optional: an empty value removes the section.
+  register: ""
+  # -- VAT identification number. Optional: an empty value removes the section.
+  vatId: ""
+  # -- Person responsible for the content in the sense of Section 18(2) MStV, when it is not the operator. Optional: an empty value removes the line.
+  contentResponsible: ""
+  # -- Contact for questions about data protection, shown in the privacy policy. Optional: an empty value removes the line.
+  dataProtection: ""
+
 feed:
   # -- Image repository.
   imageRepository: "ghcr.io/ostendorf-cloud/ostendorf-tech-feed"
@@ -137,14 +181,6 @@ api:
   contactRateLimitBurst: 5
   # -- Time in which the burst of one client address refills, for example `10m`.
   contactRateLimitPer: "10m"
-  # -- Name of the operator, shown in the imprint. Required.
-  operatorName: ""
-  # -- City of the operator. Required.
-  operatorCity: ""
-  # -- Email address of the operator. Required.
-  operatorEmail: ""
-  # -- Phone number of the operator. It adds the phone and WhatsApp links of the contact section and the footer and must be in international form (+49 ...) for the WhatsApp link. Empty means none is shown.
-  operatorPhone: ""
   # -- Host of the mail server. Empty turns the contact form off, and the API still starts.
   smtpHost: ""
   # -- Port of the mail server. Port 465 speaks TLS from the first byte, any other port uses STARTTLS.
@@ -214,10 +250,6 @@ frontend:
   securityContext: {}
   # -- Resources of the container. Empty means none are set. For example `{requests: {cpu: 10m, memory: 16Mi}, limits: {memory: 64Mi}}`.
   resources: {}
-  # -- Address of the imprint, hosted by you. The footer links it. Required.
-  imprintUrl: ""
-  # -- Address of the privacy policy, hosted by you. The footer links it. Required.
-  privacyUrl: ""
   # -- Extra environment variables as a map of name to value. A name that the chart sets itself fails the install.
   extraEnv: {}
   # -- Host of the Ingress and the HTTPRoute of the frontend. Empty means it has no route.

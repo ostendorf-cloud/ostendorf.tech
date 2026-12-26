@@ -43,16 +43,22 @@ The feed has no public route. [charts/ostendorf-tech/README.md](charts/ostendorf
 
 ## 🌐 The web image
 
-`web/` is a Nuxt 4 site on the shared `@ostendorf-cloud/ui` layer. `nuxt generate` prerenders `/de-DE/`, `/en-US/`, `/de-DE/terms/` and `/en-US/terms/`. The image copies the files onto `static-server` (`build/web/Containerfile`). It listens on port 3000. `task dev` starts the Nuxt dev server on `127.0.0.1:3000`, `task build:web` writes `web/.output/public` and `task image:web` builds the image.
+`web/` is a Nuxt 4 site on the shared `@ostendorf-cloud/ui` layer. `nuxt generate` prerenders the home page, the terms, the imprint and the privacy page under `/de-DE/` and `/en-US/`, and the pages at `/`, `/imprint/` and `/privacy/`, which send the visitor to a language. The image copies the files onto `static-server` (`build/web/Containerfile`). It listens on port 3000. `task dev` starts the Nuxt dev server on `127.0.0.1:3000`, `task build:web` writes `web/.output/public` and `task image:web` builds the image.
 
 `api/openapi.yaml` is the contract with the API. `packages/api-client` holds the types generated from it: `task generate:api-client` writes them and `task check:api-client` fails when they are stale.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `STATIC_SERVER_VAR_IMPRINT_URL` | none | Address of the imprint on the central legal site. Without it the footer has no imprint link. |
-| `STATIC_SERVER_VAR_PRIVACY_URL` | none | Address of the privacy page. Without it the footer has no privacy link. |
+| `STATIC_SERVER_VAR_IMPRINT_URL` | none | Address of the imprint, for this site's own page `https://<host>/imprint/`. Without it the footer has no imprint link. |
+| `STATIC_SERVER_VAR_PRIVACY_URL` | none | Address of the privacy page, for this site's own page `https://<host>/privacy/`. Without it the footer has no privacy link. |
+| `STATIC_SERVER_VAR_OPERATOR_NAME`, `…_STREET`, `…_POSTAL_CODE`, `…_CITY`, `…_EMAIL` | none | The operator. The imprint and the privacy page show their text only when all five are set. |
+| `STATIC_SERVER_VAR_OPERATOR_COUNTRY`, `…_PHONE`, `…_REPRESENTATIVE`, `…_REGISTER`, `…_VAT_ID`, `…_CONTENT_RESPONSIBLE`, `…_DATA_PROTECTION` | none | Further lines of the operator. Each one adds its line. |
+| `STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING` | none | The privacy page describes hosting on your own hardware in Germany. |
+| `STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING` | none | It describes hosting on a server rented from Hetzner Online GmbH. It wins over own hardware. |
+| `STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE` | none | It describes the delivery through Cloudflare. |
+| `STATIC_SERVER_VAR_PRIVACY_HETZNER_MAIL` | none | It describes a mail server of your own on a server rented from Hetzner. |
 
-The values reach the browser through `/config.json`. The site does not know the name of the legal site.
+static-server writes the values into the prerendered pages when it starts. Each value of `OPERATOR_*` is plain ASCII, so write `ue` for an umlaut. The four `PRIVACY_` switches are on with any text, also `false`: leave one unset to turn it off.
 
 ## ⚙️ Configuration of the API image
 
