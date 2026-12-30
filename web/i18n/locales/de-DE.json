@@ -49,11 +49,10 @@
       "eyebrow": "Simon Ostendorf",
       "title": "Veranstaltungstechnik",
       "tagline": [
-        "Full Service",
-        "Live-Sound / Bands",
-        "Tontechnik",
-        "Lichttechnik",
-        "Videotechnik"
+        "Ton",
+        "Licht",
+        "Video",
+        "Live-Sound für Bands"
       ],
       "ctaContact": "Kontakt",
       "ctaServices": "Leistungen",
@@ -64,7 +63,7 @@
     "services": {
       "eyebrow": "Technik und Betreuung",
       "title": "Leistungen",
-      "lead": "Ich plane die Technik für Ihre Veranstaltung, baue sie auf, betreue sie vor Ort und baue sie wieder ab. Wer die Technik selbst bedienen möchte, kann sie auch nur mieten.",
+      "lead": "Ich plane, installiere und betreue die Technik für Ihre Veranstaltung. Wenn Sie die Technik selbst bedienen, können Sie sie bei mir mieten.",
       "panelTechnology": "Technik & Service",
       "items": [
         {
@@ -105,7 +104,7 @@
         "Kulturelle Veranstaltungen & Theater",
         "Recordings"
       ],
-      "more": "Ich betreue auch andere Veranstaltungen. Schreiben Sie mir, was Sie planen."
+      "more": "Veranstaltung anfragen"
     },
     "impressions": {
       "eyebrow": "Aus der Praxis",
@@ -130,9 +129,8 @@
       "eyebrow": "Zur Person",
       "title": "Über mich",
       "paragraphs": [
-        "Ich arbeite seit über 10 Jahren in der Veranstaltungstechnik und kenne fast alle Bereiche der Branche. Auf Wunsch übernehme ich Ton, Licht, Bühne und Video komplett, sodass Sie für Ihre Veranstaltung nur einen Ansprechpartner haben.",
-        "Meistens betreue ich Firmenveranstaltungen, Galas, Messen und Konferenzen und bin von der ersten Idee bis zum Abbau dabei. Außerdem begleite ich Bands bei Konzerten, auf Tour oder bei einzelnen Auftritten. Dabei plane ich die Technik, baue sie auf, mache den Soundcheck und betreue die Show.",
-        "Wenn Sie eine Firmenfeier oder eine Kulturveranstaltung planen oder Unterstützung bei einer Live-Produktion brauchen, melden Sie sich gerne bei mir."
+        "Seit 2014 arbeite ich in der Veranstaltungstechnik. Für Ihre Veranstaltung koordiniere ich Ton, Licht, Bühne und Video.",
+        "Ich betreue Firmenfeiern, Galas, Messen und Konferenzen von der Planung bis zum Abbau. Bei Konzerten und auf Tour kümmere ich mich um Aufbau, Soundcheck und Live-Mix."
       ],
       "facts": {
         "years": {
@@ -152,7 +150,7 @@
     "contact": {
       "eyebrow": "Anfrage",
       "title": "Kontakt",
-      "lead": "Erzählen Sie mir von Ihrer Veranstaltung. Ich melde mich so schnell wie möglich bei Ihnen.",
+      "lead": "Schreiben Sie mir, was Sie planen.",
       "channelsLabel": "Kontaktwege",
       "channels": {
         "email": {
@@ -175,7 +173,7 @@
       },
       "formTitle": "Nachricht senden",
       "consent": "Ich bin einverstanden, dass meine Angaben zur Bearbeitung meiner Anfrage gemäß der Datenschutzerklärung gespeichert werden.",
-      "noscript": "Ohne JavaScript funktioniert das Formular nicht, weil der Spamschutz es braucht. Auch meine Kontaktdaten werden erst damit geladen. Bitte aktivieren Sie JavaScript in Ihrem Browser.",
+      "noscript": "Sie erreichen mich über Instagram oder Facebook. Für das Kontaktformular schalten Sie JavaScript ein.",
       "form": {
         "name": "Name",
         "email": "E-Mail",

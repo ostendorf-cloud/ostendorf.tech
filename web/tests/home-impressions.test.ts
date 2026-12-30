@@ -17,8 +17,8 @@ function posts(count: number) {
   }))
 }
 
-async function render() {
-  const wrapper = await mountSuspended(HomeImpressions)
+async function render(attachTo?: HTMLElement) {
+  const wrapper = await mountSuspended(HomeImpressions, { attachTo })
   await flushPromises()
   await vi.waitFor(() => expect(fake.current.GET).toHaveBeenCalled())
   await flushPromises()
@@ -69,15 +69,21 @@ describe('HomeImpressions', () => {
     ])
   })
 
-  it('adds posts on load more and announces the count', async () => {
+  it('focuses the first new picture when the final batch is revealed', async () => {
     fake.current.state.posts = posts(15)
-    const wrapper = await render()
-    expect(wrapper.findAll('img')).toHaveLength(12)
-    const button = wrapper.findAll('button').find((b) => b.text() === 'Load more')
-    expect(button).toBeDefined()
-    await button!.trigger('click')
-    expect(wrapper.findAll('img')).toHaveLength(15)
-    expect(wrapper.find('[role="status"]').text()).toBe('3 more pictures loaded')
-    expect(wrapper.text()).not.toContain('Load more')
+    const wrapper = await render(document.body)
+    try {
+      expect(wrapper.findAll('img')).toHaveLength(12)
+      const button = wrapper.findAll('button').find((b) => b.text() === 'Load more')
+      expect(button).toBeDefined()
+      button!.element.focus()
+      await button!.trigger('click')
+      expect(wrapper.findAll('img')).toHaveLength(15)
+      expect(wrapper.find('[role="status"]').text()).toBe('3 more pictures loaded')
+      expect(wrapper.text()).not.toContain('Load more')
+      expect(document.activeElement?.getAttribute('href')).toBe('https://www.instagram.com/p/12/')
+    } finally {
+      wrapper.unmount()
+    }
   })
 })

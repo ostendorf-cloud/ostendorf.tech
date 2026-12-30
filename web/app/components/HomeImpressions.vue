@@ -3,11 +3,6 @@
 import { instagramImagePath } from '@ostendorf-tech/api-client'
 import { INSTAGRAM_PROFILE_URL } from '~/utils/profiles'
 
-/**
- * The latest posts of the Instagram account, loaded in the browser. The section is not rendered
- * while the feed loads, fails or is empty: the visitor is told nothing and the page does not
- * change. The pictures come from the own origin through the API.
- */
 // The grid has 2, 3 and 4 columns, so 12 fills every row at every width.
 const BATCH_SIZE = 12
 
@@ -23,19 +18,20 @@ onMounted(() => {
 const loading = computed(() => mounted.value && isLoading.value)
 
 const shown = ref(BATCH_SIZE)
-// A link that is not http or https is dropped, so a bad address never reaches an href.
-const all = computed(() => (posts.value ?? []).filter((post) => isHttpUrl(post.permalink)))
+const all = computed(() => posts.value ?? [])
 const visible = computed(() => all.value.slice(0, shown.value))
 const hasMore = computed(() => shown.value < all.value.length)
 
-// Announced politely. Focus stays on the button, so a keyboard user can press it again.
+const gallery = useTemplateRef<HTMLUListElement>('gallery')
 const announcement = ref('')
 
-function showMore(): void {
-  const before = Math.min(shown.value, all.value.length)
+async function showMore(): Promise<void> {
+  const firstNew = visible.value.length
   shown.value += BATCH_SIZE
-  const added = Math.min(shown.value, all.value.length) - before
+  const added = visible.value.length - firstNew
   announcement.value = t('home.impressions.loaded', { n: added }, added)
+  await nextTick()
+  gallery.value?.children[firstNew]?.querySelector('a')?.focus()
 }
 </script>
 
@@ -65,7 +61,7 @@ function showMore(): void {
       :lead="t('home.impressions.lead')"
     />
 
-    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" role="list">
+    <ul ref="gallery" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" role="list">
       <li v-for="post in visible" :key="post.id">
         <a :href="post.permalink" target="_blank" rel="noopener noreferrer" class="insta-tile">
           <img

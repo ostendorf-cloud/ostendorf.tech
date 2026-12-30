@@ -48,6 +48,7 @@ useSeoMeta({
   ogImageAlt: () => t('common.socialImageAlt'),
   twitterCard: 'summary_large_image',
   twitterImage: () => `${ORIGIN}/og-image.png`,
+  twitterImageAlt: () => t('common.socialImageAlt'),
 })
 </script>
 

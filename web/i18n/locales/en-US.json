@@ -49,11 +49,10 @@
       "eyebrow": "Simon Ostendorf",
       "title": "Event Technology",
       "tagline": [
-        "Full Service",
-        "Live Sound / Bands",
-        "Sound Engineering",
+        "Sound",
         "Lighting",
-        "Video"
+        "Video",
+        "Live sound for bands"
       ],
       "ctaContact": "Contact",
       "ctaServices": "Services",
@@ -64,7 +63,7 @@
     "services": {
       "eyebrow": "What I offer",
       "title": "Services",
-      "lead": "From planning to teardown: technology and support for your event, from a single source.",
+      "lead": "I plan, set up, and run the technical production for your event. You can also rent equipment to run yourself.",
       "panelTechnology": "Technology & Service",
       "items": [
         {
@@ -105,7 +104,7 @@
         "Cultural events & theater",
         "Recordings"
       ],
-      "more": "… and much more, just get in touch!"
+      "more": "Ask about your event"
     },
     "impressions": {
       "eyebrow": "From the field",
@@ -130,9 +129,8 @@
       "eyebrow": "Who's behind it",
       "title": "About me",
       "paragraphs": [
-        "I have been passionate about event technology for more than 10 years, with experience in almost every area of the industry. Whether sound, light, stage or video: I offer full-service support for your event, from a single source.",
-        "I mainly support corporate events, galas, trade shows and conferences, from the first idea through to the final execution. I also support bands professionally at concerts, on tour or for single shows, including technical planning, setup, sound check and live support.",
-        "Planning a company party, a cultural event, or need support for a live production? Just get in touch, and together we will make your event an experience."
+        "I have worked in event production since 2014. I coordinate sound, lighting, staging, and video for your event.",
+        "I handle technical production for company events, galas, trade shows, and conferences. For bands, I handle setup, sound checks, and live mixing at shows and on tour."
       ],
       "facts": {
         "years": {
@@ -152,7 +150,7 @@
     "contact": {
       "eyebrow": "Get in touch",
       "title": "Contact",
-      "lead": "Tell me about your event, and I will get back to you as soon as possible.",
+      "lead": "Tell me what you are planning.",
       "channelsLabel": "Ways to reach me",
       "channels": {
         "email": {
@@ -175,7 +173,7 @@
       },
       "formTitle": "Send a message",
       "consent": "I agree that the data I provide may be stored under the privacy policy to process my request.",
-      "noscript": "This form's spam protection needs JavaScript. Please enable JavaScript to use the form and the contact details.",
+      "noscript": "You can reach me on Instagram or Facebook. To use the contact form, turn on JavaScript.",
       "form": {
         "name": "Name",
         "email": "Email",

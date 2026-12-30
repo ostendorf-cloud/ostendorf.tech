@@ -14,7 +14,7 @@ const { t } = useI18n()
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
       <ContactChannels />
       <div class="border-border bg-card flex flex-col gap-3 rounded-lg border p-4 sm:p-6">
-        <ContactForm />
+        <ContactForm class="contact-form" />
         <!-- A browser with scripting on reads this content as text, Vue expects an element. -->
         <noscript data-allow-mismatch="children">
           <p class="text-muted-foreground text-sm">{{ t('home.contact.noscript') }}</p>

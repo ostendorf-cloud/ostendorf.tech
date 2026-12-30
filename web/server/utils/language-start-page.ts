@@ -17,7 +17,7 @@ export function languageStartPage(event: H3Event, title: string, path: string): 
     defaultLocale: 'de-DE',
     title,
     path,
-    siteUrl: 'https://ostendorf.tech',
+    siteUrl: useRuntimeConfig(event).public.siteUrl,
     icon: '/favicon.svg',
   })
 }

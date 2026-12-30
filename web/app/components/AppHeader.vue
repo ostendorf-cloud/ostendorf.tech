@@ -31,6 +31,7 @@ const languageLabel = computed(() =>
     name: languages.value.find((entry) => entry.code === locale.value)?.name ?? locale.value,
   }),
 )
+const otherLanguage = computed(() => languages.value.find((entry) => entry.code !== locale.value))
 
 const currentLocale = computed({
   get: () => locale.value,
@@ -74,6 +75,18 @@ onBeforeUnmount(() => observer?.disconnect())
     :dark-label="t('common.theme.dark')"
     :system-label="t('common.theme.system')"
   >
+    <template #controls>
+      <noscript data-allow-mismatch="children">
+        <a
+          v-if="otherLanguage"
+          :href="withSlash(switchLocalePath(otherLanguage.code as 'de-DE' | 'en-US'))"
+          :lang="otherLanguage.code"
+          class="areas-link text-sm"
+        >
+          {{ otherLanguage.name }}
+        </a>
+      </noscript>
+    </template>
     <template #logo>
       <span class="flex min-h-11 items-center gap-3">
         <LogoMark :size="32" />

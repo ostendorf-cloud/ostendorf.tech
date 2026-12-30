@@ -62,16 +62,11 @@
   --logo-to: #803cff;
 
   --brand-gradient: linear-gradient(90deg, var(--brand), var(--brand-strong));
-  --brand-gradient-text: linear-gradient(90deg, var(--brand), var(--brand-text));
 
   /* The hero stage. In light mode the scrim is the pale page ground. */
   --hero-scrim-color: var(--background);
-  --hero-scrim-alpha: 0.52;
+  --hero-scrim-alpha: 0.7;
   --hero-photo-filter: brightness(1.05) saturate(1.45);
-  --hero-title-from: #0077a0;
-  --hero-title-to: #7b3cf5;
-  --hero-title-gradient: linear-gradient(90deg, var(--hero-title-from), var(--hero-title-to));
-  --hero-title-glow: drop-shadow(0 0 0.05em color-mix(in srgb, var(--background) 40%, transparent));
   --hero-beam-opacity: 0.95;
   --hero-beam-blend: screen;
   --hero-layer-stage: 0;
@@ -124,8 +119,6 @@
 
   --hero-scrim-alpha: 0.74;
   --hero-photo-filter: brightness(1.55) saturate(1.45);
-  --hero-title-gradient: var(--brand-gradient-text);
-  --hero-title-glow: none;
   --hero-beam-opacity: 0.75;
 }
 
@@ -145,6 +138,12 @@ body {
 
 main {
   overflow-wrap: anywhere;
+}
+
+@media (width >= 96rem) {
+  .site-content:has(.hero) {
+    max-width: 90rem;
+  }
 }
 
 #__nuxt {
@@ -311,34 +310,13 @@ main {
 
 .hero-title {
   margin: 0.75rem 0 0;
-  color: var(--brand);
-  font-size: clamp(2.3rem, 8.4vw, 6.2rem);
+  color: var(--foreground);
+  font-size: clamp(2.3rem, 8.4vw, 4.5rem);
   font-weight: 850;
   letter-spacing: -0.035em;
   line-height: 1.02;
   hyphens: auto;
   overflow-wrap: break-word;
-  filter: var(--hero-title-glow);
-}
-
-@supports (background-clip: text) or (-webkit-background-clip: text) {
-  .hero-title {
-    padding: 0 0.08em 0.14em;
-    margin: 0.75rem -0.08em -0.14em;
-    background: var(--hero-title-gradient);
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-}
-
-@media (forced-colors: active) {
-  .hero-title {
-    background: none;
-    filter: none;
-    -webkit-text-fill-color: currentcolor;
-    color: canvastext;
-  }
 }
 
 .hero-tagline {
@@ -947,4 +925,42 @@ main {
 
 .site-header {
   background: var(--header-background);
+}
+
+:is(.site-header, .site-content) :is(a, button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.band-card a:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (scripting: none) {
+  .site-header {
+    position: static;
+  }
+
+  .hero {
+    margin-top: 0;
+  }
+
+  .site-header button[aria-haspopup='menu'],
+  .contact-form,
+  .band-carousel :is([data-slot='carousel-previous'], [data-slot='carousel-next']) {
+    display: none;
+  }
+
+  .band-carousel {
+    padding-inline: 0;
+  }
+
+  .band-carousel [data-slot='carousel-content'] {
+    overflow: visible;
+  }
+
+  .band-carousel [data-slot='carousel-content'] > div {
+    flex-wrap: wrap;
+    row-gap: 1rem;
+  }
 }

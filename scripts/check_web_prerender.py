@@ -168,11 +168,25 @@ def check(root: Path) -> list[str]:
     for locale in LOCALES:
         for page in PAGES:
             findings += check_page(root, locale, page, seen)
-    if not (root / "404.html").is_file():
+    not_found = root / "404.html"
+    if not not_found.is_file():
         findings.append("404.html is missing")
+    else:
+        head, text = parse(not_found)
+        if head.h1 != 1 or any(f'href="/{code}/"' not in text for code in LOCALES):
+            findings.append("404.html needs a heading and links to both home pages")
     for name in START_PAGES:
         if not (root / name).is_file():
             findings.append(f"{name}, a start page that sends to a language, is missing")
+    if (root / "index.html").is_file():
+        head, _ = parse(root / "index.html")
+        for prop in ("og:title", "og:description", "og:image:alt"):
+            if not head.meta_content(property=prop):
+                findings.append(f"index.html: no {prop}")
+        if head.meta_content(property="og:image") != f"{ORIGIN}/og-image.png":
+            findings.append("index.html: the preview must point to the site's og-image.png")
+        if not (root / "og-image.png").is_file():
+            findings.append("og-image.png is missing")
     urls = sitemap_urls(root)
     expected = sorted(
         f"{ORIGIN}/{locale}/{page + '/' if page else ''}" for locale in LOCALES for page in PAGES
