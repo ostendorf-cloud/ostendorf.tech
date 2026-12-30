@@ -126,11 +126,11 @@ class Site(unittest.TestCase):
         )
         self.assertTrue(any("alternate x-default" in f for f in check.check(self.root)))
 
-    def test_a_missing_404_page(self):
+    def test_a_missing_404_page(self) -> None:
         (self.root / "404.html").unlink()
         self.assertIn("404.html is missing", check.check(self.root))
 
-    def test_a_404_page_with_only_a_client_shell(self):
+    def test_a_404_page_with_only_a_client_shell(self) -> None:
         (self.root / "404.html").write_text('<div id="__nuxt"></div>', encoding="utf-8")
         self.assertIn(
             "404.html needs a heading and links to both home pages", check.check(self.root)

@@ -311,7 +311,7 @@ main {
 .hero-title {
   margin: 0.75rem 0 0;
   color: var(--foreground);
-  font-size: clamp(2.3rem, 8.4vw, 6.2rem);
+  font-size: clamp(2.3rem, 8.4vw, 4.5rem);
   font-weight: 850;
   letter-spacing: -0.035em;
   line-height: 1.02;

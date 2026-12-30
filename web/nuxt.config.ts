@@ -42,10 +42,10 @@ export default defineNuxtConfig({
     detectBrowserLanguage: false,
   },
 
-  // static-server writes the addresses of the deployment over the placeholders, and removes the
-  // link when a variable is empty.
   runtimeConfig: {
     public: {
+      siteUrl: SITE_URL,
+      // static-server fills in these legal addresses and removes links with empty settings.
       imprintUrl: 'https://__ss_imprint_url__.invalid',
       privacyUrl: 'https://__ss_privacy_url__.invalid',
     },
@@ -66,6 +66,7 @@ export default defineNuxtConfig({
       failOnError: true,
       routes: [
         '/index.html',
+        '/404.html',
         '/imprint/index.html',
         '/privacy/index.html',
         '/de-DE/',
