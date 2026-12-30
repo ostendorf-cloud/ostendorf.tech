@@ -47,7 +47,10 @@ def build(root: Path) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(page(locale, path, marker), encoding="utf-8")
         urls.append(f"{ORIGIN}/{locale}/{path}")
-    (root / "404.html").write_text("<html></html>", encoding="utf-8")
+    (root / "404.html").write_text(
+        '<h1>Page not found</h1><a href="/de-DE/">Deutsch</a><a href="/en-US/">English</a>',
+        encoding="utf-8",
+    )
     for name in check.START_PAGES:
         (root / name).parent.mkdir(exist_ok=True)
         (root / name).write_text("<html></html>", encoding="utf-8")
@@ -126,6 +129,12 @@ class Site(unittest.TestCase):
     def test_a_missing_404_page(self):
         (self.root / "404.html").unlink()
         self.assertIn("404.html is missing", check.check(self.root))
+
+    def test_a_404_page_with_only_a_client_shell(self):
+        (self.root / "404.html").write_text('<div id="__nuxt"></div>', encoding="utf-8")
+        self.assertIn(
+            "404.html needs a heading and links to both home pages", check.check(self.root)
+        )
 
     def test_a_missing_start_page(self):
         (self.root / "privacy" / "index.html").unlink()

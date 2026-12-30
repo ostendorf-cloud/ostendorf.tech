@@ -168,8 +168,13 @@ def check(root: Path) -> list[str]:
     for locale in LOCALES:
         for page in PAGES:
             findings += check_page(root, locale, page, seen)
-    if not (root / "404.html").is_file():
+    not_found = root / "404.html"
+    if not not_found.is_file():
         findings.append("404.html is missing")
+    else:
+        head, text = parse(not_found)
+        if head.h1 != 1 or any(f'href="/{code}/"' not in text for code in LOCALES):
+            findings.append("404.html needs a heading and links to both home pages")
     for name in START_PAGES:
         if not (root / name).is_file():
             findings.append(f"{name}, a start page that sends to a language, is missing")
