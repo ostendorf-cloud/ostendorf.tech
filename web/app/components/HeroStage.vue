@@ -5,6 +5,18 @@
  * technology. The look is in app.css. */
 import { HERO_INTRINSIC, HERO_SIZES, heroAvif, heroFallback, heroWebp } from '~/utils/hero-images'
 
+useHead({
+  link: [
+    {
+      rel: 'preload',
+      as: 'image',
+      type: 'image/avif',
+      imagesrcset: heroAvif,
+      imagesizes: HERO_SIZES,
+    },
+  ],
+})
+
 defineProps<{
   /** Freezes the beams where they are; the visitor's own pause button. */
   paused?: boolean
@@ -24,9 +36,6 @@ onMounted(() => {
     <picture>
       <source type="image/avif" :srcset="heroAvif" :sizes="HERO_SIZES" />
       <source type="image/webp" :srcset="heroWebp" :sizes="HERO_SIZES" />
-      <!-- The Largest Contentful Paint element: fetched at high priority,
-           preloaded from the prerendered <head>, and given its own pixel
-           size so the box never moves once it lands. -->
       <img
         class="hero-photo"
         :src="heroFallback"

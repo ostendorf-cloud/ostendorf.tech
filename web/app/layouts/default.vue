@@ -14,7 +14,7 @@ onBeforeUnmount(() => stop())
   <div>
     <a href="#main" class="skip-link">{{ t('common.skipToContent') }}</a>
     <AppHeader />
-    <main id="main" class="mx-auto max-w-6xl px-4 pb-8">
+    <main id="main" tabindex="-1" class="site-content mx-auto max-w-6xl px-4 pb-8">
       <slot />
     </main>
     <AppFooter />

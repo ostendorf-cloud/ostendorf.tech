@@ -18,7 +18,7 @@ function paragraphs(slug: string): string[] {
       :lead="t('home.bands.lead')"
     />
 
-    <div class="px-12">
+    <div class="band-carousel px-12">
       <CustomCarousel
         :role-description="t('home.bands.carousel')"
         :aria-label="t('home.bands.title')"

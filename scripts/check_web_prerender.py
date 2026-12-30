@@ -173,6 +173,15 @@ def check(root: Path) -> list[str]:
     for name in START_PAGES:
         if not (root / name).is_file():
             findings.append(f"{name}, a start page that sends to a language, is missing")
+    if (root / "index.html").is_file():
+        head, _ = parse(root / "index.html")
+        for prop in ("og:title", "og:description", "og:image:alt"):
+            if not head.meta_content(property=prop):
+                findings.append(f"index.html: no {prop}")
+        if head.meta_content(property="og:image") != f"{ORIGIN}/og-image.png":
+            findings.append("index.html: the preview must point to the site's og-image.png")
+        if not (root / "og-image.png").is_file():
+            findings.append("og-image.png is missing")
     urls = sitemap_urls(root)
     expected = sorted(
         f"{ORIGIN}/{locale}/{page + '/' if page else ''}" for locale in LOCALES for page in PAGES

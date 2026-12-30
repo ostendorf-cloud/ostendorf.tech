@@ -51,6 +51,14 @@ def build(root: Path) -> None:
     for name in check.START_PAGES:
         (root / name).parent.mkdir(exist_ok=True)
         (root / name).write_text("<html></html>", encoding="utf-8")
+    (root / "index.html").write_text(
+        f'<meta property="og:title" content="Title">'
+        f'<meta property="og:description" content="Description">'
+        f'<meta property="og:image" content="{ORIGIN}/og-image.png">'
+        f'<meta property="og:image:alt" content="Logo">',
+        encoding="utf-8",
+    )
+    (root / "og-image.png").touch()
     (root / "robots.txt").write_text(f"Sitemap: {ORIGIN}/sitemap_index.xml\n", encoding="utf-8")
     (root / "__sitemap__").mkdir()
     entries = "".join(f"<url><loc>{url}</loc></url>" for url in urls)
@@ -122,6 +130,10 @@ class Site(unittest.TestCase):
     def test_a_missing_start_page(self):
         (self.root / "privacy" / "index.html").unlink()
         self.assertTrue(any("privacy/index.html" in f for f in check.check(self.root)))
+
+    def test_root_without_a_share_preview(self):
+        (self.root / "index.html").write_text("<html></html>", encoding="utf-8")
+        self.assertIn("index.html: no og:title", check.check(self.root))
 
     def test_a_legal_page_without_the_operator_block_or_the_text_of_the_site(self):
         path = self.root / "de-DE" / "privacy" / "index.html"

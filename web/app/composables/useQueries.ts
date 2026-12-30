@@ -19,7 +19,7 @@ export function useInstagramFeed() {
     query: async (): Promise<InstagramPost[]> => {
       const { data, error, response } = await api.GET('/v1/instagram')
       if (error !== undefined || !data) throw toApiError(error, response)
-      return data.posts
+      return data.posts.filter((post) => isHttpUrl(post.permalink))
     },
   })
 }
