@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.5.0](https://github.com/ostendorf-cloud/ostendorf.tech/compare/v0.4.2...v0.5.0) (2027-01-01)
+
+### Features
+
+- serve the API on its own host ([#37](https://github.com/ostendorf-cloud/ostendorf.tech/pull/37))
+
 ## [v0.4.2](https://github.com/ostendorf-cloud/ostendorf.tech/compare/v0.4.1...v0.4.2) (2027-01-01)
 
 ### Bug Fixes
