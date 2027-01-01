@@ -14,7 +14,7 @@
 
 The site shows services, bands and contact of an event technology business, in German and English. It runs as three images:
 
-- `web`: the prerendered pages in German and English, served by `static-server` (`web/`). The browser loads the Instagram posts, the operator and the contact form from the API on its own origin under `/api`.
+- `web`: the prerendered pages in German and English, served by `static-server` (`web/`). The browser loads the Instagram posts, the operator and the contact form from the API, at `https://api.<domain>/v1/…` or, without a host for the API, under `/api` on the host of the site.
 - `api`: the contact form, the proxy for the Instagram posts and the facts of the operator, under `/v1`. It runs as one replica.
 - `feed`: keeps the latest Instagram posts and their pictures in memory and serves them to the API. Visitors never connect to Instagram or Meta until they click a link.
 
@@ -43,12 +43,13 @@ The feed has no public route. [charts/ostendorf-tech/README.md](charts/ostendorf
 
 ## 🌐 The web image
 
-`web/` is a Nuxt 4 site on the shared `@ostendorf-cloud/ui` layer. `nuxt generate` prerenders the home page, the terms, the imprint and the privacy page under `/de-DE/` and `/en-US/`, and the pages at `/`, `/imprint/` and `/privacy/`, which send the visitor to a language. The image copies the files onto `static-server` (`build/web/Containerfile`). It listens on port 3000. `task dev` starts the Nuxt dev server on `127.0.0.1:3000`, `task build:web` writes `web/.output/public` and `task image:web` builds the image.
+`web/` is a Nuxt 4 site on the shared `@ostendorf-cloud/ui` layer. `nuxt generate` prerenders the home page, the terms, the imprint and the privacy page under `/de-DE/` and `/en-US/`, and the pages at `/`, `/imprint/` and `/privacy/`, which send the visitor to a language. The image copies the files onto `static-server` (`build/web/Containerfile`). It listens on port 3000. `task dev` starts the Nuxt dev server at `http://localhost:3000`, `task build:web` writes `web/.output/public` and `task image:web` builds the image.
 
 `api/openapi.yaml` is the contract with the API. `packages/api-client` holds the types generated from it: `task generate:api-client` writes them and `task check:api-client` fails when they are stale.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
+| `STATIC_SERVER_VAR_API_URL` | none | Origin of the API on its own host, for example `https://api.ostendorf.tech`. The pages call it, and their `Content-Security-Policy` names it in `connect-src` and `img-src`. Without it the pages call `/api` on their own host. |
 | `STATIC_SERVER_VAR_IMPRINT_URL` | none | Address of the imprint, for this site's own page `https://<host>/imprint/`. Without it the footer has no imprint link. |
 | `STATIC_SERVER_VAR_PRIVACY_URL` | none | Address of the privacy page, for this site's own page `https://<host>/privacy/`. Without it the footer has no privacy link. |
 | `STATIC_SERVER_VAR_OPERATOR_NAME`, `…_STREET`, `…_POSTAL_CODE`, `…_CITY`, `…_EMAIL` | none | The operator. The imprint and the privacy page show their text only when all five are set. |
@@ -70,6 +71,7 @@ A variable marked with `_FILE` also reads its value from the file named in `<NAM
 | `ADMIN_ADDR` | `:8081` | Address of `/healthz`, `/readyz` and `/metrics`. Must differ from `LISTEN_ADDR`. |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error`. |
 | `SITE_URL` | `https://ostendorf.tech` | Public address of the site. Its origin is the only origin that may send the contact form, and its host binds the proofs of work. |
+| `API_URL` | none | Public origin of the API on its own host, for example `https://api.ostendorf.tech`, without a path. With it the API sends CORS headers for the origin of `SITE_URL` and no other one. Without it the API shares the host of the site and sends none. It must name another host than `SITE_URL`. |
 | `TRUSTED_PROXIES` | none | Comma separated addresses or CIDR ranges of the proxies in front of the API. Only their `X-Forwarded-For` is believed. |
 | `FEED_URL` | none | Address of the feed service. Without it `/v1/instagram` is always empty. |
 | `FEED_REFRESH_INTERVAL` | `5m` | How often the posts are loaded again, 1 minute to 24 hours. |
