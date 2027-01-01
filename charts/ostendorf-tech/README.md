@@ -65,12 +65,25 @@ The secret holds the keys `access_token` and `refreshed_at`. The feed stays unre
 
 ## Routes
 
-Both components share one host. The frontend serves `/` and the API serves `/api`, because the browser calls the API on the origin of the site, at `/api/v1/...`. The API itself serves `/v1/...`, so the prefix `/api` must be removed on the way.
+The API serves `/v1/...`. It has a host of its own or shares the host of the site. `api.trustedProxies` is the range of your ingress controller in both cases. Without it every visitor shares one address in the rate limit of the contact form.
+
+### The API on its own host
+
+Set `frontend.ingressHost` to the host of the site, `api.siteUrl` to its address and `api.publicHost` to the host of the API, for example `api.example.org`. The Ingress or the HTTPRoute of the API then serves that host at `/`, and the browser calls `https://api.example.org/v1/...`.
+
+- The API allows the origin of `api.siteUrl` with CORS, and no other one.
+- The `Content-Security-Policy` of the pages names the API host in `connect-src` and `img-src`.
+- The API host needs https. For an Ingress, name its certificate in `api.ingressTlsSecret` and set no rewrite annotation. For an HTTPRoute, a listener in `httpRouteParentRefs` must accept the host.
+- Use a host below the same domain as the site. A browser refuses the pictures of the posts from any other one, because the API sends `Cross-Origin-Resource-Policy: same-site`.
+
+### The API on the host of the site
+
+Leave `api.publicHost` empty and set `frontend.ingressHost` and `api.ingressHost` to the same host. The frontend serves `/` and the API serves `/api`, because the browser calls `/api/v1/...` on the origin of the site. The prefix `/api` must be removed on the way.
 
 - With `httpRouteEnabled`, the HTTPRoute of the API carries a `URLRewrite` filter that replaces the prefix `/api` with `/`. Set `httpRouteParentRefs` to your Gateway. The chart creates no Gateway.
 - With `ingressEnabled`, an Ingress has no portable rewrite. Set the rewrite annotation of your controller in `api.ingressAnnotations`, for example `nginx.ingress.kubernetes.io/rewrite-target: /$2` with the path `/api(/|$)(.*)`.
 
-Set `frontend.ingressHost` and `api.ingressHost` to the same host. A component without a host gets no route. Set `api.trustedProxies` to the range of your ingress controller, or every visitor shares one address in the rate limit of the contact form.
+A component without a host gets no route.
 
 ## Mail
 
@@ -112,9 +125,9 @@ The frontend accepts port 3000 from `frontend.networkPolicyIngressFrom` and from
 | api.imagePullPolicy | string | `"IfNotPresent"` | Image pull policy. |
 | api.imageRepository | string | `"ghcr.io/ostendorf-cloud/ostendorf-tech-api"` | Image repository. |
 | api.imageTag | string | `""` | Image tag. Empty means the `appVersion` of the chart. |
-| api.ingressAnnotations | object | `{}` | Extra annotations of the Ingress of the API. Set the rewrite annotation of your controller here: the API serves `/v1/...` and the path prefix `/api` must be removed. The HTTPRoute does it on its own. |
-| api.ingressHost | string | `""` | Host of the Ingress and the HTTPRoute of the API. Empty means it has no route. |
-| api.ingressPath | string | `"/api"` | Path prefix of the API on its host. The API serves `/v1/...`, so the prefix must be removed before it reaches the API. |
+| api.ingressAnnotations | object | `{}` | Extra annotations of the Ingress of the API. Set the rewrite annotation of your controller here: the API serves `/v1/...` and the path prefix `/api` must be removed. The HTTPRoute does it on its own. With `publicHost` there is no prefix, so set no rewrite. |
+| api.ingressHost | string | `""` | Host of the Ingress and the HTTPRoute of the API while `publicHost` is empty. Empty means it has no route. |
+| api.ingressPath | string | `"/api"` | Path prefix of the API on `ingressHost`. The API serves `/v1/...`, so the prefix must be removed before it reaches the API. |
 | api.ingressTlsSecret | string | `""` | Name of the TLS Secret of the Ingress, a Secret of the type `kubernetes.io/tls`. Empty means no TLS section. |
 | api.logLevel | string | `"info"` | Log level: `debug`, `info`, `warn` or `error`. |
 | api.networkPolicyDns | list | `[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"kube-system"}},"podSelector":{"matchLabels":{"k8s-app":"kube-dns"}}}]` | Destinations of the DNS rule on port 53, as a list of NetworkPolicy peers. Empty allows any destination on that port. The default is the DNS pods of `kube-system`. |
@@ -126,6 +139,7 @@ The frontend accepts port 3000 from `frontend.networkPolicyIngressFrom` and from
 | api.podAnnotations | object | `{}` | Annotations of the pod. |
 | api.podLabels | object | `{}` | Labels of the pod. |
 | api.podSecurityContext | object | `{}` | Security context of the pod. It applies only when `hardeningEnabled` is `false`. |
+| api.publicHost | string | `""` | Own host of the API, for example `api.example.org`. It must differ from the host of the site and be reached over https. The routes of the API then serve this host at `/`, without a prefix, and `ingressHost` and `ingressPath` do not apply. The pages call `https://<publicHost>/v1/...`. Empty means the API shares the host of the site. |
 | api.resources | object | `{}` | Resources of the container. Empty means none are set. For example `{requests: {cpu: 10m, memory: 32Mi}, limits: {memory: 128Mi}}`. |
 | api.securityContext | object | `{}` | Security context of the container. It applies only when `hardeningEnabled` is `false`. |
 | api.siteUrl | string | `"https://ostendorf.tech"` | Public address of the site. Its host binds the proofs of work and its origin is the trusted origin of the contact form. |

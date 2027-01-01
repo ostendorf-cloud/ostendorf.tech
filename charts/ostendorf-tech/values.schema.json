@@ -388,6 +388,7 @@
         "affinity",
         "networkPolicyEnabled",
         "imageRepository",
+        "publicHost",
         "ingressHost",
         "ingressPath",
         "ingressTlsSecret",
@@ -468,6 +469,10 @@
         "imageRepository": {
           "type": "string",
           "minLength": 1
+        },
+        "publicHost": {
+          "type": "string",
+          "pattern": "^$|^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$"
         },
         "ingressHost": {
           "type": "string",

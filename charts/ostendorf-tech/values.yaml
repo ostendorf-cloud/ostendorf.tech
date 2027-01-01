@@ -195,13 +195,15 @@ api:
   smtpSecretKeyPassword: "password"
   # -- Extra environment variables as a map of name to value. A name that the chart sets itself fails the install.
   extraEnv: {}
-  # -- Host of the Ingress and the HTTPRoute of the API. Empty means it has no route.
+  # -- Own host of the API, for example `api.example.org`. It must differ from the host of the site and be reached over https. The routes of the API then serve this host at `/`, without a prefix, and `ingressHost` and `ingressPath` do not apply. The pages call `https://<publicHost>/v1/...`. Empty means the API shares the host of the site.
+  publicHost: ""
+  # -- Host of the Ingress and the HTTPRoute of the API while `publicHost` is empty. Empty means it has no route.
   ingressHost: ""
-  # -- Path prefix of the API on its host. The API serves `/v1/...`, so the prefix must be removed before it reaches the API.
+  # -- Path prefix of the API on `ingressHost`. The API serves `/v1/...`, so the prefix must be removed before it reaches the API.
   ingressPath: "/api"
   # -- Name of the TLS Secret of the Ingress, a Secret of the type `kubernetes.io/tls`. Empty means no TLS section.
   ingressTlsSecret: ""
-  # -- Extra annotations of the Ingress of the API. Set the rewrite annotation of your controller here: the API serves `/v1/...` and the path prefix `/api` must be removed. The HTTPRoute does it on its own.
+  # -- Extra annotations of the Ingress of the API. Set the rewrite annotation of your controller here: the API serves `/v1/...` and the path prefix `/api` must be removed. The HTTPRoute does it on its own. With `publicHost` there is no prefix, so set no rewrite.
   ingressAnnotations: {}
   # -- Create a NetworkPolicy for the API. It admits `networkPolicyIngressFrom` and the test pods of this release on the public port, the scraper on the admin port, and allows DNS, the feed and the mail server.
   networkPolicyEnabled: true

@@ -45,6 +45,7 @@ tests:
       - equal:
           path: spec.template.spec.containers[0].env
           value:
+            - { name: STATIC_SERVER_VAR_API_URL, value: "https://api.example.org" }
             - { name: STATIC_SERVER_VAR_IMPRINT_URL, value: "https://example.org/imprint/" }
             - { name: STATIC_SERVER_VAR_PRIVACY_URL, value: "https://example.org/privacy/" }
             - { name: STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING, value: "true" }
@@ -162,3 +163,21 @@ tests:
       - equal:
           path: spec.template.spec.tolerations[0].key
           value: dedicated
+
+  - it: tells the pages the own host of the API
+    set:
+      api.publicHost: api.example.org
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: STATIC_SERVER_VAR_API_URL, value: "https://api.example.org" }
+
+  - it: names no API host while the API shares the host of the site
+    set:
+      api.ingressHost: example.org
+      imprintUrl: https://example.org/imprint/
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content: { name: STATIC_SERVER_VAR_API_URL }
+          any: true

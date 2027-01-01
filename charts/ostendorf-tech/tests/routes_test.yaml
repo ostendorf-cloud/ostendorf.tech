@@ -194,3 +194,67 @@ tests:
       - notExists:
           path: spec.rules[0].filters
         documentIndex: 0
+
+  - it: routes the API on its own host at the root and removes no prefix
+    template: httproute.yaml
+    set:
+      httpRouteEnabled: true
+      frontend.ingressHost: example.org
+      api.publicHost: api.example.org
+      api.ingressHost: example.org
+    asserts:
+      - hasDocuments:
+          count: 2
+      - equal:
+          path: spec.hostnames
+          value: [example.org]
+        documentIndex: 0
+      - equal:
+          path: spec.hostnames
+          value: [api.example.org]
+        documentIndex: 1
+      - equal:
+          path: spec.rules[0].matches[0].path
+          value: { type: PathPrefix, value: / }
+        documentIndex: 1
+      - notExists:
+          path: spec.rules[0].filters
+        documentIndex: 1
+
+  - it: gives the API on its own host an Ingress with its host in the rule and the TLS section
+    template: ingress.yaml
+    set:
+      ingressEnabled: true
+      api.publicHost: api.example.org
+      api.ingressTlsSecret: api-tls
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: spec.rules[0].host
+          value: api.example.org
+      - equal:
+          path: spec.rules[0].http.paths[0].path
+          value: /
+      - equal:
+          path: spec.tls
+          value:
+            - hosts: [api.example.org]
+              secretName: api-tls
+
+  - it: rejects the host of the site as the own host of the API
+    template: httproute.yaml
+    set:
+      httpRouteEnabled: true
+      api.siteUrl: https://example.org
+      api.publicHost: example.org
+    asserts:
+      - failedTemplate:
+          errorPattern: api.publicHost must differ from the host of the site
+
+  - it: rejects an address as the own host of the API
+    template: httproute.yaml
+    set:
+      api.publicHost: https://api.example.org
+    asserts:
+      - failedTemplate: {}

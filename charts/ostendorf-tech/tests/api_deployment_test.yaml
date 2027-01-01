@@ -44,6 +44,14 @@ tests:
             - { name: OPERATOR_CITY, value: Example City }
             - { name: OPERATOR_EMAIL, value: operator@example.org }
 
+  - it: tells the API its own host
+    set:
+      api.publicHost: api.example.org
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: API_URL, value: "https://api.example.org" }
+
   - it: takes the feed address and the optional settings from their values
     set:
       api.feedUrl: http://other:8080
