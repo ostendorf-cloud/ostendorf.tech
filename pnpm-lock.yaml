@@ -51,8 +51,8 @@ importers:
         specifier: 9.4.1
         version: 9.4.1(@nuxt/schema@4.7.1)(@oxc-project/types@0.163.0)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.1)(mlly@1.8.2)(nuxt@4.7.1(7a60b025f03501d769bb9ada94e2b205))(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vue@3.5.48(typescript@6.0.3))(zod@4.6.7)
       '@ostendorf-cloud/ui':
-        specifier: 0.5.2
-        version: 0.5.2(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.1)(mlly@1.8.2)(oxc-parser@0.161.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.1)(magicast@0.5.5)(mlly@1.8.2)(nuxt@4.7.1(7a60b025f03501d769bb9ada94e2b205))(oxc-parser@0.161.0)(rolldown@1.5.1)(typescript@6.0.3)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))
+        specifier: 0.20.0
+        version: 0.20.0(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.1)(mlly@1.8.2)(oxc-parser@0.161.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.1)(magicast@0.5.5)(mlly@1.8.2)(nuxt@4.7.1(7a60b025f03501d769bb9ada94e2b205))(oxc-parser@0.161.0)(rolldown@1.5.1)(typescript@6.0.3)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))
       '@ostendorf-tech/api-client':
         specifier: workspace:*
         version: link:../packages/api-client
@@ -1052,9 +1052,10 @@ packages:
     resolution: {integrity: sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q==}
     engines: {node: '>=8.0.0'}
 
-  '@ostendorf-cloud/ui@0.5.2':
-    resolution: {integrity: sha512-AEhU4RhKUsY2ASBUkSdtnuJMdV9vzckUsHLsGb6UUsswZLHOsN2m5zQjUgQEQ2IaNMfOtYODBzHfjVisTy99WA==}
+  '@ostendorf-cloud/ui@0.20.0':
+    resolution: {integrity: sha512-RIQ5qTlBtZ7H6LgulUut6LP+SEucte8LfiummHhyftinbl6rdR+YwbYeoLNUNk9fRk2Bu7kSJvWmD/6BdXg//w==}
     engines: {node: '>=26'}
+    hasBin: true
     peerDependencies:
       nuxt: ^4.7.1
       typescript: '>=5.0.0 <7'
@@ -5069,6 +5070,9 @@ packages:
   stylis@4.2.0:
     resolution: {integrity: sha512-Orov6g6BB1sDfYgzWfTHDOxamtX1bE/zo104Dh9e6fqJ3PooipYyfJ0pUmrZO2wAvO8YbEyeFrkV91XTsGMSrw==}
 
+  stylis@4.4.0:
+    resolution: {integrity: sha512-5Z9ZpRzfuH6l/UAvCPAPUo3665Nk2wLaZU3x+TLHKVzIz33+sbJqbtrYoC3KD4/uVOr2Zp+L0LySezP9OHV9yA==}
+
   super-regex@1.1.0:
     resolution: {integrity: sha512-WHkws2ZflZe41zj6AolvvmaTrWds/VuyeYr9iPVv/oQeaIoVxMKaushfFWpOGDT+GuBrM/sVqF8KUCYQlSSTdQ==}
     engines: {node: '>=18'}
@@ -7280,7 +7284,7 @@ snapshots:
 
   '@opentelemetry/api@1.9.1': {}
 
-  '@ostendorf-cloud/ui@0.5.2(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.1)(mlly@1.8.2)(oxc-parser@0.161.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.1)(magicast@0.5.5)(mlly@1.8.2)(nuxt@4.7.1(7a60b025f03501d769bb9ada94e2b205))(oxc-parser@0.161.0)(rolldown@1.5.1)(typescript@6.0.3)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))':
+  '@ostendorf-cloud/ui@0.20.0(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.1)(mlly@1.8.2)(oxc-parser@0.161.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.1)(magicast@0.5.5)(mlly@1.8.2)(nuxt@4.7.1(7a60b025f03501d769bb9ada94e2b205))(oxc-parser@0.161.0)(rolldown@1.5.1)(typescript@6.0.3)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))':
     dependencies:
       '@internationalized/date': 3.12.4
       '@lucide/vue': 1.94.0(vue@3.5.48(typescript@6.0.3))
@@ -7294,10 +7298,11 @@ snapshots:
       cn: 0.5.2
       embla-carousel-vue: 8.6.0(vue@3.5.48(typescript@6.0.3))
       nuxt: 4.7.1(7a60b025f03501d769bb9ada94e2b205)
+      openapi-fetch: 0.17.0
       reka-ui: 2.12.0(vue@3.5.48(typescript@6.0.3))
       shadcn-nuxt: 2.9.0(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(magicast@0.5.5)
       shiki: 4.6.1
-      stylis: 4.2.0
+      stylis: 4.4.0
       tailwindcss: 4.3.5
       tw-animate-css: 1.5.0
       typescript: 6.0.3
@@ -11507,6 +11512,8 @@ snapshots:
       anynum: 1.0.1
 
   stylis@4.2.0: {}
+
+  stylis@4.4.0: {}
 
   super-regex@1.1.0:
     dependencies:

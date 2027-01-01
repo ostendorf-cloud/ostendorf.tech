@@ -35,8 +35,8 @@ def build(root: Path) -> None:
         ("en-US", ""): 'id="services" id="contact" Services',
         ("de-DE", "terms"): "Geltungsbereich",
         ("en-US", "terms"): "Scope of application",
-        ("de-DE", "imprint"): "__ss_operator_street__",
-        ("en-US", "imprint"): "__ss_operator_street__",
+        ("de-DE", "imprint"): "__ss_operator_street__ Streitbeilegungsverfahren",
+        ("en-US", "imprint"): "__ss_operator_street__ dispute resolution proceedings",
         ("de-DE", "privacy"): "__ss_operator_street__ Kontaktformular",
         ("en-US", "privacy"): "__ss_operator_street__ Contact form",
     }
