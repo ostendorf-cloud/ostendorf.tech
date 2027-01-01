@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.4.2](https://github.com/ostendorf-cloud/ostendorf.tech/compare/v0.4.1...v0.4.2) (2027-01-01)
+
+### Bug Fixes
+
+- **web:** show consumer dispute resolution in the imprint ([#36](https://github.com/ostendorf-cloud/ostendorf.tech/pull/36))
+- **web:** improve the visitor experience across screen sizes ([#35](https://github.com/ostendorf-cloud/ostendorf.tech/pull/35))
+- **deps:** update minor and patch updates ([#30](https://github.com/ostendorf-cloud/ostendorf.tech/pull/30))
+
 ## [v0.4.1](https://github.com/ostendorf-cloud/ostendorf.tech/compare/v0.4.0...v0.4.1) (2026-12-26)
 
 ### Bug Fixes
