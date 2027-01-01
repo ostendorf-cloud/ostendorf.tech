@@ -38,8 +38,8 @@ MARKERS = {
     ("en-US", ""): ('id="services"', 'id="contact"', "Services"),
     ("de-DE", "terms"): ("Geltungsbereich",),
     ("en-US", "terms"): ("Scope of application",),
-    ("de-DE", "imprint"): (STREET,),
-    ("en-US", "imprint"): (STREET,),
+    ("de-DE", "imprint"): (STREET, "Streitbeilegungsverfahren"),
+    ("en-US", "imprint"): (STREET, "dispute resolution proceedings"),
     ("de-DE", "privacy"): (STREET, "Kontaktformular"),
     ("en-US", "privacy"): (STREET, "Contact form"),
 }
