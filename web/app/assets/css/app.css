@@ -282,7 +282,7 @@ main {
   position: relative;
   z-index: var(--hero-layer-content);
   display: flex;
-  max-width: 48rem;
+  max-width: 50rem;
   flex-direction: column;
   align-items: center;
 }
@@ -316,6 +316,9 @@ main {
   letter-spacing: -0.035em;
   line-height: 1.02;
   hyphens: auto;
+  /* Keeps "Veranstaltungstechnik" from breaking before "nik". Safari only knows the prefixed name. */
+  -webkit-hyphenate-limit-after: 4;
+  hyphenate-limit-chars: auto auto 4;
   overflow-wrap: break-word;
 }
 
