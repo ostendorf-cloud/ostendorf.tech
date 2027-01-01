@@ -7,10 +7,16 @@ info:
     The API of ostendorf.tech: the Instagram posts of the feed service, the contact form and the
     facts of the operator. It serves /v1/... and does not know where it is mounted.
 
+    The pages of the site are the only origin that may read the answers from another host and send
+    the contact form. The API sends CORS headers for that origin, without credentials, only when it
+    has a host of its own. It answers the preflight request with 204 then.
+
     It runs as one replica. The rate limits and the record of used proofs of work live in memory.
 servers:
+  - url: https://api.ostendorf.tech
+    description: The API on its own host. The paths have no prefix.
   - url: /api
-    description: The site proxies this prefix to the service.
+    description: The API on the host of the site, which proxies this prefix to the service.
 tags:
   - name: instagram
   - name: contact

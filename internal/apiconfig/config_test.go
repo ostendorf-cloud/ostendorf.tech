@@ -203,3 +203,38 @@ func TestSecretFilesAndSecrecy(t *testing.T) {
 		t.Errorf("missing file: %v", err)
 	}
 }
+
+func TestAPIURL(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name, value, want, problem string
+	}{
+		{"unset", "", "", ""},
+		{"own host", "https://api.ostendorf.tech/", "https://api.ostendorf.tech", ""},
+		{"path", "https://api.ostendorf.tech/api", "", "API_URL: must not contain a path"},
+		{"host of the site", "https://Ostendorf.tech", "", "API_URL: must name another host than SITE_URL"},
+		{"no scheme", "api.ostendorf.tech", "", "must start with http:// or https://"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			cfg, err := apiconfig.Load(required(map[string]string{"API_URL": tt.value}))
+			if tt.problem != "" {
+				if err == nil || !strings.Contains(err.Error(), tt.problem) {
+					t.Fatalf("error %v, want %q", err, tt.problem)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := ""
+			if cfg.APIURL != nil {
+				got = cfg.APIURL.String()
+			}
+			if got != tt.want {
+				t.Errorf("api url %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
