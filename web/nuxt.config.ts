@@ -45,6 +45,8 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       siteUrl: SITE_URL,
+      // The origin of the API on its own host. Empty means /api on the host of the site.
+      apiUrl: 'https://__ss_api_url__.invalid',
       // static-server fills in these legal addresses and removes links with empty settings.
       imprintUrl: 'https://__ss_imprint_url__.invalid',
       privacyUrl: 'https://__ss_privacy_url__.invalid',

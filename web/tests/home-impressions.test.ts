@@ -58,6 +58,19 @@ describe('HomeImpressions', () => {
     expect(follow).toEqual(['https://instagram.com/simonostendorf.vtech'])
   })
 
+  it('loads the pictures from the host of the API', async () => {
+    const config = useRuntimeConfig().public
+    const before = config.apiUrl
+    config.apiUrl = 'https://api.example.org'
+    try {
+      fake.current.state.posts = posts(1)
+      const wrapper = await render()
+      expect(wrapper.find('img').attributes('src')).toBe('https://api.example.org/v1/instagram/p0')
+    } finally {
+      config.apiUrl = before
+    }
+  })
+
   it('drops a post whose link is not http or https', async () => {
     fake.current.state.posts = [
       ...posts(1),

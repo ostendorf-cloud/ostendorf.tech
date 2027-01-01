@@ -7,6 +7,7 @@ import { INSTAGRAM_PROFILE_URL } from '~/utils/profiles'
 const BATCH_SIZE = 12
 
 const { t } = useI18n()
+const apiUrl = apiBaseUrl(useRuntimeConfig().public.apiUrl)
 const { data: posts, isLoading } = useInstagramFeed()
 
 // The skeleton shows in the browser while the feed loads. The prerendered page has none, because
@@ -65,7 +66,7 @@ async function showMore(): Promise<void> {
       <li v-for="post in visible" :key="post.id">
         <a :href="post.permalink" target="_blank" rel="noopener noreferrer" class="insta-tile">
           <img
-            :src="instagramImagePath(post.id)"
+            :src="instagramImagePath(post.id, apiUrl)"
             :alt="post.alt"
             width="540"
             height="540"

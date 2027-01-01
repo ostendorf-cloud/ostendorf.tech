@@ -333,6 +333,7 @@ tasks:
       ADMIN_ADDR: 127.0.0.1:8083
       LOG_LEVEL: debug
       SITE_URL: http://localhost:3000
+      API_URL: http://localhost:8082
       FEED_URL: http://127.0.0.1:9081
       SMTP_HOST: 127.0.0.1
       SMTP_PORT: "1025"
@@ -347,8 +348,10 @@ tasks:
       - go run ./cmd/api
 
   dev:web:
-    desc: The Nuxt dev server on 127.0.0.1:3000. The API is not proxied here, so the data sections stay empty
+    desc: The Nuxt dev server. Open http://localhost:3000, the origin that the API of dev:api allows
     deps: [prepare:web]
+    env:
+      NUXT_PUBLIC_API_URL: http://localhost:8082
     cmds:
       - pnpm --dir web exec nuxt dev
 
