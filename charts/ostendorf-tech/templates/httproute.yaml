@@ -2,8 +2,9 @@
 {{- if .Values.httpRouteEnabled }}
 {{- range $component := list "frontend" "api" }}
 {{- $values := index $.Values $component }}
-{{- if $values.ingressHost }}
 {{- $ctx := dict "root" $ "component" $component }}
+{{- $host := include "ostendorf-tech.routeHost" $ctx }}
+{{- if $host }}
 {{- $port := ternary 8080 3000 (eq $component "api") }}
 ---
 apiVersion: gateway.networking.k8s.io/v1
@@ -18,13 +19,13 @@ spec:
     {{- toYaml . | nindent 4 }}
   {{- end }}
   hostnames:
-    - {{ $values.ingressHost | quote }}
+    - {{ $host | quote }}
   rules:
     - matches:
         - path:
             type: PathPrefix
-            value: {{ include "ostendorf-tech.rulePath" $values.ingressPath | quote }}
-      {{- if eq $component "api" }}
+            value: {{ include "ostendorf-tech.routePath" $ctx | quote }}
+      {{- if and (eq $component "api") (not $values.publicHost) }}
       # The API serves /v1/..., the browser calls /api/v1/...: the prefix is replaced by the root.
       filters:
         - type: URLRewrite

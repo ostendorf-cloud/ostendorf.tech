@@ -5,6 +5,8 @@ mode: site
 # The legal links, the operator and the shared privacy blocks are settings of the deployment, not
 # text of the site. Every one is optional. static-server writes them into the prerendered pages.
 variables:
+  # The origin of the API on its own host. Without it the pages call /api on their own host.
+  api_url: {type: url}
   imprint_url: {type: url}
   privacy_url: {type: url}
   privacy_self_hosting: {type: text}
@@ -24,9 +26,11 @@ variables:
   operator_content_responsible: {type: text}
   operator_data_protection: {type: text}
 
-# The pages of the UI library set a few style attributes. They are allowed by hash. No origin is
-# added: the API is called on the same origin and the pictures come from it too.
+# The pages of the UI library set a few style attributes. They are allowed by hash. The API is the
+# only other origin, for the calls and the pictures of the posts. Without api_url none is added.
 csp:
+  connect: ["${api_url}"]
+  img: ["${api_url}"]
   style_attributes: true
 
 cache:

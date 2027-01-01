@@ -99,6 +99,7 @@ services:
     environment:
       LOG_LEVEL: debug
       SITE_URL: http://localhost:3000
+      API_URL: http://localhost:8082
       FEED_URL: http://fakefeed:9081
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"
@@ -117,8 +118,8 @@ services:
       timeout: 3s
       retries: 10
 
-  # The prerendered site on static-server. The browser calls /api on its own origin; no proxy
-  # for it runs in this stack yet, so Impressionen stays hidden and the operator texts neutral.
+  # The prerendered site on static-server. The browser calls the API on its own port, which is
+  # another origin. Open http://localhost:3000, the origin that the API allows.
   web:
     profiles: [app]
     build:
@@ -126,6 +127,7 @@ services:
       dockerfile: build/web/Containerfile
     read_only: true
     environment:
+      STATIC_SERVER_VAR_API_URL: http://localhost:8082
       STATIC_SERVER_VAR_IMPRINT_URL: http://localhost:3000/imprint/
       STATIC_SERVER_VAR_PRIVACY_URL: http://localhost:3000/privacy/
       # A made-up operator, the same as the one of the API.

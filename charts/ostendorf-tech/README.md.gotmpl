@@ -65,12 +65,25 @@ The secret holds the keys `access_token` and `refreshed_at`. The feed stays unre
 
 ## Routes
 
-Both components share one host. The frontend serves `/` and the API serves `/api`, because the browser calls the API on the origin of the site, at `/api/v1/...`. The API itself serves `/v1/...`, so the prefix `/api` must be removed on the way.
+The API serves `/v1/...`. It has a host of its own or shares the host of the site. `api.trustedProxies` is the range of your ingress controller in both cases. Without it every visitor shares one address in the rate limit of the contact form.
+
+### The API on its own host
+
+Set `frontend.ingressHost` to the host of the site, `api.siteUrl` to its address and `api.publicHost` to the host of the API, for example `api.example.org`. The Ingress or the HTTPRoute of the API then serves that host at `/`, and the browser calls `https://api.example.org/v1/...`.
+
+- The API allows the origin of `api.siteUrl` with CORS, and no other one.
+- The `Content-Security-Policy` of the pages names the API host in `connect-src` and `img-src`.
+- The API host needs https. For an Ingress, name its certificate in `api.ingressTlsSecret` and set no rewrite annotation. For an HTTPRoute, a listener in `httpRouteParentRefs` must accept the host.
+- Use a host below the same domain as the site. A browser refuses the pictures of the posts from any other one, because the API sends `Cross-Origin-Resource-Policy: same-site`.
+
+### The API on the host of the site
+
+Leave `api.publicHost` empty and set `frontend.ingressHost` and `api.ingressHost` to the same host. The frontend serves `/` and the API serves `/api`, because the browser calls `/api/v1/...` on the origin of the site. The prefix `/api` must be removed on the way.
 
 - With `httpRouteEnabled`, the HTTPRoute of the API carries a `URLRewrite` filter that replaces the prefix `/api` with `/`. Set `httpRouteParentRefs` to your Gateway. The chart creates no Gateway.
 - With `ingressEnabled`, an Ingress has no portable rewrite. Set the rewrite annotation of your controller in `api.ingressAnnotations`, for example `nginx.ingress.kubernetes.io/rewrite-target: /$2` with the path `/api(/|$)(.*)`.
 
-Set `frontend.ingressHost` and `api.ingressHost` to the same host. A component without a host gets no route. Set `api.trustedProxies` to the range of your ingress controller, or every visitor shares one address in the rate limit of the contact form.
+A component without a host gets no route.
 
 ## Mail
 

@@ -132,6 +132,7 @@ api:
   smtpSecretKeyPassword: pass
   extraEnv:
     TZ: UTC
+  publicHost: api.example.org
   ingressHost: example.org
   ingressPath: /api/
   ingressTlsSecret: example-tls

@@ -56,6 +56,9 @@ type Config struct {
 	// SiteURL is the public origin of the site. Its host binds the proofs of work and names
 	// this server in EHLO; its origin is the trusted origin of the contact form.
 	SiteURL *url.URL
+	// APIURL is the public origin of the API when it has a host of its own. Nil means the API
+	// shares the host of the site, and no answer carries a CORS header.
+	APIURL *url.URL
 	// TrustedProxies are the proxies whose X-Forwarded-For is believed.
 	TrustedProxies []netip.Prefix
 
@@ -98,6 +101,19 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 	if cfg.ListenAddr == cfg.AdminListenAddr {
 		fail("ADMIN_ADDR", "must differ from LISTEN_ADDR")
+	}
+
+	if l.String("API_URL", "") != "" {
+		if u := l.URL("API_URL", ""); u != nil {
+			switch {
+			case u.Path != "":
+				fail("API_URL", "must not contain a path (the value is not shown)")
+			case cfg.SiteURL != nil && strings.EqualFold(u.Host, cfg.SiteURL.Host):
+				fail("API_URL", "must name another host than SITE_URL, or stay unset when both share one")
+			default:
+				cfg.APIURL = u
+			}
+		}
 	}
 
 	if raw := strings.Join(l.List("TRUSTED_PROXIES"), ","); raw != "" {

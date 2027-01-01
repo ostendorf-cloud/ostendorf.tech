@@ -102,12 +102,12 @@ LISTEN_ADDR ADMIN_ADDR LOG_LEVEL POST_COUNT POSTS_PER_REQUEST SYNC_INTERVAL TOKE
 
 {{/* The same for the API. */}}
 {{- define "ostendorf-tech.apiOwnedEnv" -}}
-LISTEN_ADDR ADMIN_ADDR LOG_LEVEL SITE_URL FEED_URL TRUSTED_PROXIES CONTACT_TO CONTACT_FROM CONTACT_RATE_LIMIT_BURST CONTACT_RATE_LIMIT_PER OPERATOR_NAME OPERATOR_CITY OPERATOR_EMAIL OPERATOR_PHONE SMTP_HOST SMTP_PORT SMTP_PLAIN SMTP_USERNAME SMTP_USERNAME_FILE SMTP_PASSWORD SMTP_PASSWORD_FILE
+LISTEN_ADDR ADMIN_ADDR LOG_LEVEL SITE_URL API_URL FEED_URL TRUSTED_PROXIES CONTACT_TO CONTACT_FROM CONTACT_RATE_LIMIT_BURST CONTACT_RATE_LIMIT_PER OPERATOR_NAME OPERATOR_CITY OPERATOR_EMAIL OPERATOR_PHONE SMTP_HOST SMTP_PORT SMTP_PLAIN SMTP_USERNAME SMTP_USERNAME_FILE SMTP_PASSWORD SMTP_PASSWORD_FILE
 {{- end }}
 
 {{/* The same for the frontend. */}}
 {{- define "ostendorf-tech.frontendOwnedEnv" -}}
-STATIC_SERVER_VAR_IMPRINT_URL STATIC_SERVER_VAR_PRIVACY_URL STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE STATIC_SERVER_VAR_PRIVACY_HETZNER_MAIL STATIC_SERVER_VAR_OPERATOR_NAME STATIC_SERVER_VAR_OPERATOR_STREET STATIC_SERVER_VAR_OPERATOR_POSTAL_CODE STATIC_SERVER_VAR_OPERATOR_CITY STATIC_SERVER_VAR_OPERATOR_EMAIL STATIC_SERVER_VAR_OPERATOR_COUNTRY STATIC_SERVER_VAR_OPERATOR_PHONE STATIC_SERVER_VAR_OPERATOR_REPRESENTATIVE STATIC_SERVER_VAR_OPERATOR_REGISTER STATIC_SERVER_VAR_OPERATOR_VAT_ID STATIC_SERVER_VAR_OPERATOR_CONTENT_RESPONSIBLE STATIC_SERVER_VAR_OPERATOR_DATA_PROTECTION
+STATIC_SERVER_VAR_API_URL STATIC_SERVER_VAR_IMPRINT_URL STATIC_SERVER_VAR_PRIVACY_URL STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE STATIC_SERVER_VAR_PRIVACY_HETZNER_MAIL STATIC_SERVER_VAR_OPERATOR_NAME STATIC_SERVER_VAR_OPERATOR_STREET STATIC_SERVER_VAR_OPERATOR_POSTAL_CODE STATIC_SERVER_VAR_OPERATOR_CITY STATIC_SERVER_VAR_OPERATOR_EMAIL STATIC_SERVER_VAR_OPERATOR_COUNTRY STATIC_SERVER_VAR_OPERATOR_PHONE STATIC_SERVER_VAR_OPERATOR_REPRESENTATIVE STATIC_SERVER_VAR_OPERATOR_REGISTER STATIC_SERVER_VAR_OPERATOR_VAT_ID STATIC_SERVER_VAR_OPERATOR_CONTENT_RESPONSIBLE STATIC_SERVER_VAR_OPERATOR_DATA_PROTECTION
 {{- end }}
 
 {{/* Fails when extraEnv names a variable that the chart owns. Argument: dict "env" <the map> "owned" <the names, space separated>. */}}
@@ -135,6 +135,40 @@ STATIC_SERVER_VAR_IMPRINT_URL STATIC_SERVER_VAR_PRIVACY_URL STATIC_SERVER_VAR_PR
 {{- define "ostendorf-tech.rulePath" -}}
 {{- $path := trimSuffix "/" (trimPrefix "/" (default "" .)) -}}
 {{- printf "/%s" $path -}}
+{{- end }}
+
+{{/*
+The public origin of the API on its own host, or nothing when it shares the host of the site. On the
+host of the site its route at "/" would take the pages, so that fails. Argument: the root context.
+*/}}
+{{- define "ostendorf-tech.apiUrl" -}}
+{{- with .Values.api.publicHost -}}
+{{- $site := (urlParse $.Values.api.siteUrl).host | splitList ":" | first | lower -}}
+{{- if or (eq . $site) (eq . (lower $.Values.frontend.ingressHost)) -}}
+{{- fail "api.publicHost must differ from the host of the site. Leave it empty to serve the API below the site" -}}
+{{- end -}}
+{{- printf "https://%s" . -}}
+{{- end -}}
+{{- end }}
+
+{{/* The host of the routes of a component. Argument: dict "root" . "component" "api" */}}
+{{- define "ostendorf-tech.routeHost" -}}
+{{- $values := index .root.Values .component -}}
+{{- if and (eq .component "api") (include "ostendorf-tech.apiUrl" .root) -}}
+{{- $values.publicHost -}}
+{{- else -}}
+{{- $values.ingressHost -}}
+{{- end -}}
+{{- end }}
+
+{{/* The path of the routes of a component. Argument: dict "root" . "component" "api" */}}
+{{- define "ostendorf-tech.routePath" -}}
+{{- $values := index .root.Values .component -}}
+{{- if and (eq .component "api") $values.publicHost -}}
+/
+{{- else -}}
+{{- include "ostendorf-tech.rulePath" $values.ingressPath -}}
+{{- end -}}
 {{- end }}
 
 {{/* The environment of the feed container, as the items of an env list. Argument: the root context. */}}
@@ -183,6 +217,10 @@ STATIC_SERVER_VAR_IMPRINT_URL STATIC_SERVER_VAR_PRIVACY_URL STATIC_SERVER_VAR_PR
   value: {{ $api.logLevel | quote }}
 - name: SITE_URL
   value: {{ $api.siteUrl | quote }}
+{{- with include "ostendorf-tech.apiUrl" . }}
+- name: API_URL
+  value: {{ . | quote }}
+{{- end }}
 - name: FEED_URL
   value: {{ default (printf "http://%s:8080" (include "ostendorf-tech.componentName" (dict "root" . "component" "feed"))) $api.feedUrl | quote }}
 {{- with $api.trustedProxies }}
@@ -234,6 +272,10 @@ switch that is off writes no variable: static-server treats any text, also "fals
 */}}
 {{- define "ostendorf-tech.frontendEnv" -}}
 {{- $frontend := .Values.frontend -}}
+{{- with include "ostendorf-tech.apiUrl" . }}
+- name: STATIC_SERVER_VAR_API_URL
+  value: {{ . | quote }}
+{{- end }}
 {{- with .Values.imprintUrl }}
 - name: STATIC_SERVER_VAR_IMPRINT_URL
   value: {{ . | quote }}

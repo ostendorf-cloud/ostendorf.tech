@@ -22,7 +22,7 @@ task reset  # stop and remove the volumes
 
 | Service | Address |
 | --- | --- |
-| web | `http://127.0.0.1:3000` |
+| web | `http://localhost:3000` |
 | api, public | `http://127.0.0.1:8082` |
 | api, health and metrics | `http://127.0.0.1:8083` |
 | mailpit, web page | `http://127.0.0.1:8025` |
@@ -32,7 +32,7 @@ task reset  # stop and remove the volumes
 | fakefeed | `http://127.0.0.1:9081` |
 | OpenBao (development mode) | `http://127.0.0.1:8200` |
 
-`task dev` runs the API on the host and the Nuxt dev server with reload. No proxy for `/api` runs in front of the web site, so the sections that need the API stay empty and the operator texts read neutrally. `task up` serves the built site on the same port.
+`task dev` runs the API on the host and the Nuxt dev server with reload. `task up` serves the built site on the same port. In both cases the pages call the API at `http://localhost:8082`. Open the site at `http://localhost:3000`, because the API allows that origin and not `http://127.0.0.1:3000`.
 
 `task dev` does not start the feed. `task up` does. It calls Meta, so with the fake token it stays unready locally. The API of this stack reads `fakefeed`, which answers like the feed with drawn sample posts.
 

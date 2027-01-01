@@ -41,14 +41,14 @@ function isProblem(value: unknown): value is Problem {
   return typeof value === 'object' && value !== null && 'code' in value
 }
 
-/** The client of the API. The base URL is the proxied prefix of the site, /api by default. */
+/** The client of the API. The base URL is the origin of the API, or /api on the host of the site. */
 export function createApiClient(baseUrl = '/api', fetchImpl?: typeof fetch) {
   return createClient<paths>({ baseUrl, fetch: fetchImpl, credentials: 'omit' })
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>
 
-/** The path of the picture of a post, on the same origin as the page. */
+/** The address of the picture of a post. The base URL is the one of the client. */
 export function instagramImagePath(id: string, baseUrl = '/api'): string {
   return `${baseUrl}/v1/instagram/${encodeURIComponent(id)}`
 }

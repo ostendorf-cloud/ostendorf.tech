@@ -110,7 +110,7 @@ func New(cfg apiconfig.Config, deps Deps) (*Server, error) {
 	s.mails = ratelimit.New(mailCeiling, mailCeilingPer, 1, s.now)
 
 	s.origin = http.NewCrossOriginProtection()
-	if err := s.origin.AddTrustedOrigin(cfg.SiteURL.Scheme + "://" + cfg.SiteURL.Host); err != nil {
+	if err := s.origin.AddTrustedOrigin(origin(cfg.SiteURL)); err != nil {
 		return nil, fmt.Errorf("api: trusted origin: %w", err)
 	}
 
@@ -155,7 +155,11 @@ func (s *Server) Handler() http.Handler {
 		ErrorHandlerFunc: s.requestError,
 	})
 	mux.Handle("/", problem.NotFoundHandler())
-	return httpserver.Chain(securityHeaders(mux),
+	var handler http.Handler = mux
+	if s.cfg.APIURL != nil {
+		handler = allowOrigin(origin(s.cfg.SiteURL), handler)
+	}
+	return httpserver.Chain(securityHeaders(handler),
 		httpserver.RequestID(), httpserver.Recover(s.logger), httpserver.AccessLog(s.logger, s.metrics.Observe))
 }
 

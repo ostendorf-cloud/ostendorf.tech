@@ -22,15 +22,15 @@ No Ingress and no HTTPRoute were created. To reach the site from your machine:
   kubectl --namespace {{ .Release.Namespace }} port-forward service/{{ include "ostendorf-tech.componentName" (dict "root" . "component" "frontend") }} 8080:3000
 {{- end }}
 {{- range $component := list "frontend" "api" }}
-{{- $values := index $.Values $component }}
-{{- if $values.ingressHost }}
+{{- $ctx := dict "root" $ "component" $component }}
+{{- with include "ostendorf-tech.routeHost" $ctx }}
 {{- if or $.Values.ingressEnabled $.Values.httpRouteEnabled }}
 
-{{ $component }}: routed at {{ $values.ingressHost }}{{ include "ostendorf-tech.rulePath" $values.ingressPath }}{{ if $.Values.ingressEnabled }} (Ingress){{ end }}{{ if $.Values.httpRouteEnabled }} (HTTPRoute){{ end }}.
+{{ $component }}: routed at {{ . }}{{ include "ostendorf-tech.routePath" $ctx }}{{ if $.Values.ingressEnabled }} (Ingress){{ end }}{{ if $.Values.httpRouteEnabled }} (HTTPRoute){{ end }}.
 {{- end }}
 {{- end }}
 {{- end }}
-{{- if and .Values.ingressEnabled .Values.api.ingressHost }}
+{{- if and .Values.ingressEnabled .Values.api.ingressHost (not .Values.api.publicHost) }}
 
 The API serves /v1/... and the browser calls /api/v1/.... An Ingress has no portable rewrite, so set the rewrite annotation of your controller in api.ingressAnnotations, or the API answers 404 on every call. The HTTPRoute removes the prefix on its own.
 {{- end }}

@@ -2,8 +2,9 @@
 {{- if .Values.ingressEnabled }}
 {{- range $component := list "frontend" "api" }}
 {{- $values := index $.Values $component }}
-{{- if $values.ingressHost }}
 {{- $ctx := dict "root" $ "component" $component }}
+{{- $host := include "ostendorf-tech.routeHost" $ctx }}
+{{- if $host }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -22,14 +23,14 @@ spec:
   {{- with $values.ingressTlsSecret }}
   tls:
     - hosts:
-        - {{ $values.ingressHost | quote }}
+        - {{ $host | quote }}
       secretName: {{ . | quote }}
   {{- end }}
   rules:
-    - host: {{ $values.ingressHost | quote }}
+    - host: {{ $host | quote }}
       http:
         paths:
-          - path: {{ include "ostendorf-tech.rulePath" $values.ingressPath | quote }}
+          - path: {{ include "ostendorf-tech.routePath" $ctx | quote }}
             pathType: Prefix
             backend:
               service:
