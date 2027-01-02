@@ -8,7 +8,13 @@ minimumReleaseAgeExclude:
   - '@ostendorf-cloud/ui@0.21.0'
 # Transitive packages with advisories. Nitro, its archiver and js-beautify pull old ranges, so the
 # patched versions are pinned until those packages move. Remove an entry once the tree needs none.
+# node-html-parser comes from @ostendorf-cloud/ui 0.21.0. Version 7 brings css-what 6 and domutils 3
+# through css-select. Remove the entry once ui depends on version 9.
+# css-what: GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff (fixed in 8.1.0).
+# domutils: GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr, GHSA-5pwf-qwq7-cwxj, GHSA-f3vc-4w2g-4762,
+# GHSA-pvqx-4ghw-x6gp, GHSA-qx47-vpjg-465w (fixed in 4.1.0).
 overrides:
   glob: 14.0.9
   minimatch: 11.0.22
+  node-html-parser: 9.0.23
   tar: 8.2.0
