@@ -14,7 +14,7 @@ minimumReleaseAgeExclude:
 # domutils: GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr, GHSA-5pwf-qwq7-cwxj, GHSA-f3vc-4w2g-4762,
 # GHSA-pvqx-4ghw-x6gp, GHSA-qx47-vpjg-465w (fixed in 4.1.0).
 overrides:
-  glob: 14.0.9
+  glob: 15.0.10
   minimatch: 11.0.22
   node-html-parser: 9.0.23
   tar: 8.2.0
