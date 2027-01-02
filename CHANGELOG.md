@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.5.1](https://github.com/ostendorf-cloud/ostendorf.tech/compare/v0.5.0...v0.5.1) (2027-01-02)
+
+### Bug Fixes
+
+- **deps:** update UI to 0.21.0 ([#39](https://github.com/ostendorf-cloud/ostendorf.tech/pull/39))
+
 ## [v0.5.0](https://github.com/ostendorf-cloud/ostendorf.tech/compare/v0.4.2...v0.5.0) (2027-01-01)
 
 ### Features
