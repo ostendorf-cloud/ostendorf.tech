@@ -51,8 +51,8 @@ importers:
         specifier: 9.4.1
         version: 9.4.1(@nuxt/schema@4.7.1)(@oxc-project/types@0.163.0)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.1)(mlly@1.8.2)(nuxt@4.7.1(7a60b025f03501d769bb9ada94e2b205))(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vue@3.5.48(typescript@6.0.3))(zod@4.6.7)
       '@ostendorf-cloud/ui':
-        specifier: 0.20.0
-        version: 0.20.0(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.1)(mlly@1.8.2)(oxc-parser@0.161.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.1)(magicast@0.5.5)(mlly@1.8.2)(nuxt@4.7.1(7a60b025f03501d769bb9ada94e2b205))(oxc-parser@0.161.0)(rolldown@1.5.1)(typescript@6.0.3)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))
+        specifier: 0.21.0
+        version: 0.21.0(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.1)(mlly@1.8.2)(oxc-parser@0.161.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.1)(magicast@0.5.5)(mlly@1.8.2)(nuxt@4.7.1(7a60b025f03501d769bb9ada94e2b205))(oxc-parser@0.161.0)(rolldown@1.5.1)(typescript@6.0.3)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))
       '@ostendorf-tech/api-client':
         specifier: workspace:*
         version: link:../packages/api-client
@@ -1052,8 +1052,8 @@ packages:
     resolution: {integrity: sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q==}
     engines: {node: '>=8.0.0'}
 
-  '@ostendorf-cloud/ui@0.20.0':
-    resolution: {integrity: sha512-RIQ5qTlBtZ7H6LgulUut6LP+SEucte8LfiummHhyftinbl6rdR+YwbYeoLNUNk9fRk2Bu7kSJvWmD/6BdXg//w==}
+  '@ostendorf-cloud/ui@0.21.0':
+    resolution: {integrity: sha512-wBPPvVZSTOek5IzakNq424ASQ638g7o7NlEnO/u9tSjz+nU8ZkjlysuaK5a5/Hf8eoIw+JOzE9JLM+yOufHp8Q==}
     engines: {node: '>=26'}
     hasBin: true
     peerDependencies:
@@ -3124,6 +3124,13 @@ packages:
       srvx:
         optional: true
 
+  css-select@5.2.2:
+    resolution: {integrity: sha512-TizTzUddG/xYLA3NXodFM0fSbNizXjOKhqiQQwvhlspadZokn1KDy0NZFS0wuEubIYAV5/c1/lAr0TaaFXEXzw==}
+
+  css-what@6.2.2:
+    resolution: {integrity: sha512-u/O3vwbptzhMs3L1fQE82ZSLHQQfto5gyZzwteVIEyeaY5Fc7R4dapF/BvRoSYFeqfBk4m0V1Vafq5Pjv25wvA==}
+    engines: {node: '>= 6'}
+
   cssnano@9.9.0:
     resolution: {integrity: sha512-JS914Th2NRk2979JHJvbE3UjPtLmyXtPnr23NNul9BOQwEt9r/A2aM1STrKtKHAPc3XRaUDwMoqkXnjEpgHkAw==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0}
@@ -3339,6 +3346,19 @@ packages:
   diff@9.0.0:
     resolution: {integrity: sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==}
     engines: {node: '>=0.3.1'}
+
+  dom-serializer@2.0.0:
+    resolution: {integrity: sha512-wIkAryiqt/nV5EQKqQpo3SToSOV9J0DnbJqwK7Wv/Trc92zIAYZ4FlMu+JPFW1DfGFt81ZTCGgDEabffXeLyJg==}
+
+  domelementtype@2.3.0:
+    resolution: {integrity: sha512-OLETBj6w0OsagBwdXnPdN0cnMfF9opN69co+7ZrbfPGrdpPVNBUj02spi6B1N7wChLQiPn4CSH/zJvXw56gmHw==}
+
+  domhandler@5.0.3:
+    resolution: {integrity: sha512-cgwlv/1iFQiFnU96XXgROh8xTeetsnJiDsTc7TYCLFd9+/WNkIqPTxiM/8pSd8VIrhXGTf1Ny1q1hquVqDJB5w==}
+    engines: {node: '>= 4'}
+
+  domutils@3.2.2:
+    resolution: {integrity: sha512-6kZKyUajlDuqlHKVX1w7gyslj9MPIXzIFiz/rGu35uC1wMi+kMhQwGhl4lt9unC9Vb9INnY9Z3/ZA3+FhASLaw==}
 
   dot-prop@10.2.0:
     resolution: {integrity: sha512-BTJ9aZYL3vCfZlZOBLy9v8TUqWGQ0pzFnygKwFZt5udj6viBoFIBviKPUoZLDCPn1FoXffv6McQFDenrm5Krfw==}
@@ -3827,6 +3847,10 @@ packages:
 
   hast-util-whitespace@3.0.0:
     resolution: {integrity: sha512-88JUN06ipLwsnv+dVn+OIYOvAuvBMy/Qoi6O7mQHxdPXpjy+Cd6xRkWwux7DKO+4sYILtLBRIKgsdpS2gQc7qw==}
+
+  he@1.2.0:
+    resolution: {integrity: sha512-F/1DnUGPopORZi0ni+CvrCgHQ5FyEAHRLSApuYWMmrbSwoN2Mn/7k+Gl38gJnR7yyDZk6WLXwiGod1JOWNDKGw==}
+    hasBin: true
 
   hookable@5.5.3:
     resolution: {integrity: sha512-Yc+BQe8SvoXH1643Qez1zqLRmbA5rCL+sSmk6TVos0LWVfNIB7PGncdlId77WzLGSIB5KaWgTaNTs2lNVEI6VQ==}
@@ -4357,6 +4381,9 @@ packages:
   node-gyp-build@4.8.4:
     resolution: {integrity: sha512-LA4ZjwlnUblHVgq0oBF3Jl/6h/Nvs5fzBLwdEF4nuxnFdsfajde4WfxtJr3CaiH+F6ewcIB/q4jQ4UzPyid+CQ==}
     hasBin: true
+
+  node-html-parser@7.1.0:
+    resolution: {integrity: sha512-iJo8b2uYGT40Y8BTyy5ufL6IVbN8rbm/1QK2xffXU/1a/v3AAa0d1YAoqBNYqaS4R/HajkWIpIfdE6KcyFh1AQ==}
 
   node-mock-http@1.0.5:
     resolution: {integrity: sha512-KQyt/wLjG3TAc7DOUhpqWzgd4ERxR80JOlTK5VE5R1S12IaPVN5qkj4klBce9HPG1Njuup4Sb5bljaT34lIyjw==}
@@ -7284,7 +7311,7 @@ snapshots:
 
   '@opentelemetry/api@1.9.1': {}
 
-  '@ostendorf-cloud/ui@0.20.0(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.1)(mlly@1.8.2)(oxc-parser@0.161.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.1)(magicast@0.5.5)(mlly@1.8.2)(nuxt@4.7.1(7a60b025f03501d769bb9ada94e2b205))(oxc-parser@0.161.0)(rolldown@1.5.1)(typescript@6.0.3)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))':
+  '@ostendorf-cloud/ui@0.21.0(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.1)(mlly@1.8.2)(oxc-parser@0.161.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))))(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.1)(magicast@0.5.5)(mlly@1.8.2)(nuxt@4.7.1(7a60b025f03501d769bb9ada94e2b205))(oxc-parser@0.161.0)(rolldown@1.5.1)(typescript@6.0.3)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))':
     dependencies:
       '@internationalized/date': 3.12.4
       '@lucide/vue': 1.94.0(vue@3.5.48(typescript@6.0.3))
@@ -7297,6 +7324,7 @@ snapshots:
       class-variance-authority: 0.7.1
       cn: 0.5.2
       embla-carousel-vue: 8.6.0(vue@3.5.48(typescript@6.0.3))
+      node-html-parser: 7.1.0
       nuxt: 4.7.1(7a60b025f03501d769bb9ada94e2b205)
       openapi-fetch: 0.17.0
       reka-ui: 2.12.0(vue@3.5.48(typescript@6.0.3))
@@ -9121,6 +9149,16 @@ snapshots:
     optionalDependencies:
       srvx: 1.0.11
 
+  css-select@5.2.2:
+    dependencies:
+      boolbase: 1.0.0
+      css-what: 6.2.2
+      domhandler: 5.0.3
+      domutils: 3.2.2
+      nth-check: 2.1.1
+
+  css-what@6.2.2: {}
+
   cssnano@9.9.0(postcss@8.5.35):
     dependencies:
       '@colordx/core': 7.6.0
@@ -9299,6 +9337,24 @@ snapshots:
       dequal: 2.0.3
 
   diff@9.0.0: {}
+
+  dom-serializer@2.0.0:
+    dependencies:
+      domelementtype: 2.3.0
+      domhandler: 5.0.3
+      entities: 4.5.0
+
+  domelementtype@2.3.0: {}
+
+  domhandler@5.0.3:
+    dependencies:
+      domelementtype: 2.3.0
+
+  domutils@3.2.2:
+    dependencies:
+      dom-serializer: 2.0.0
+      domelementtype: 2.3.0
+      domhandler: 5.0.3
 
   dot-prop@10.2.0:
     dependencies:
@@ -9852,6 +9908,8 @@ snapshots:
   hast-util-whitespace@3.0.0:
     dependencies:
       '@types/hast': 3.0.5
+
+  he@1.2.0: {}
 
   hookable@5.5.3: {}
 
@@ -10454,6 +10512,11 @@ snapshots:
   node-forge@1.4.5: {}
 
   node-gyp-build@4.8.4: {}
+
+  node-html-parser@7.1.0:
+    dependencies:
+      css-select: 5.2.2
+      he: 1.2.0
 
   node-mock-http@1.0.5: {}
 
